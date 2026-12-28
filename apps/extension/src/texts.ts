@@ -17,8 +17,8 @@ export const WHY: Record<Why, string> = {
   update_extension: 'This extension is older than Arg. Update the extension.',
   unreachable:
     'This browser cannot reach Arg. Check that Arg is installed, and that this browser is ' +
-    'switched on in Arg under Settings, Browsers. Browsers installed as Snap or Flatpak cannot ' +
-    'reach Arg.',
+    'switched on in Arg under Settings, Browsers. Arg does not work with browsers installed as ' +
+    'Snap or Flatpak.',
   closed: 'Arg ended the connection. It may have locked.',
   timeout: 'Arg gave no answer.',
   broken: 'Something is wrong with the connection to Arg. Nothing was filled. Try again.',

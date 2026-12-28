@@ -3,7 +3,6 @@
 //! - [`ids`]: Arg's extensions (08 section 3.2, items 2 and 4).
 //! - [`native`]: messages between the browser and the helper (08 section 3.1, item 1).
 //! - [`link`]: frames between the helper and the app (item 2), used by both.
-//! - [`registration`]: the file that tells a browser where the helper is, which the app writes.
 //! - [`address`]: where the app listens.
 //! - [`show_running`]: what a second start of the app does.
 //! - [`run`]: the helper itself.
@@ -11,17 +10,25 @@
 pub mod ids;
 pub mod link;
 pub mod native;
-pub mod registration;
 
 use std::io::{self, Read, Write};
+use std::net::Shutdown;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::Duration;
 
 use arg_proto::extension::{ExtensionId, FRAME_MAX, Frame, HostHello, Reason};
 use arg_proto::{Encode, Text};
 
+#[cfg(windows)]
+use socket2::{Domain, SockAddr, Socket, Type};
+
+/// The name of Arg's own folders, which its window library uses too (apps/desktop,
+/// `tauri.conf.json`, `identifier`).
+pub const FOLDER: &str = "dev.arg.desktop";
+
 /// Where the app listens: a socket in a folder that only this user can enter. `None` if this
-/// system has no such place, or if Arg does not support it yet.
+/// system has no such place.
 ///
 /// Debug builds of the app and of the helper take `ARG_HOST_SOCKET` instead, so that tests stay
 /// away from an Arg that is in use.
@@ -30,44 +37,41 @@ pub fn address() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("ARG_HOST_SOCKET").filter(|p| !p.is_empty()) {
         return Some(p.into());
     }
-    folder().map(|f| f.join("host.sock"))
-}
-
-/// The app's own folder for its data, as its window library names it (apps/desktop,
-/// `tauri.conf.json`, `identifier`).
-#[cfg(target_os = "macos")]
-fn folder() -> Option<PathBuf> {
-    let home = std::env::home_dir().filter(|h| h.is_absolute())?;
-    Some(home.join("Library/Application Support/dev.arg.desktop"))
-}
-
-/// The folder that the session gives each user for sockets, on a file system of its own.
-#[cfg(target_os = "linux")]
-fn folder() -> Option<PathBuf> {
-    let run = PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR")?);
-    run.is_absolute().then(|| run.join("dev.arg.desktop"))
-}
-
-/// Windows gets a named pipe in M3 WP11.
-#[cfg(not(any(target_os = "macos", target_os = "linux")))]
-fn folder() -> Option<PathBuf> {
-    None
+    let place = if cfg!(target_os = "macos") {
+        std::env::home_dir().map(|h| h.join("Library/Application Support"))
+    } else {
+        // Linux: the folder that the session gives each user for sockets, on a file system of its
+        // own.
+        std::env::var_os(if cfg!(windows) {
+            "LOCALAPPDATA"
+        } else {
+            "XDG_RUNTIME_DIR"
+        })
+        .map(PathBuf::from)
+    };
+    let place = place.filter(|p| p.is_absolute())?;
+    Some(place.join(FOLDER).join("host.sock"))
 }
 
 #[cfg(unix)]
 type App = std::os::unix::net::UnixStream;
 
-#[cfg(unix)]
-fn connect(address: &Path) -> io::Result<App> {
-    App::connect(address)
-}
-
-#[cfg(not(unix))]
+/// Windows has Unix sockets too, but Rust's standard library does not offer them yet. This type
+/// does what is needed here with every kind of connection.
+#[cfg(windows)]
 type App = std::net::TcpStream;
 
-#[cfg(not(unix))]
-fn connect(_: &Path) -> io::Result<App> {
-    Err(io::ErrorKind::Unsupported.into())
+/// Connects to the app that listens at `address`.
+#[doc(hidden)]
+pub fn connect(address: &Path) -> io::Result<App> {
+    #[cfg(windows)]
+    {
+        let socket = Socket::new(Domain::UNIX, Type::STREAM, None)?;
+        socket.connect(&SockAddr::unix(address)?)?;
+        Ok(socket.into())
+    }
+    #[cfg(unix)]
+    App::connect(address)
 }
 
 /// Asks the Arg that listens at `address` to come to the front, and returns whether it does. A
@@ -114,22 +118,23 @@ fn pass_on(
         return refuse(Reason::NotRunning);
     };
     let hello = HostHello { extension_id };
-    let mut to_app = app.try_clone()?;
-    link::write(&mut to_app, &hello.to_bytes())?;
-    link::write(&mut to_app, &first)?;
+    // Both directions at once, each on a thread of its own.
+    let app = Arc::new(app);
+    link::write(&mut &*app, &hello.to_bytes())?;
+    link::write(&mut &*app, &first)?;
+    let to_app = app.clone();
     std::thread::spawn(move || {
         while let Ok(frame) = native::read(&mut browser) {
-            if link::write(&mut to_app, &frame).is_err() {
+            if link::write(&mut &*to_app, &frame).is_err() {
                 break;
             }
         }
         // The browser has closed the port: so does the app, and then the loop below ends.
-        let _ = to_app.shutdown(std::net::Shutdown::Both);
+        let _ = to_app.shutdown(Shutdown::Both);
     });
-    let mut from_app = app;
     let mut frames = link::Reader::default();
     loop {
-        if let Some(frame) = frames.read(&mut from_app, FRAME_MAX)? {
+        if let Some(frame) = frames.read(&mut &*app, FRAME_MAX)? {
             native::write(&mut out, &frame)?;
         }
     }

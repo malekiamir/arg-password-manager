@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { call, describe } from './ipc';
 import type { LocalUnlock, Settings, Status } from './types';
 import { BrowsersTab } from './browsers';
-import { isLinux, isMac } from './shared';
+import { isLinux, isMac, isWindows } from './shared';
 
 export type Tab = 'general' | 'browsers';
 
@@ -160,10 +160,12 @@ function General({
           Keep Arg running when I close its window
         </label>
         <p class="hint">
-          Browsers can then go on filling.{' '}
-          {isMac
-            ? 'Arg stays in the Dock, and still locks as set above. Quitting it (⌘Q) also locks it.'
-            : 'The window is minimised, and Arg still locks as set above. “Quit Arg” in the sidebar ends it, which also locks it.'}
+          Browsers can then go on filling, and Arg still locks as set above.{' '}
+          {isMac && 'It stays in the Dock. Quitting it (⌘Q) also locks it.'}
+          {isWindows &&
+            'It stays in the notification area next to the clock, where Windows may put its icon behind the arrow. “Quit Arg” there or in the sidebar ends it, which also locks it.'}
+          {isLinux &&
+            'Its window is minimised. “Quit Arg” in the sidebar ends it, which also locks it.'}
         </p>
 
         {error && <p class="error">{error}</p>}

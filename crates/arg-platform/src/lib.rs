@@ -25,6 +25,9 @@ pub mod local;
 #[cfg(target_os = "macos")]
 mod macos;
 pub mod process;
+#[cfg(windows)]
+#[allow(unsafe_code)]
+pub mod registry;
 pub mod system;
 #[cfg(windows)]
 mod windows;

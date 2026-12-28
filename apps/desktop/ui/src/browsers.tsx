@@ -80,13 +80,22 @@ export function BrowsersTab() {
             <input
               type="checkbox"
               checked={p.state === 'on'}
-              disabled={!!cannot && p.state === 'off'}
+              disabled={(!!cannot || p.apart) && p.state === 'off'}
               onChange={(e) =>
                 void act('set_browser_enabled', { browser: p.code, on: e.currentTarget.checked })
               }
             />
-            {p.name}
+            {p.names.join(', ')}
           </label>
+          {p.names.length > 1 && (
+            <p class="hint">These look for Arg in the same place, so they share this switch.</p>
+          )}
+          {p.apart && (
+            <p class="hint">
+              This browser is a Snap or Flatpak, and Arg does not work with those. Install it from
+              its maker's own packages to use it with Arg.
+            </p>
+          )}
           {p.state === 'other' && (
             <p class="hint">
               This browser starts another copy of Arg, or an older one. Turn it on to use this one.
@@ -182,10 +191,11 @@ export function BrowsersTab() {
   );
 }
 
-/** A program without who signed it, which the list of connected browsers above says. Any program
- * can call itself Chrome, so the rest stays if two of the connected ones have the same name. */
+/** A program without who signed it or where it is, which the list of connected browsers above says.
+ * Any program can call itself Chrome, so the rest stays if two of the connected ones have the same
+ * name. */
 function plain(program: string, connected: Browsers['connected']): string {
-  const cut = (p: string) => p.replace(/, (signed by .*|not signed)$/, '');
+  const cut = (p: string) => p.replace(/, (signed by .*|not signed|\/.*)$/, '');
   const alike = connected.some((b) => b.program !== program && cut(b.program) === cut(program));
   return alike ? program : cut(program);
 }

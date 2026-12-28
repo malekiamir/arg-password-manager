@@ -18,8 +18,9 @@
 #
 # Build first, in spikes/tauri-shell: cargo build --locked [--release]
 #
-# Needs a display. On Linux the binaries run under `xvfb-run -a` (package xvfb). macOS and
-# Windows runners have a desktop session. On Windows run it from Git Bash (the default `bash` on
+# Needs a display. On Linux the binaries run under `xvfb-run -a` (package xvfb), and the desktop app
+# with a window manager (package openbox): it minimises its window, which only such a program can do.
+# macOS and Windows runners have a desktop session. On Windows run it from Git Bash (the default `bash` on
 # hosted runners); its /usr/bin/timeout must be GNU coreutils (on windows-2025 it is), otherwise
 # the run has no outer limit and says so.
 #
@@ -64,7 +65,12 @@ mkdir -p "$out_dir"
 exe=
 wrap=()
 case "$(uname -s)" in
-    Linux) wrap=(xvfb-run -a timeout -k 10 "$limit") ;;
+    Linux)
+        wrap=(xvfb-run -a)
+        # shellcheck disable=SC2016 # the inner shell expands it
+        if [ "$product" = desktop ]; then wrap+=(sh -c 'openbox & exec "$@"' sh); fi
+        wrap+=(timeout -k 10 "$limit")
+        ;;
     # alarm survives exec, so the app itself receives SIGALRM. `or die` keeps a failed exec
     # from ending perl with status 0.
     Darwin) wrap=(perl -e 'alarm shift; exec { $ARGV[0] } @ARGV or die "exec $ARGV[0]: $!\n"' "$limit") ;;

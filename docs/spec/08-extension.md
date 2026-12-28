@@ -1,6 +1,6 @@
 # 08. Browser extension channel
 
-Arg protocol specification v0.10, file 08 of 09. 2026-12-28: a second start of Arg asks the running one to come forward (3.3, item 8), and what ends a code (3.4) (`CHANGES.md`). v0.9, 2026-12-28: the popup works only as the popup of its button (E-11) (`CHANGES.md`). v0.8, 2026-12-28: a typed login can wait in the app for the user (`offer`, `offers`, `settle`), and rules for what the extension reads (`CHANGES.md`). v0.7, 2026-12-26: the helper, the local connection and the caller check as built on macOS (`CHANGES.md`). v0.6, 2026-12-25: the exact rules for hints, a third limit, what an answer waits for, and `addresses.json` (`CHANGES.md`). v0.5, 2026-12-25: new (`docs/DECISIONS.md`, M3-01 to M3-11 and M3-22 to M3-27; `CHANGES.md`).
+Arg protocol specification v0.11, file 08 of 09. 2026-12-28: the local connection and the caller check as built on Windows and Linux (3.1, 3.2) (`CHANGES.md`). v0.10, 2026-12-28: a second start of Arg asks the running one to come forward (3.3, item 8), and what ends a code (3.4) (`CHANGES.md`). v0.9, 2026-12-28: the popup works only as the popup of its button (E-11) (`CHANGES.md`). v0.8, 2026-12-28: a typed login can wait in the app for the user (`offer`, `offers`, `settle`), and rules for what the extension reads (`CHANGES.md`). v0.7, 2026-12-26: the helper, the local connection and the caller check as built on macOS (`CHANGES.md`). v0.6, 2026-12-25: the exact rules for hints, a third limit, what an answer waits for, and `addresses.json` (`CHANGES.md`). v0.5, 2026-12-25: new (`docs/DECISIONS.md`, M3-01 to M3-11 and M3-22 to M3-27; `CHANGES.md`).
 
 This file is normative except paragraphs headed "Reason" or "Note". It uses the conventions of `00-overview.md` (cited as "00 section X.Y") and applies `docs/PLAN.md` (sections 3.7, 4 and 7) and `docs/m3/DESIGN.md` (sections 4 to 6). Where this file contradicts the plan or the decisions, they win. The channel's cryptography lies outside suite ARG-S1 (`docs/DECISIONS.md`, "Cryptography outside ARG-S1").
 
@@ -278,21 +278,24 @@ The extension's private key lies unencrypted in the browser's profile. 5.2 says 
 ### 3.1 Carriage
 
 1. **Browser and helper.** One native message is one JSON object with exactly one member, `{"frame":"<base64>"}`: `Encode(Frame)` in standard Base64 with padding and no line breaks. The JSON text is at most 87,404 bytes. The helper checks the length that the browser announces before it allocates memory.
-2. **Helper and app.** A local connection that only this user of the computer can open: `u32` length and `Encode(HostHello)`, then for every frame, in both directions, a `u32` length and `Encode(Frame)`. On macOS and Linux it is a Unix socket that only its owner may use, in Arg's own folder (macOS) or in the user's runtime folder (Linux). A also drops a connection from a process of another user. One Arg of a user listens. A second one leaves its socket alone, asks it to come forward (3.3, item 8) and ends. On Windows it is a named pipe [unverified until built].
+2. **Helper and app.** A local connection that only this user of the computer can open: `u32` length and `Encode(HostHello)`, then for every frame, in both directions, a `u32` length and `Encode(Frame)`. On every system it is a Unix socket that only its owner may use: in Arg's own folder (macOS), in the user's runtime folder (Linux), or in Arg's folder of the user's local application data (Windows, which has such sockets since Windows 10 version 1803). To connect, a program needs the right to write to the socket's file. A also asks the system which user runs the process at the other end, and drops a connection from another one. One Arg of a user listens. A second one leaves its socket alone, asks it to come forward (3.3, item 8) and ends.
+
+   Reason: on Windows a named pipe is more usual. But its name belongs to the whole computer, so another user can take it first, and other computers can reach a pipe that does not forbid it.
 3. Both carriers deliver bytes in order. A receiver that sees a length above its maximum closes the connection.
 
 ### 3.2 The helper and the program that calls
 
-1. The browser starts the helper only for extensions that its registration file names. The app writes that file only when the user switches a browser on in its window, while Arg is unlocked, and removes it when the user switches it off. Switching a browser off ends no pairing.
+1. The browser starts the helper only for extensions that its registration file names. The app writes that file only when the user switches a browser on in its window, while Arg is unlocked, and removes it when the user switches it off. On Windows an entry in the user's part of the registry names the file, and the app writes and removes both. Browsers that look in the same place are switched on and off together. Switching a browser off ends no pairing.
 2. The helper waits for the extension's first frame. It takes the extension's id from what the browser passes to it and checks that it is one of Arg's compiled-in ids. If not, it sends `refused` with `not_allowed` and ends. Then it connects to the app and sends `HostHello`. If no app answers, it sends `refused` with `not_running` and ends. It never starts Arg.
 3. The helper only passes frames on. It never logs one. It ends when either side closes.
 4. The app checks `extension_id` against its own compiled-in list, on the first frame of every port and right after the frame's version (`not_allowed`). Release builds accept no development id.
 5. The app finds out which program started the helper, through the operating system and not through anything the helper says. It is the parent of the process at the other end of the connection.
    - **macOS** (built, and checked with Chrome and Vivaldi on 2026-12-26): by the code signature of the running program, as the system verifies it. A browser that has updated its files while it runs no longer passes that check. A then takes the team and the identifier that the kernel verified when the program started.
-   - **Windows:** by the program's code signature. **Linux:** only by its path. [Both unverified until built.]
+   - **Windows:** by the signature of the program's file, and the file's name. A asks nobody over the network for this, so it does not notice a revoked certificate. Browsers built on Chromium start the helper through the command interpreter, `cmd.exe`. Then A takes the program that started that one.
+   - **Linux:** only by its path. A program counts as installed if the running file belongs to the administrator, nobody else may write to it, and it is the file that A itself sees under that path, or was until an update replaced it. No other program is ever on A's list.
 
-   A records the signer's team and the program's identifier, or the path of a program without a valid signature. A pairing belongs to that program. A program on A's list of browsers counts as **identified**. One about which the system says nothing cannot be paired (`not_saved`), because A would not recognize it again.
-6. This check is a second line. No property in section 5 rests on it, because a program that runs as the user can start a real browser or change one.
+   A records the signer and the program's identifier (macOS) or file name (Windows), or the path of a program without a valid signature. On Linux it records the path, and whether the program counted as installed. A pairing belongs to that program. A program on A's list of browsers counts as **identified**. One about which the system says nothing cannot be paired (`not_saved`), because A would not recognize it again.
+6. This check is a second line. No property in section 5 rests on it, because a program that runs as the user can start a real browser or change one. On Linux it can start a real browser with its own code inside, which this check cannot see.
 
 ### 3.3 Connections
 
@@ -614,7 +617,7 @@ In `docs/spec/vectors/08-extension/`, each with the negatives of 00 section 11, 
 ### 6.5 Open questions
 
 1. **For the external review: two departures from Noise's advice.** Noise section 14 asks for pre-shared keys with 256 bits of entropy; the code has 128 (2.1 gives the reason, and P1 the claim to check). Noise section 13 recommends padding; there is none, because only the browser and programs of the same user see the sizes, and the browser gets the password anyway. Confirm both, or ask for a longer code or for size steps.
-2. **How the calling program is identified** (3.2, item 5) is settled for macOS, and unverified for Windows and Linux until it is built (M3 WP11).
+2. Closed in v0.11: how the calling program is identified is settled and built for all three systems (3.2, item 5).
 3. **The extension's key.** Browsers can hold an X25519 key that scripts cannot export. It would not stop a program that copies the profile, and the handshake would have to leave `snow`. Keep the key as 2.8 has it?
 4. Closed in v0.8: the automatic question has its requests `offer`, `offers` and `settle` (3.7) and rule E-10.
 

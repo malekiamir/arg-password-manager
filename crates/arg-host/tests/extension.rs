@@ -5,8 +5,6 @@
 //!
 //! Needs the browsers, Node, the built extension and PostgreSQL: scripts/ci/extension-browser.sh.
 
-#![cfg(unix)]
-
 mod app;
 #[path = "../../arg-core/tests/common/mod.rs"]
 mod common;
@@ -17,8 +15,8 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::Ordering;
 
 use app::{App, login};
+use arg_connect::registration::{Browser, Places};
 use arg_core::{Field, TotpEdit, UrlMatch};
-use arg_host::registration::{Browser, Places};
 use serde_json::{Value, json};
 
 #[test]
@@ -62,7 +60,8 @@ fn search(dir: &Path, texts: &[Value], files: &mut u32, found: &mut Vec<String>)
         if path.is_dir() {
             search(&path, texts, files, found);
         }
-        if !path.is_file() {
+        // Windows lets nobody read the empty file that the listening Arg holds locked.
+        if !std::fs::metadata(&path).is_ok_and(|m| m.is_file() && m.len() > 0) {
             continue;
         }
         let bytes = std::fs::read(&path).unwrap();
@@ -87,6 +86,16 @@ fn answer(app: &App, request: &Value) -> Value {
         // The switch for this browser in Arg's settings. The answer is the file that it writes.
         "switch" => {
             let places = Places::new(text("home").into(), text("helper").into(), Vec::new());
+            // Browsers look in the registry of the user who runs this, and nowhere else.
+            #[cfg(windows)]
+            let places = {
+                let ci = std::env::var_os("CI").is_some();
+                assert!(
+                    ci,
+                    "this would change what the browsers of this computer start"
+                );
+                places.in_browsers_registry()
+            };
             let browser = Browser::from_code(text("browser")).unwrap();
             places.set(browser, request["on"] == true).unwrap();
             json!(places.file(browser))

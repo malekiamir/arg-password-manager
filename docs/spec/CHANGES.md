@@ -1,5 +1,17 @@
 # Specification changes
 
+## v0.11, 2026-12-28
+
+The browser's way to Arg on Windows and Linux, as built (M3, work package 11). No format, label or code changed. No reviewer has read any version yet, and every format stays provisional until one has (M-13, M2-08).
+
+| File | Change | Decision or source |
+|---|---|---|
+| 08 | Section 3.1, item 2: a Unix socket on Windows too, instead of a named pipe. Section 3.2, item 1: the registry on Windows, and browsers that share a place. Section 3.2, items 5 and 6: who calls, on Windows and Linux. Section 6.5, question 2: closed | M3-70, M3-71, M3-74 |
+| 00 to 07 | Header only | |
+| `vectors/` | Unchanged | |
+| `docs/THREAT_MODEL.md` | Status v0.11. T-EXT-01 and T-EXT-05: the caller check on each system. T-DEV-04: when Arg on Linux locks | 08 section 3.2 |
+| `OPEN_QUESTIONS.md` | OQ-89: closed. 55 open | 08 section 6.5 |
+
 ## v0.10, 2026-12-28
 
 What Arg's own window needs for browsers and devices (M3, work package 10). Device names use the item format as it is. No format, label or code changed. No reviewer has read any version yet, and every format stays provisional until one has (M-13, M2-08).

@@ -36,6 +36,11 @@ rustls = { version = "=0.23.48", default-features = false, features = ["aws_lc_r
 # Mozilla's root certificates, compiled in, for the breach service only.
 webpki-roots = { version = "=1.0.12", default-features = false }
 
+[target.'cfg(windows)'.dependencies]
+# The icon in the notification area (src/window.rs). Linux keeps a minimised window instead, and so
+# does not need the library for icons that Tauri would load there.
+tauri = { version = "=2.13.0", default-features = false, features = ["tray-icon"] }
+
 [dev-dependencies]
 # The smoke test's browser (src/smoke.rs).
 arg-channel = { path = "../../crates/arg-channel" }

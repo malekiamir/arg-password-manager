@@ -738,9 +738,24 @@ criteria = "safe-to-deploy"
 version = "1.5.1"
 criteria = "safe-to-deploy"
 
+[[exemptions.libappindicator]]
+version = "0.10.0"
+criteria = "safe-to-deploy"
+notes = "In the lock file for tray-icon's part for Linux, which Arg does not build (tray-icon is a dependency on Windows only). Not read."
+
+[[exemptions.libappindicator-sys]]
+version = "0.10.0"
+criteria = "safe-to-deploy"
+notes = "In the lock file for tray-icon's part for Linux, which Arg does not build (tray-icon is a dependency on Windows only). Not read."
+
 [[exemptions.libc]]
 version = "0.2.191"
 criteria = "safe-to-deploy"
+
+[[exemptions.libloading]]
+version = "0.9.1"
+criteria = "safe-to-deploy"
+notes = "In the lock file for tray-icon's part for Linux, which Arg does not build (tray-icon is a dependency on Windows only). Not read."
 
 [[exemptions.libredox]]
 version = "0.1.25"
@@ -1409,6 +1424,11 @@ criteria = "safe-to-deploy"
 [[exemptions.tracing]]
 version = "0.1.44"
 criteria = "safe-to-deploy"
+
+[[exemptions.tray-icon]]
+version = "0.27.0"
+criteria = "safe-to-deploy"
+notes = "Built for Windows only. Its Windows part was read in full in M3 WP11: calls of the shell and of the window system, no registry, no network, no other programs; it reads a file only if it is handed the path of an icon, which Arg does not do."
 
 [[exemptions.tss-esapi]]
 version = "7.7.0"

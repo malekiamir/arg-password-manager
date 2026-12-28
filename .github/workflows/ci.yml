@@ -30,6 +30,27 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      only:
+        description: One job instead of all
+        type: choice
+        default: all
+        options:
+          - all
+          - lint
+          - test
+          - linux-tpm-swtpm
+          - server-postgres
+          - container
+          - drill-windows
+          - windows-pcp-probe
+          - supply-chain
+          - tauri-shell
+          - desktop
+          - fuzz
+          - differential
+          - clipboard
+          - extension
   schedule:
     # Daily, the supply-chain job only: new RustSec advisories appear without any change here
     # (serde_json, 2026-12-06).
@@ -64,7 +85,7 @@ jobs:
   # (a) Formatting and lints for the root workspace (hpke-core, macos-se, windows-pcp, linux-tpm).
   lint:
     name: fmt and clippy (${{ matrix.os }})
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains('all lint', inputs.only || 'all')
     strategy:
       fail-fast: false
       matrix:
@@ -104,10 +125,12 @@ jobs:
       - name: cargo clippy (warnings are errors)
         run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 
-  # (b) Tests for the root workspace. Secure Enclave and TPM tests are skipped (see env above).
+  # (b) Tests for the root workspace. Secure Enclave and TPM tests are skipped (see env above). Then
+  # what only a machine that nobody uses can do (docs/m3/DESIGN.md section 10, work package 11): a
+  # second user who tries to reach Arg, a Linux session of its own, and a locked screen on Windows.
   test:
     name: tests (${{ matrix.os }})
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains('all test', inputs.only || 'all')
     strategy:
       fail-fast: false
       matrix:
@@ -130,12 +153,13 @@ jobs:
           echo "DEVELOPER_DIR=$dev" >> "$GITHUB_ENV"
           DEVELOPER_DIR=$dev xcrun swiftc --version
           DEVELOPER_DIR=$dev xcrun --sdk macosx --show-sdk-path
-      - name: tpm2-tss development files (spikes/linux-tpm links libtss2)
+      - name: tpm2-tss development files (spikes/linux-tpm links libtss2), and what a Linux session has
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libtss2-dev pkg-config
-          dpkg-query -W libtss2-dev pkg-config
+          sudo apt-get install -y --no-install-recommends libtss2-dev pkg-config \
+            dbus-daemon libglib2.0-bin mutter xvfb
+          dpkg-query -W libtss2-dev pkg-config dbus-daemon mutter xvfb
       - name: NASM for aws-lc-sys (rustls; arg-server's TLS)
         # As in the desktop job.
         if: runner.os == 'Windows'
@@ -149,13 +173,29 @@ jobs:
             exit 1
           fi
           cargo test --locked --workspace --all-features --no-fail-fast
+      - name: Another user of the computer cannot reach Arg (arg-platform, tests/local.rs)
+        run: |
+          tests=(another_user_is_turned_away)
+          if [ "$RUNNER_OS" = Linux ]; then tests+=(another_file_under_an_installed_path); fi
+          cargo test --locked -p arg-platform --test local -- --ignored --exact --nocapture "${tests[@]}"
+      - name: The session's lock and its last input, from logind, GNOME and X11
+        if: runner.os == 'Linux'
+        run: scripts/ci/linux-session.sh
+      - name: The last input, and then the locked screen
+        # The last step: nothing can show a window after it.
+        if: runner.os == 'Windows'
+        run: |
+          for test in somebody_knows_when_input_came the_screen_locks; do
+            cargo test --locked -p arg-platform --test lock_events_windows -- \
+              --ignored --exact --nocapture "$test"
+          done
 
   # (c) The Linux TPM code against swtpm, a software TPM 2.0: manual test L1 of
   # docs/m0/manual-tests.md, automated, the crate's gated integration test, arg-platform's
   # backend, and arg-core's recovery drill with its keys in the TPM.
   linux-tpm-swtpm:
     name: Linux TPM spike against swtpm
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains('all linux-tpm-swtpm', inputs.only || 'all')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -226,7 +266,7 @@ jobs:
   # image needs pinning. ARG_REQUIRE_DB=1 turns a skipped test into a failure.
   server-postgres:
     name: arg-server and arg-core against PostgreSQL
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains('all server-postgres', inputs.only || 'all')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -262,7 +302,7 @@ jobs:
   # SIGTERM. The development Mac has no container tool, so only this job builds it.
   container:
     name: arg-server container
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains('all container', inputs.only || 'all')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -296,7 +336,7 @@ jobs:
   # sets PGBIN to its PostgreSQL binaries.
   drill-windows:
     name: No-plaintext drill on Windows
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains('all drill-windows', inputs.only || 'all')
     runs-on: windows-2025
     timeout-minutes: 45
     defaults:
@@ -326,7 +366,7 @@ jobs:
   # is a "no TPM" report; that passes. Only a broken probe fails the job.
   windows-pcp-probe:
     name: Windows TPM probe (no TPM expected)
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains('all windows-pcp-probe', inputs.only || 'all')
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
@@ -362,7 +402,7 @@ jobs:
   # workspaces.
   supply-chain:
     name: supply chain (deny, vet, audit, SBOM)
-    if: github.event_name != 'schedule' || github.event.schedule == '17 5 * * *'
+    if: (github.event_name != 'schedule' || github.event.schedule == '17 5 * * *') && contains('all supply-chain', inputs.only || 'all')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -413,7 +453,7 @@ jobs:
   # The self-test runs on a debug and on a release build (README F-4 and F-8).
   tauri-shell:
     name: Tauri spike (${{ matrix.os }})
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains('all tauri-shell', inputs.only || 'all')
     strategy:
       fail-fast: false
       matrix:
@@ -502,7 +542,7 @@ jobs:
   # refuses the development deployment, but --self-test needs none.
   desktop:
     name: desktop app (${{ matrix.os }})
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains('all desktop', inputs.only || 'all')
     strategy:
       fail-fast: false
       matrix:
@@ -528,12 +568,13 @@ jobs:
           test -d "$dev" || { echo "$dev is not on this image; see docs/m0/ci.md section 2" >&2; exit 1; }
           echo "DEVELOPER_DIR=$dev" >> "$GITHUB_ENV"
           DEVELOPER_DIR=$dev xcrun --sdk macosx --show-sdk-path
-      - name: WebKitGTK and tpm2-tss development files, and a virtual display
+      - name: WebKitGTK and tpm2-tss development files, and a virtual display with a window manager
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libtss2-dev pkg-config xvfb
-          dpkg-query -W libwebkit2gtk-4.1-dev libtss2-dev xvfb
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libtss2-dev pkg-config \
+            openbox xvfb
+          dpkg-query -W libwebkit2gtk-4.1-dev libtss2-dev openbox xvfb
           pkg-config --modversion webkit2gtk-4.1 gtk+-3.0 libsoup-3.0
       - name: NASM for aws-lc-sys (rustls; the breach check's TLS)
         # Without NASM, aws-lc-sys would need its prebuilt objects, which this job does not
@@ -600,7 +641,7 @@ jobs:
   # becomes a regression test.
   fuzz:
     name: fuzzing
-    if: github.event_name != 'schedule' || github.event.schedule == '47 5 * * 1'
+    if: (github.event_name != 'schedule' || github.event.schedule == '47 5 * * 1') && contains('all fuzz', inputs.only || 'all')
     runs-on: ubuntu-24.04
     # Ten targets at 8 minutes each, and the build.
     timeout-minutes: 105
@@ -638,7 +679,7 @@ jobs:
   # the root lockfile and out of anything that ships.
   differential:
     name: differential tests (RustCrypto against aws-lc-rs)
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains('all differential', inputs.only || 'all')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -666,7 +707,7 @@ jobs:
   # timer itself is tested with a fake clipboard in the test job (arg-core tests/vault.rs).
   clipboard:
     name: clipboard (${{ matrix.os }})
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && contains('all clipboard', inputs.only || 'all')
     strategy:
       fail-fast: false
       matrix:
@@ -705,3 +746,46 @@ jobs:
           else
             cargo test --locked -p arg-platform --test clipboard -- --nocapture
           fi
+
+  # (k) The browser extension (docs/m3/DESIGN.md sections 9.1 and 10) in the image's Chrome and
+  # Firefox, with the real helper, the app's end, a server and a throwaway PostgreSQL cluster. Not on
+  # macOS: there scripts/ci/extension-browser.sh runs on the development Mac.
+  extension:
+    name: extension in Chrome and Firefox (${{ matrix.os }})
+    if: github.event_name != 'schedule' && contains('all extension', inputs.only || 'all')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain pinned in rust-toolchain.toml, with WebAssembly
+        run: |
+          rustup toolchain install --no-self-update
+          rustup target add wasm32-unknown-unknown
+          rustc --version --verbose
+      - name: tpm2-tss development files (arg-platform links libtss2)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libtss2-dev pkg-config
+          dpkg-query -W libtss2-dev pkg-config
+      - name: PostgreSQL binaries from the image
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            bin=$(cygpath -u "${PGBIN:?is not set on this image}")
+          else
+            bin=$(printf '%s\n' /usr/lib/postgresql/*/bin | sort -V | tail -n 1)
+          fi
+          "$bin/initdb" --version
+          echo "PG_BIN=$bin" >> "$GITHUB_ENV"
+      - name: The helper and the app's end, without a browser (arg-host, tests/connect.rs)
+        # On Linux the server-postgres job runs it.
+        if: runner.os == 'Windows'
+        run: scripts/ci/with-postgres.sh cargo test --locked -p arg-host -p arg-connect --no-fail-fast
+      - name: The extension in both browsers
+        run: scripts/ci/extension-browser.sh

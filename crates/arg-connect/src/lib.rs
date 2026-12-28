@@ -6,12 +6,14 @@
 //!   thread of its own ([`connection`]). An app that has to know early whether another Arg runs
 //!   makes the [`Listener`] itself and calls [`Connector::serve`] later.
 //! - The pairing screen of Arg's window uses the `pair_…` calls ([`pairing`]).
+//! - [`registration`]: which browsers may start the helper.
 //!
 //! What the protocol asks is decided in `arg-channel`, and what a browser gets in `arg-core`. Here
 //! they meet the operating system.
 
 mod connection;
 mod pairing;
+pub mod registration;
 
 use std::io;
 use std::path::Path;
@@ -121,8 +123,7 @@ impl Connector {
     }
 
     /// Listens at `address` (`arg_host::address`) for the life of the app, on threads of its own.
-    /// Fails with `AddrInUse` if another Arg of this user does, and with `Unsupported` on a system
-    /// that has no such connection yet.
+    /// Fails with `AddrInUse` if another Arg of this user does.
     pub fn listen(&self, address: &Path) -> io::Result<()> {
         self.serve(Listener::bind(address)?)
     }

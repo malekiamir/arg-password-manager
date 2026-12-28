@@ -80,6 +80,9 @@ pub const FORBIDDEN: &[&str] = &[
     "plugin:webview|internal_toggle_devtools",
     "plugin:image|new",
     "plugin:resources|close",
+    "plugin:menu|new",
+    // In the binary on Windows only.
+    "plugin:tray|new",
     // The dialog plugin is in the binary (for `import`), but only Rust calls it.
     "plugin:dialog|open",
     "plugin:dialog|save",
@@ -156,6 +159,8 @@ pub struct Observations {
 pub struct Closing {
     /// It was put away, and Arg still ran.
     pub away: bool,
+    /// Put away means that it was gone. Otherwise it was minimised.
+    pub gone: bool,
     /// The page heard of it, so that it hides what it shows.
     pub page_heard: bool,
     pub back: bool,
@@ -178,6 +183,7 @@ impl Closing {
         };
         let _ = w.close();
         let away = eventually(&|| window::is_away(&w));
+        let gone = w.is_visible().is_ok_and(|yes| !yes);
         let page_heard = eventually(&|| {
             let (tx, rx) = mpsc::channel();
             let asked = w.eval_with_callback("window.__argClosed === true", move |answer| {
@@ -189,6 +195,7 @@ impl Closing {
         let back = eventually(&|| !window::is_away(&w));
         Self {
             away,
+            gone,
             page_heard,
             back,
         }
@@ -743,6 +750,7 @@ mod tests {
             config_csp: Some(policy_text()),
             closing: Closing {
                 away: true,
+                gone: true,
                 page_heard: true,
                 back: true,
             },

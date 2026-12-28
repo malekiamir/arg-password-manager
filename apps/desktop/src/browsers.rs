@@ -8,9 +8,9 @@
 
 use std::io::ErrorKind;
 
+use arg_connect::registration::{Browser, Installed, Location, Places, State as Registered};
 use arg_connect::{Connector, Ended, Pairing};
 use arg_core::{BrowserInfo, Error, Limit};
-use arg_host::registration::{Browser, Location, Places, State as Registered};
 use arg_proto::extension::RequestType;
 use serde::Serialize;
 use tauri::{AppHandle, State, Webview};
@@ -30,9 +30,12 @@ async fn blocking<T: Send + 'static>(
 #[derive(Debug, Serialize)]
 pub struct ProgramDto {
     pub code: &'static str,
-    pub name: &'static str,
-    /// Whether it starts the helper: "off", "on", or "other" for the helper of another copy of Arg.
+    /// More than one for browsers that look for the helper in the same place and so share a switch.
+    pub names: Vec<&'static str>,
+    /// Whether they start the helper: "off", "on", or "other" for the helper of another copy of Arg.
     pub state: &'static str,
+    /// Installed as a Snap or Flatpak, where Arg does not work.
+    pub apart: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -61,19 +64,31 @@ pub struct BrowsersDto {
 
 fn programs(places: &Places) -> Vec<ProgramDto> {
     let all = Browser::ALL.into_iter();
-    all.filter_map(|b| {
-        let state = places.state(b);
-        (state != Registered::Off || places.is_installed(b)).then_some(ProgramDto {
-            code: b.code(),
-            name: b.name(),
-            state: match state {
-                Registered::Off => "off",
-                Registered::On => "on",
-                Registered::Other => "other",
-            },
+    all.filter(|b| b.together().next() == Some(*b))
+        .filter_map(|b| {
+            let state = places.state(b);
+            let that_are = |how| -> Vec<_> {
+                let all = b.together().filter(|b| places.installed(*b) == how);
+                all.map(Browser::name).collect()
+            };
+            let (here, apart) = (that_are(Installed::Yes), that_are(Installed::Apart));
+            let only_apart = here.is_empty() && !apart.is_empty();
+            let mut names = if only_apart { apart } else { here };
+            if names.is_empty() && state != Registered::Off {
+                names = b.together().map(Browser::name).collect();
+            }
+            (!names.is_empty()).then_some(ProgramDto {
+                code: b.code(),
+                names,
+                state: match state {
+                    Registered::Off => "off",
+                    Registered::On => "on",
+                    Registered::Other => "other",
+                },
+                apart: only_apart,
+            })
         })
-    })
-    .collect()
+        .collect()
 }
 
 /// `browsers()`: the browsers on this computer and the connected ones.
@@ -113,7 +128,8 @@ pub async fn browsers(
 }
 
 /// `set_browser_enabled(browser, on)`: lets a browser start Arg's helper, or no longer. This writes
-/// or deletes one file in that browser's folder, and only the user's switch leads here.
+/// or deletes one file where that browser looks, on Windows also an entry in the registry, and only
+/// the user's switch leads here.
 #[tauri::command]
 pub async fn set_browser_enabled(
     browser: String,
@@ -358,23 +374,33 @@ mod tests {
     use super::*;
 
     /// The page lists a browser that is installed, and one that would start a helper although Arg
-    /// does not find the browser: the user must be able to turn that off.
-    #[cfg(unix)]
+    /// does not find the browser: the user must be able to turn that off. Those that share an entry
+    /// share a line.
+    #[cfg(target_os = "macos")]
     #[test]
     fn browsers_that_are_not_here_are_not_listed() {
         let home = std::env::temp_dir().join(format!("arg-listed-{}", std::process::id()));
-        std::fs::create_dir_all(&home).unwrap();
+        let apps = home.join("Applications");
+        std::fs::create_dir_all(&apps).unwrap();
         std::fs::write(home.join("arg-host"), "").unwrap();
-        let places = Places::new(home.clone(), home.join("arg-host"), Vec::new());
+        let places = Places::new(home.clone(), home.join("arg-host"), vec![apps.clone()]);
         assert!(programs(&places).is_empty());
         places.set(Browser::Edge, true).unwrap();
-        std::fs::create_dir_all(places.file(Browser::Brave).parent().unwrap()).unwrap();
-        std::fs::write(places.file(Browser::Brave), "{}").unwrap();
-        let listed: Vec<_> = programs(&places)
-            .iter()
-            .map(|p| (p.code, p.state))
-            .collect();
-        assert_eq!(listed, [("edge", "on"), ("brave", "other")]);
+        std::fs::create_dir_all(places.file(Browser::Chrome).parent().unwrap()).unwrap();
+        std::fs::write(places.file(Browser::Chrome), "{}").unwrap();
+        let listed = || -> Vec<_> {
+            let all = programs(&places).into_iter();
+            all.map(|p| (p.code, p.names.join(", "), p.state)).collect()
+        };
+        assert_eq!(
+            listed(),
+            [
+                ("chrome", "Google Chrome, Brave".into(), "other"),
+                ("edge", "Microsoft Edge".into(), "on")
+            ]
+        );
+        std::fs::create_dir(apps.join("Brave Browser.app")).unwrap();
+        assert_eq!(listed()[0], ("chrome", "Brave".into(), "other"));
         std::fs::remove_dir_all(&home).unwrap();
     }
 

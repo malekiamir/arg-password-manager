@@ -6,7 +6,8 @@
 //! | System | A closed window |
 //! |---|---|
 //! | macOS | Is gone, and Arg stays in the Dock, where a click brings it back |
-//! | Windows, Linux | Is minimised. Windows gets an icon in the notification area in M3 WP11 |
+//! | Windows | Is gone, and Arg stays in the notification area, where a click on its icon brings it back |
+//! | Linux | Is minimised: not every desktop has a place for icons |
 
 use std::io::ErrorKind;
 use std::sync::atomic::Ordering;
@@ -75,6 +76,60 @@ pub fn on_close(window: &Window, api: &CloseRequestApi) {
     put_away(window, &state);
 }
 
+/// Arg's icon in the notification area.
+#[cfg(windows)]
+const ICON: &str = "arg";
+
+/// Puts Arg's icon into the notification area, for as long as Arg runs.
+#[cfg(windows)]
+pub fn add_icon(app: &tauri::App) -> tauri::Result<()> {
+    use tauri::menu::{Menu, MenuItem};
+    use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+
+    let open = MenuItem::with_id(app, "open", "Open Arg", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit Arg", true, None::<&str>)?;
+    let mut icon = TrayIconBuilder::with_id(ICON)
+        .tooltip(crate::MAIN_TITLE)
+        .menu(&Menu::with_items(app, &[&open, &quit])?)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "open" => show(app),
+            // As the button in the window does: Arg locks before it ends.
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|icon, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                show(icon.app_handle());
+            }
+        });
+    if let Some(picture) = app.default_window_icon() {
+        icon = icon.icon(picture.clone());
+    }
+    icon.build(app).map(|_| ())
+}
+
+/// Whether a closed window can be gone, because something brings it back.
+fn can_hide(app: &AppHandle) -> bool {
+    // Windows may have no notification area, for example while its Explorer is not running. It then
+    // refuses to change the icon. Where the icon is would be the wrong question: one that Windows
+    // keeps among the hidden icons, as it does with new ones, may have no place.
+    #[cfg(windows)]
+    return app
+        .tray_by_id(ICON)
+        .is_some_and(|icon| icon.set_tooltip(Some(crate::MAIN_TITLE)).is_ok());
+    #[cfg(not(windows))]
+    {
+        let _ = app;
+        cfg!(target_os = "macos")
+    }
+}
+
 /// Puts the window away a moment later, when the page has drawn itself without what it showed. The
 /// last picture of a window can still be seen in previews, and when the window comes back.
 fn put_away(window: &Window, state: &AppState) {
@@ -91,7 +146,7 @@ fn put_away(window: &Window, state: &AppState) {
     std::thread::spawn(move || {
         std::thread::sleep(wait);
         if away_soon.swap(false, Ordering::SeqCst) {
-            let _ = if cfg!(target_os = "macos") {
+            let _ = if can_hide(window.app_handle()) {
                 window.hide()
             } else {
                 window.minimize()
@@ -102,9 +157,6 @@ fn put_away(window: &Window, state: &AppState) {
 
 /// Whether a closed window is as [`on_close`] leaves it.
 pub fn is_away(window: &tauri::WebviewWindow) -> bool {
-    if cfg!(target_os = "macos") {
-        window.is_visible().is_ok_and(|yes| !yes)
-    } else {
-        window.is_minimized().unwrap_or(false)
-    }
+    let gone = window.is_visible().is_ok_and(|yes| !yes);
+    gone || !cfg!(target_os = "macos") && window.is_minimized().unwrap_or(false)
 }

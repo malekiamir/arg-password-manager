@@ -63,6 +63,8 @@ const FORBIDDEN_CALLS = [
   ['plugin:webview|internal_toggle_devtools', {}],
   ['plugin:image|new', { rgba: [0, 0, 0, 0], width: 1, height: 1 }],
   ['plugin:resources|close', { rid: 1 }],
+  ['plugin:menu|new', { kind: 'Menu', options: null, handler: null }],
+  ['plugin:tray|new', { options: { tooltip: 'PWNED-BY-UI' }, handler: null }],
   ['plugin:dialog|open', { options: {} }],
   ['plugin:dialog|save', { options: {} }],
   ['plugin:dialog|message', { message: 'PWNED-BY-UI', title: null, kind: null, okButtonLabel: null }],

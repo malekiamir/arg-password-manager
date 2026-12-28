@@ -4,21 +4,17 @@
 //!
 //! Needs PostgreSQL: run under scripts/ci/with-postgres.sh.
 
-#![cfg(unix)]
-
 mod app;
 mod browser;
 #[path = "../../arg-core/tests/common/mod.rs"]
 mod common;
 
-use std::io::Write;
-use std::os::unix::net::UnixStream;
-use std::path::PathBuf;
+use std::io::{Read, Write};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use app::{App, BANK, PW};
+use app::{App, BANK, PW, socket};
 use arg_channel::code::PairingCode;
 use arg_channel::extension::{Event, Port, Record};
 use arg_connect::{Connector, Ended, Pairing};
@@ -288,8 +284,7 @@ fn other_programs_and_extensions_are_refused() {
     sign_up(&h, &mut core, "other@example.org", PW).unwrap();
     let gate = core.gate();
     let now = caller.clone();
-    let name = h.dir.file_name().unwrap().to_str().unwrap();
-    let socket = PathBuf::from(format!("/tmp/{name}/s"));
+    let socket = socket(&h);
     let core = Arc::new(Mutex::new(core));
     let connector = Connector::with_caller(core, || {}, move |_| now.lock().unwrap().clone());
     let origin = format!("chrome-extension://{}/", ids::DEV_CHROMIUM);
@@ -328,7 +323,7 @@ fn other_programs_and_extensions_are_refused() {
         let extension_id = Text::new(id.into()).unwrap();
         HostHello { extension_id }.to_bytes()
     };
-    let mut direct = UnixStream::connect(&socket).unwrap();
+    let mut direct = arg_host::connect(&socket).unwrap();
     link::write(&mut direct, &hello(&"a".repeat(32))).unwrap();
     link::write(&mut direct, &Frame::Show.to_bytes()).unwrap();
     assert_eq!(
@@ -338,17 +333,17 @@ fn other_programs_and_extensions_are_refused() {
 
     // Bytes that are no protocol end their own connection only.
     for bytes in [&[255u8; 64][..], &[0, 0, 0, 2, 9, 9], &[0, 0, 0, 0]] {
-        let mut direct = UnixStream::connect(&socket).unwrap();
+        let mut direct = arg_host::connect(&socket).unwrap();
         direct.write_all(bytes).unwrap();
         let _ = answer(&mut direct);
         assert_eq!(answer(&mut direct), None);
     }
     connect().connect(&record);
-    std::fs::remove_dir_all(socket.parent().unwrap()).unwrap();
+    let _ = std::fs::remove_dir_all(socket.parent().unwrap());
 }
 
 /// The app's next frame on a connection without the helper.
-fn answer(direct: &mut UnixStream) -> Option<Frame> {
+fn answer(direct: &mut impl Read) -> Option<Frame> {
     let mut reader = link::Reader::default();
     loop {
         if let Some(f) = reader.read(direct, FRAME_MAX).ok()? {
@@ -379,7 +374,7 @@ fn the_window_comes_forward_and_nine_are_too_many() {
     eventually("the ports above are closed", || {
         app.gate.is_open() && {
             let open: Vec<_> = (0..8)
-                .map(|_| UnixStream::connect(&app.socket).unwrap())
+                .map(|_| arg_host::connect(&app.socket).unwrap())
                 .collect();
             std::thread::sleep(Duration::from_millis(200));
             let mut ninth = app.browser();

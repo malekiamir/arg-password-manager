@@ -1,10 +1,11 @@
 // Drives a Chromium browser over its DevTools pipe, without any package. firefox.mjs has the same
 // interface. The browser gets a profile of its own in a temporary folder, so it sees nothing of the
-// user's. It looks for the helper's registration in the folder of its profiles, so that folder is
-// the one that Arg writes to for a user with this temporary home.
+// user's. On macOS and Linux it looks for the helper's registration in the folder of its profiles,
+// so that folder is the one that Arg writes to for a user with this temporary home. On Windows it
+// looks in the user's registry, wherever its profiles are.
 
 import { spawn } from 'node:child_process';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -27,7 +28,9 @@ export async function until(what, f, ms = 10_000) {
 
 const EXECUTABLES = {
   darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  linux: 'google-chrome',
+  // `google-chrome` is a script that ends in this.
+  linux: '/opt/google/chrome/chrome',
+  win32: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
 };
 
 export class Chrome {
@@ -44,8 +47,9 @@ export class Chrome {
    * folder, and `id` what the browser must call it. `registration`: the file that names the helper.
    * `env`: what the helper needs. `sites`: what serve() of sites.mjs returned.
    */
-  static async start({ extension, id, registration, env, sites }) {
-    const profiles = dirname(dirname(registration));
+  static async start({ dir, extension, id, registration, env, sites }) {
+    const windows = process.platform === 'win32';
+    const profiles = windows ? join(dir, 'profiles') : dirname(dirname(registration));
     const chrome = new Chrome();
     chrome.id = id;
     chrome.base = `chrome-extension://${id}/`;
@@ -355,8 +359,8 @@ export class Page {
       key: letter,
       code: `Key${letter}`,
       windowsVirtualKeyCode: letter.charCodeAt(0),
-      // The Mac's own number of the key: without it Chrome does not look for shortcuts.
-      nativeVirtualKeyCode: { X: 7, Y: 16 }[letter],
+      // The Mac's own number of the key: without it Chrome does not look for shortcuts there.
+      nativeVirtualKeyCode: process.platform === 'darwin' ? { X: 7, Y: 16 }[letter] : undefined,
       modifiers,
     };
     await this.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...params });

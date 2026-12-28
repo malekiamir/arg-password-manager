@@ -1,6 +1,6 @@
-# Open questions in the v0.10 specification
+# Open questions in the v0.11 specification
 
-Index updated 2026-12-28 for spec v0.10 (v0.9 and v0.8: 2026-12-28; v0.7: 2026-12-26; v0.5 and v0.6: 2026-12-25; v0.4: 2026-12-24; v0.3: 2026-12-13; v0.2: 2026-12-09; first written for the M0 review, 2026-12-08, after review round 2). It lists every question still open in 00 to 08 and in `docs/THREAT_MODEL.md` section 11. Each question appears once, under the file and section that own it; "Also raised in" names the duplicates. Resolved questions are left out, and their ids are not reused (round 2 answered OQ-60 and OQ-68). The owning section is normative; where this index and it differ, the section wins.
+Index updated 2026-12-28 for spec v0.11 (v0.8 to v0.10: 2026-12-28; v0.7: 2026-12-26; v0.5 and v0.6: 2026-12-25; v0.4: 2026-12-24; v0.3: 2026-12-13; v0.2: 2026-12-09; first written for the M0 review, 2026-12-08, after review round 2). It lists every question still open in 00 to 08 and in `docs/THREAT_MODEL.md` section 11. Each question appears once, under the file and section that own it; "Also raised in" names the duplicates. Resolved questions are left out, and their ids are not reused (round 2 answered OQ-60 and OQ-68). The owning section is normative; where this index and it differ, the section wins.
 
 Tags:
 - **Decision for the user:** a product or plan choice. Where a plan-change proposal exists, it is named (`docs/m0/plan-change-proposals.md`, P-nn).
@@ -79,14 +79,13 @@ Tags:
 | OQ-74 | 07 section 5.3, item 6 | Does stripping the Touch ID access control from a Secure Enclave blob remove the gate? | Manual test C | |
 | OQ-83 | 07 section 6.4, question 18 | After a TPM clear, PCP keys may load and fail only when used, with a code 07 section 3.18 classes as temporary; the device then never reaches key loss (07 section 3.12). | Record the codes in the Windows run (M-12) and classify them | |
 | OQ-84 | 07 section 6.4, question 19 | Linux: a non-empty owner authorization, and the latency of one TPM connection and SRK per operation, are untested. | CI's swtpm run (2026-12-24) has no owner authorization and says nothing about a real TPM's speed; test on a Linux machine with a TPM | |
-| OQ-89 | 08 section 6.5, question 2 | How the program that starts the helper is identified is settled for macOS (M3 WP4), and unverified for Windows and Linux. | Build and test it there in M3 WP11; nothing in 08 section 5 rests on it | |
 | OQ-90 | 08 section 6.5, question 3 | Keep the extension's channel key as plain data in its own storage, or hold it as a key that scripts cannot export? The second does not stop a program that copies the profile, and the handshake would have to leave `snow`. | Keep it as it is | |
 
 ## 4. Counts
 
-56 open questions: 15 decisions for the user, 17 for external review, 24 for engineering (53 from v0.4, 4 added in v0.5, 1 of them closed in v0.8). 33 more were decided: 26 at the M0 review, 1 at the M1 design review, 3 at the M2 design review and 3 during M3 (section 5). Merged duplicates are listed under "Also raised in".
+55 open questions: 15 decisions for the user, 17 for external review, 23 for engineering (53 from v0.4, 4 added in v0.5, 2 of them closed in v0.8 and v0.11). 34 more were decided: 26 at the M0 review, 1 at the M1 design review, 3 at the M2 design review and 4 during M3 (section 5). Merged duplicates are listed under "Also raised in".
 
-## 5. Decided at the M0, M1 and M2 reviews and during M3 (33)
+## 5. Decided at the M0, M1 and M2 reviews and during M3 (34)
 
 Decided on 2026-12-09: at the M0 review, when you adopted the recommended option of every proposal P-01 to P-15, and at the M1 design review (M-01 to M-07). Ids are not reused. On 2026-12-13, at the M2 design review, you chose the recommended option of M2-04, M2-05 and M2-07, which decide three more; OQ-09 moved to the external review (M2-06). On 2026-12-24, with M3's first work package, you decided OQ-86 and OQ-87.
 
@@ -125,3 +124,4 @@ Decided on 2026-12-09: at the M0 review, when you adopted the recommended option
 | OQ-86 | 06 section 6.5, question 14 | Device records carry no name: keep names in the user's own vault, add a field to the record, or have none? | In an item of the user's own vault, which only their devices read (M3-20). Built: 05 section 2.2, rule 8 |
 | OQ-87 | 06 section 6.5, question 15 | If the answer to a recovery's last step is lost, the user must recover again and wait again: let the new device log in and read what the answer carried? | Yes, with one more server call (M3-21). Built: 06 section 3.10, "A lost answer" |
 | OQ-91 | 08 section 6.5, question 4 | The automatic "save this login?" question needs a request that leaves a typed login with the app for at most 5 minutes. | Built in M3 WP7: `offer`, `offers` and `settle` (08 section 3.7), with rule E-10 |
+| OQ-89 | 08 section 6.5, question 2 | How is the program that starts the helper identified on Windows and Linux? | Built in M3 WP11: by the signature and the name of its file on Windows, and on Linux by a path that only the administrator can change (08 section 3.2, item 5; M3-71) |

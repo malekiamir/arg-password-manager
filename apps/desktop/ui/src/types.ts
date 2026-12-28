@@ -289,7 +289,14 @@ export interface Notice {
 // M3 (src/browsers.rs).
 
 export interface Browsers {
-  programs: { code: string; name: string; state: 'off' | 'on' | 'other' }[];
+  programs: {
+    code: string;
+    /** More than one if they share a switch. */
+    names: string[];
+    state: 'off' | 'on' | 'other';
+    /** A Snap or Flatpak. */
+    apart: boolean;
+  }[];
   helper: 'ready' | 'asks' | 'missing' | 'temporary' | 'unsupported';
   /** With `asks`: the folder that Arg is in. */
   folder: string | null;

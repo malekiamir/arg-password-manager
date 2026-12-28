@@ -142,6 +142,7 @@ dependencies = [
  "arg-proto",
  "base64",
  "serde_json",
+ "socket2",
 ]
 
 [[package]]
@@ -155,9 +156,11 @@ dependencies = [
  "futures-util",
  "libc",
  "secret-service",
+ "socket2",
  "subtle",
  "tss-esapi",
  "windows",
+ "x11rb",
  "zbus",
  "zeroize",
  "zruntime",
@@ -1786,6 +1789,16 @@ checksum = "9cdc2f454d9ede9afabf52b058a4b871c856df58efb1ffa8ea1e67e32c40c42f"
 dependencies = [
  "rustc_version",
  "subtle",
+]
+
+[[package]]
+name = "socket2"
+version = "0.6.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

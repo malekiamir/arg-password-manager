@@ -7,7 +7,7 @@ Test cases for the Arg protocol specification, in the format of `00-overview.md`
 - They use fixed keys that anyone can read here. Nothing real is protected by them.
 - One `reject` case has one expected code: the first check that fails, in the order the spec gives.
 
-What exists on 2026-12-28 (spec v0.10), and what does not:
+What exists on 2026-12-28 (spec v0.11), and what does not:
 
 | Spec file | Here | Not yet |
 |---|---|---|

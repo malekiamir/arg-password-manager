@@ -14,6 +14,7 @@ export const device = (id: string | null, name: string | null) =>
 
 export const isMac = navigator.userAgent.includes('Mac');
 export const isLinux = navigator.userAgent.includes('Linux');
+export const isWindows = navigator.userAgent.includes('Windows');
 
 /** Calls `f` when the user closes the window, which leaves Arg running (src/window.rs). */
 export function useClosed(f: () => void): void {
@@ -23,7 +24,7 @@ export function useClosed(f: () => void): void {
   });
 }
 
-/** Ends Arg. macOS has this in its menu, and on other systems closing only minimises. */
+/** Ends Arg, which closing the window does not. macOS has this in its menu. */
 export function Quit() {
   if (isMac) return null;
   return (

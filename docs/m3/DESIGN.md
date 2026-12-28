@@ -2,7 +2,7 @@
 
 **Approved on 2026-12-24** with the recommended answer to every decision in section 12 (`docs/DECISIONS.md`, M3-01 to M3-11).
 
-It applies `docs/PLAN.md` sections 7, 9 and 10 (M3), `docs/DECISIONS.md`, `docs/THREAT_MODEL.md` section 5.7 and the specification (v0.3 when this was written; v0.10 since WP10). Where it disagrees with them, they win. Decisions 4 and 5 would change two things M1 built. Spec references read "04 §3.7" for section 3.7 of `docs/spec/04-sharing.md`.
+It applies `docs/PLAN.md` sections 7, 9 and 10 (M3), `docs/DECISIONS.md`, `docs/THREAT_MODEL.md` section 5.7 and the specification (v0.3 when this was written; v0.11 since WP11). Where it disagrees with them, they win. Decisions 4 and 5 would change two things M1 built. Spec references read "04 §3.7" for section 3.7 of `docs/spec/04-sharing.md`.
 
 ## 1. Goal and exit criteria
 
@@ -52,7 +52,7 @@ Checked on 2026-12-24 in the browsers' documentation (§13) and with a probe on 
 | What if someone steals our Chrome store account? | The store can demand that every upload is signed with our own key | Adopt it when we publish (M5); it strengthens P-10 (A) |
 | Does Firefox ask for consent at install? | Yes. Mozilla counts data handed to a program outside the browser as transmitted | The extension declares that it handles sign-in data |
 
-**Not checked yet**, because there is no Windows here: the registration folders of Edge, Brave and Vivaldi, and how each browser starts the helper on Windows. The work packages that need them check them first. Checked in WP8: Firefox does not close the popup when it asks for a permission (§10, WP8).
+Checked later: Firefox does not close the popup when it asks for a permission (WP8). Where Edge, Brave and Vivaldi look for the helper, and how each browser starts it on Windows (WP11, §10 and §13).
 
 ## 4. How it works
 
@@ -113,7 +113,7 @@ Some sites show their login form in a frame from another address. The extension 
 | Situation | Popup |
 |---|---|
 | Not connected | "Connect this browser to Arg" |
-| Arg not running, or not installed | What to start, and that Snap and Flatpak browsers cannot reach Arg |
+| Arg not running, or not installed | What to start, and that Arg does not work with Snap and Flatpak browsers |
 | Arg locked | A button that brings Arg's window to the front |
 | Logins match | Titles and user names; Enter fills the first |
 | No match, but a login on the same domain | "Use your login for www.example.com on login.example.com too?" One click adds the address to that login |
@@ -199,8 +199,8 @@ Both patterns respect the audit's finding on pre-shared keys (T-EXT-01). `snow` 
 | System | Local connection | Which program is calling | When the window is closed (decision 5) |
 |---|---|---|---|
 | macOS | Socket in Arg's own folder, this user only | The browser's code signature | Arg stays in the Dock |
-| Windows | Named pipe, this user only, never over the network | The browser's signature and path | An icon in the notification area (WP11; until then the window minimises) |
-| Linux | Socket in the user's runtime folder, this user only | Only the program's path: Linux has no signatures | The window minimises, since plain GNOME shows no such icons |
+| Windows | Socket in Arg's own folder, this user only (M3-70) | The browser's signature and the name of its file | Arg's icon in the notification area brings it back |
+| Linux | Socket in the user's runtime folder, this user only | Only the program's path, and whether anybody but the administrator could change the program there: Linux has no signatures | The window minimises, since plain GNOME shows no such icons |
 
 ## 8. Repository changes
 
@@ -251,7 +251,7 @@ Both patterns respect the audit's finding on pre-shared keys (T-EXT-01). `snow` 
 | A genuine browser runs a copy of the extension under the same ID, without its key | The handshake fails | B: *the same extension without its key, or with another one* |
 | A program in the middle during pairing; an expired or used code | Pairing fails | `channel.rs`: `a_program_in_the_middle_cannot_pair`, `a_code_works_once`, `a_code_ends_with_time_and_with_a_new_one`; `connect.rs`: `pairings_that_do_not_come_about` |
 | Replayed, altered or oversized messages; another version | The connection closes | `channel.rs`: `a_changed_bit_in_any_handshake_message`, `transport_messages_replayed_reordered_changed`, `a_replayed_first_message_leads_nowhere`, `hostile_bytes`; fuzz target `channel` |
-| Another user of the same computer connects | Refused by the system | `local.rs`: `one_app_listens_and_only_for_this_user`, which checks the access rights. No test runs as a second user |
+| Another user of the same computer connects | Refused by the system | `local.rs`: `one_app_listens_and_only_for_this_user`, which checks the access rights, and `another_user_is_turned_away`, which runs a program as a second user. That one runs in CI only, on all three systems |
 | A paired extension asks for a login under an address that does not match | Refused | `fill.rs`: `a_browser_is_given_one_login`; fuzz target `address` |
 | A paired extension collects logins | Arg asks at the limit | `fill.rs`: `limits_hold_across_a_lock_and_a_restart`; B: *a browser that asks for many logins has to wait for the user* |
 | Any command, export or copy of a fill-only item | Refused; only the fill channel serves it | `fill.rs`: `a_fill_only_login_leaves_only_through_the_channel` |
@@ -393,7 +393,7 @@ As in M2: fmt, clippy on macOS with the Windows and Linux cross-checks, tests, d
 - **Found in Firefox, but in both browsers, since WP6:** the background part takes the access to a frame back after the popup has closed. If you agreed to a frame again within about 0.3 seconds, it could take back the new access as well, and Arg asked once more. Now only the last one takes it back. The tests see this mistake only in Firefox.
 - **Firefox's background page** ends after 30 idle seconds. In the tests it ends after one, so that nothing can come to rely on it.
 - **Not tested:** other versions of Firefox, private windows (Firefox keeps extensions out of them until the user allows it), and a click with a real mouse on the question, since the tests make the clicks inside the browser.
-- **For WP11:** the second shortcut may belong to Firefox's list of downloads on Linux.
+- **For WP11:** the second shortcut may belong to Firefox's list of downloads on Linux. (It does: M3-76.)
 
 **WP9, 2026-12-28.** Every attack of §9.2 ends as it must in Chrome and in Firefox, and the disk and lock scans of §9.4 pass. The suite found one real hole, which is fixed. Spec v0.9. DECISIONS M3-56 to M3-60 list the choices.
 
@@ -424,6 +424,16 @@ As in M2: fmt, clippy on macOS with the Windows and Linux cross-checks, tests, d
 - **Leaving full screen:** macOS takes 0.55 seconds for it, and a window that is hidden before it ends comes back by itself. So Arg waits 1.2 seconds. On a Mac that needs longer, the window would only stay open.
 - **Left for you to try,** because it needs your browser and your hands: the first connection in Chrome or Vivaldi with macOS's question, a fill in Vivaldi, a click on Arg in the Dock after closing its window, and locking the screen while the window is closed.
 - **Not in this package:** Windows and Linux (WP11): browsers in the registry, the icon in the notification area, and the idle time on Linux.
+
+**WP11, 2026-12-28.** Arg connects with browsers on Windows and Linux too, and on Linux it locks with the screen. Everything that a Mac can check passes. **The first run on Windows and Linux themselves is still to come, in CI.** Spec v0.11. DECISIONS M3-70 to M3-77 list the choices.
+
+- **Windows:** browsers reach Arg through a Unix socket in Arg's own folder. Arg knows the browser by its signature, also behind the command interpreter that Chrome puts in between. The switch in Settings writes a file and an entry in the user's part of the registry. Arg's icon in the notification area brings a closed window back.
+- **Linux:** Arg locks when the screen locks or another user takes over the computer. GNOME or X11 tells it when the computer was last used. It knows a browser by where it is installed, and by nobody but the administrator being able to change it there.
+- **Found on the way:** on GNOME and KDE Arg had not locked with the screen, although M3-53 says so. It waited for a message that these desktops never send. Brave on a Mac looks for the helper in Chrome's folder, so its switch had done nothing. Firefox on Linux uses Ctrl+Shift+Y itself. And Arg's text said that a browser from Snap cannot reach Arg at all, which is not quite so for Ubuntu's Firefox (M3-74, d).
+- **Tests that are new:** a program of a second user tries to connect, on all three systems. On Linux, a play of the login service and of a screen locker sends every message that matters, and some that only look like them. Others ask the real ones. On Windows the hidden window gets every message, and one test locks the screen. All but the plays run only in CI.
+- **Newer Firefox versions:** GitHub's machines have Firefox 161 and 162, and the private copy on this Mac is the oldest that Arg supports, 153.9.0. With 162 the tests could not start: Firefox now takes the permission to press its own buttons from the environment instead of from a switch. With that changed, all 37 browser tests pass in 153.9.0 and in 162 on this Mac.
+- **Do the tests notice?** 21 rules were broken on purpose, one at a time: 13 in the part for Linux, run on this Mac against real message buses, and 8 in the parts that macOS shares. The tests noticed 20. For the other one, the end of the system's bus while the session goes on, I added a test. The rules that only Windows or Linux can break were not tried this way.
+- **Not tested, even after CI:** KDE, Cinnamon, MATE, Xfce and any Wayland session; Edge, Brave and Vivaldi on Windows and Linux; Windows 10 and 11, since GitHub's machine is a Windows Server; how Arg's icon looks.
 
 ## 11. This machine and CI
 
@@ -491,3 +501,15 @@ Added for WP10, read on 2026-12-28:
 - Which folders macOS protects: https://support.apple.com/guide/security/controlling-app-access-to-files-secddd1d86a6/web and https://support.apple.com/guide/mac-help/control-access-to-files-and-folders-on-mac-mchld5a35146/mac
 - The time of the last input, on Windows: https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getlastinputinfo. On macOS: the SDK's `CGEventSource.h`, and how Chromium uses it: https://chromium.googlesource.com/chromium/src/+/refs/heads/main/ui/base/idle/idle_mac.mm
 - When macOS delivers the screen-lock notification to a hidden app: the SDK's `NSDistributedNotificationCenter.h`
+
+Added for WP11, read on 2026-12-28:
+
+- Unix sockets on Windows: https://devblogs.microsoft.com/commandline/af_unix-comes-to-windows/ and https://devblogs.microsoft.com/commandline/windowswsl-interop-with-af_unix/. Rust's own support for them: https://github.com/rust-lang/rust/issues/150487
+- How Chrome starts a helper on Windows, and where it looks: https://chromium.googlesource.com/chromium/src/+/refs/heads/main/chrome/browser/extensions/api/messaging/launch_context_win.cc and `native_process_launcher_win.cc` beside it. Brave: https://github.com/brave/brave-core/blob/master/app/brave_main_delegate.cc and https://github.com/brave/brave-core/blob/master/chromium_src/chrome/common/chrome_paths_linux.cc. Edge: https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/native-messaging
+- The same for Firefox: `toolkit/components/extensions/NativeManifests.sys.mjs`, `toolkit/xre/nsXREDirProvider.cpp` and `toolkit/modules/subprocess/subprocess_win.worker.js` in https://github.com/mozilla-firefox/firefox, and https://bugzilla.mozilla.org/show_bug.cgi?id=2005167
+- Firefox from Snap or Flatpak: https://source.firefox.dev/docs/toolkit/components/extensions/webextensions/native-messaging-portal-design.html
+- Where Linux puts the browsers: https://packages.debian.org/stable/amd64/chromium/filelist, https://packages.debian.org/stable/amd64/firefox-esr/filelist, https://archlinux.org/packages/extra/x86_64/firefox/files/, https://archlinux.org/packages/extra/x86_64/chromium/files/, https://src.fedoraproject.org/rpms/chromium/raw/rawhide/f/chromium.spec, https://src.fedoraproject.org/rpms/firefox/raw/rawhide/f/firefox.spec, https://github.com/brave/brave-core (`chromium_src/chrome/installer/linux/common/brave-browser/chromium-browser.info`), and for Chrome, Edge and Vivaldi the packages of https://github.com/NixOS/nixpkgs
+- Who signs Vivaldi and Brave on Windows: https://help.vivaldi.com/article/obtaining-official-builds and https://www.freefixer.com/library/publisher/Brave%20Software,%20Inc.
+- What Linux says about a locked screen: https://man7.org/linux/man-pages/man5/org.freedesktop.login1.5.html and https://github.com/systemd/systemd. Who says it: https://github.com/GNOME/gnome-shell/blob/main/js/ui/screenShield.js, https://github.com/KDE/kscreenlocker, https://github.com/linuxmint/cinnamon-screensaver, https://github.com/mate-desktop/mate-screensaver, https://github.com/xfce-mirror/xfce4-screensaver
+- The time of the last input on Linux: https://github.com/GNOME/mutter/blob/main/data/dbus-interfaces/org.gnome.Mutter.IdleMonitor.xml. KDE has none: https://bugs.kde.org/show_bug.cgi?id=449488
+- Firefox's shortcut for downloads on Linux: https://support.mozilla.org/ms/questions/1390334

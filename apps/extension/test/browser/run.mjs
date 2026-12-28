@@ -51,13 +51,17 @@ const secret = (what, value) => {
   return value;
 };
 
-/** The files in a folder that hold one of the secrets, as `what in file`. */
-function search(folder) {
+/**
+ * The files in a folder that hold one of the secrets, as `what in file`. While the browser is `open`,
+ * files come and go, and on Windows it locks some of them.
+ */
+function search(folder, open) {
   const bytes = secrets.flatMap(([what, v]) =>
     typeof v === 'string' ? [[what, Buffer.from(v)], [what, Buffer.from(v, 'utf16le')]] : [[what, v]],
   );
   const found = new Set();
   let files = 0;
+  let locked = 0;
   for (const e of readdirSync(folder, { recursive: true, withFileTypes: true })) {
     if (!e.isFile()) continue;
     const file = join(e.parentPath, e.name);
@@ -65,18 +69,20 @@ function search(folder) {
     try {
       all = readFileSync(file);
     } catch (error) {
-      // The browser goes on with its work meanwhile.
+      if (!open) throw error;
       if (error.code === 'ENOENT') continue;
-      throw error;
+      if (process.platform !== 'win32') throw error;
+      locked += 1;
+      continue;
     }
     files += 1;
     for (const [what, b] of bytes) if (all.includes(b)) found.add(`${what} in ${relative(folder, file)}`);
   }
-  return { files, found: [...found] };
+  return { files, locked, found: [...found] };
 }
 
 async function searchTheDisk(when) {
-  const { files, found } = search(dir);
+  const { files, locked, found } = search(dir, browser !== undefined);
   const texts = secrets.filter(([, v]) => typeof v === 'string');
   const { files: more, found: inArg } = await app('disk', { texts });
   const wrong = [...found.filter((f) => !f.startsWith('control ')), ...inArg];
@@ -84,7 +90,9 @@ async function searchTheDisk(when) {
     wrong.push('the search does not find what is there');
   }
   if (wrong.length > 0) failed += 1;
-  const what = `${secrets.length} secrets in ${files} files of the browser and ${more} of Arg`;
+  const what =
+    `${secrets.length} secrets in ${files} files of the browser and ${more} of Arg` +
+    (locked > 0 ? `, and ${locked} that the browser has locked` : '');
   say(`${wrong.length > 0 ? 'FAILED ' : 'ok     '} the disk ${when}: ${what}${wrong.map((w) => `\n  ${w}`).join('')}`);
 }
 
@@ -93,7 +101,7 @@ const dir = mkdtempSync(join(tmpdir(), 'arg-browser-'));
 // Browsers start the helper as a program of its own, so macOS asks whether it may use the folder it
 // is in when that is the desktop, the documents or the downloads. Until somebody answers, nothing
 // on the computer can list that folder. A copy among the temporary files needs no permission.
-const helper = join(dir, 'arg-host');
+const helper = join(dir, process.platform === 'win32' ? 'arg-host.exe' : 'arg-host');
 copyFileSync(process.env.ARG_HOST_PROGRAM, helper);
 // The browser finds the helper by the file that Arg writes when the user turns that browser on.
 const home = join(dir, 'home');
@@ -150,6 +158,8 @@ try {
   say(`FAILED: ${e.stack}`);
 } finally {
   await browser?.close();
+  // On Windows the entry is in the registry, and not in the folder that goes now.
+  await turn(false).catch((e) => say(`the entry stays: ${e.message}`));
   sites.close();
   rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

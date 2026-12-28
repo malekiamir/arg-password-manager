@@ -28,6 +28,17 @@ pub struct App {
     pub board: Board,
 }
 
+/// Where a test's Arg listens. The path is short: that of a socket has about 100 bytes at most.
+pub fn socket(h: &Harness) -> PathBuf {
+    let place = if cfg!(windows) {
+        std::env::temp_dir()
+    } else {
+        "/tmp".into()
+    };
+    let name = h.dir.file_name().unwrap().to_str().unwrap();
+    place.join(format!("{name}-app")).join("s")
+}
+
 impl App {
     /// `email` keeps the tests' accounts apart. `caller` replaces the operating system's answer.
     /// The vault holds one login, "Bank", for [`BANK`].
@@ -50,9 +61,7 @@ impl App {
             None => Connector::new(core.clone(), show),
             Some(c) => Connector::with_caller(core.clone(), show, move |_| c.clone()),
         };
-        // Short: a socket's path has about 100 bytes at most.
-        let name = h.dir.file_name().unwrap().to_str().unwrap();
-        let socket = PathBuf::from(format!("/tmp/{name}/s"));
+        let socket = socket(&h);
         connector.listen(&socket).unwrap();
         Some(Self {
             h,

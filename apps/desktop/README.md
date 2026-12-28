@@ -85,7 +85,10 @@ connection.
 
 - macOS: the clipboard and lock events go through the Swift shim in `arg-platform`.
 - Windows and Linux: the clipboard uses `arboard` (X11 on Linux, so Wayland sessions go through
-  XWayland). Lock events are built, but have not run on a real system yet (M3 WP11). Where they
-  cannot be had, the app falls back to the idle timer and a sleep detector, and the settings screen
-  says so. Browsers come to Windows in M3 WP11, and until then Arg on Linux does not know when the
-  computer was last used.
+  XWayland). Where lock events cannot be had, the app falls back to the idle timer and a sleep
+  detector, and the settings screen says so. It also says so where Linux does not tell when the
+  computer was last used: that is so with KDE and others on Wayland.
+- Closing the window: macOS keeps Arg in the Dock, Windows in the notification area. Linux minimises
+  the window, because not every desktop has a place for icons.
+- Arg does not work with browsers from Snap or Flatpak (DECISIONS.md M3-06). The Firefox and the
+  Chromium that Ubuntu offers are Snaps.

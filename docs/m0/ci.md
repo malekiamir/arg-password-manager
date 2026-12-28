@@ -27,11 +27,19 @@ Terms used below:
 | Job | Runner image | What it does | Fails when |
 |---|---|---|---|
 | (a) `lint` | `ubuntu-24.04`, `macos-15`, `windows-2025` | Root workspace: `cargo fmt --all --check`; `cargo clippy --locked --workspace --all-targets --all-features -- -D warnings`. macOS selects Xcode 26.2 and prints its Swift version; Linux installs `libtss2-dev` and prints the installed versions (`dpkg-query -W`) | Unformatted code; any clippy warning; Xcode 26.2 missing from the image |
-| (b) `test` | Same three | Root workspace: `cargo test --locked --workspace --all-features`. Chip tests skip themselves because `ARG_TEST_SE` and `ARG_TEST_TPM` are unset (the step refuses to run if either is set). Same Xcode and package steps as (a) | Any test failure; Xcode 26.2 missing |
+| (b) `test` | Same three | Root workspace: `cargo test --locked --workspace --all-features`. Chip tests skip themselves because `ARG_TEST_SE` and `ARG_TEST_TPM` are unset (the step refuses to run if either is set). Same Xcode and package steps as (a). Since M3 WP11 it then does what only a machine that nobody uses can do: on all three systems a program of a second user tries to reach Arg; on Linux `scripts/ci/linux-session.sh` runs the lock tests in a login session of its own, with GNOME's window manager and an X server; on Windows the last step locks the screen | Any test failure; Xcode 26.2 missing |
 | (c) `linux-tpm-swtpm` | `ubuntu-24.04` | Installs `libtss2-dev`, `swtpm`, `swtpm-tools`. Runs the gated test `ARG_TEST_TPM=1 cargo test -p arg-spike-linux-tpm --test tpm_probe` against a throwaway swtpm (`scripts/ci/with-swtpm.sh`). Then runs `spikes/linux-tpm/run-with-swtpm.sh`: the probe; one cross-OS message sealed to the kept `DK_enc` (`arg-linux-tpm-probe seal --to-file WORK/dk_enc.public-key.hex --out DIR`); a simulated reboot with `reload --expect same --open DIR`; a copy to a second swtpm with `reload --expect other`. Checks the three reports with `scripts/ci/check-probe-reports.py linux-swtpm` and uploads them | The gated test fails, which includes a probe that did not reach the TPM or create an SRK (`summary.tpm_reachable`, `summary.srk_created`); or any pass criterion of manual test L1 fails (docs/m0/manual-tests.md): a step ends in `error`, local unlock is not 6/6, the SRK name is not as `--expect` says (`srk_name_as_expected`), key files do not survive the restart, the reboot's cross-OS message does not open in the TPM (`xos_messages_opened_in_tpm`), a copy item is not refused by TPM2_Load (`refused_by_tpm2_load`; a `*_refusal_inconclusive` check fails too), or key files load on the second swtpm |
 | (d) `windows-pcp-probe` | `windows-2025` | Builds `arg-windows-pcp-probe` (release), runs it, checks the report with `check-probe-reports.py windows`, uploads it. A "no TPM" report is the expected result and passes | Probe exit code not 0, an unfinished report, or a step with status `error`. Those mean the probe itself is broken, not that the runner lacks a TPM |
 | (e) `supply-chain` | `ubuntu-24.04` | Installs cargo-deny, cargo-vet, cargo-audit, cargo-cyclonedx and actionlint from pinned release archives with SHA-256 checks (`scripts/ci/install-tools.sh`). Runs actionlint on the workflow, and shellcheck on `scripts/ci/*.sh` and on `spikes/linux-tpm/run-with-swtpm.sh` (job c runs it). Runs `scripts/ci/supply-chain.sh`: cargo deny, cargo vet and cargo audit (`--deny warnings`), both workspaces. Generates SBOMs with `scripts/ci/sbom.sh`, which fails unless each workspace package has one and every crates.io component has its SHA-256. Then checks with `git status --porcelain --untracked-files=all` that nothing above changed or added a file in either lockfile, `deny.toml` or `supply-chain/`. Uploads the SBOMs as the artifact `sbom-cyclonedx` (kept 90 days). Also runs daily at 05:17 UTC | Any of those |
 | (f) `tauri-shell` | `ubuntu-24.04`, `ubuntu-26.04`, `macos-15`, `windows-2025` | Tauri spike workspace: fmt; clippy `-D warnings`; `cargo test`; a check that tauri's `devtools` feature is off (`cargo tree --target all -e features -i tauri`, written to a file, then grepped; README F-8). Then twice, for a debug and for a release build: `cargo build` (`--release` the second time, in a step that fails if `TAURI_CONFIG` is set at all; README F-4), then `scripts/ci/tauri-selftest.sh`: the in-webview self-test (must exit 0 and print `SELFTEST PASS`, 41/41 today) and the negative control (must exit 1 and print `NEGATIVE CONTROL OK`; the app's exit 4, "NEGATIVE CONTROL MISMATCH", means a planted leak was missed or another check failed), each under an outer limit of 120 s. macOS selects Xcode 26.2. Linux installs `libwebkit2gtk-4.1-dev`, prints the WebKitGTK, GTK and libsoup versions, and runs the app under `xvfb-run`. Uploads the logs (`debug/` and `release/`). Timeout 60 minutes | Any of those |
+| (c2) `server-postgres` | `ubuntu-24.04` | The tests of `arg-server`, `arg-core` and `arg-host` with a throwaway cluster of the image's own PostgreSQL (`scripts/ci/with-postgres.sh`), and the lock scans | Any test failure, or a skipped test |
+| `container` | `ubuntu-24.04` | Builds the server's container image, starts it with `deploy/compose.yaml`, asks it over TLS, and stops it | It does not build, answer or stop cleanly |
+| `drill-windows` | `windows-2025` | The tests of `arg-core` with PostgreSQL and software keys, among them the no-plaintext drill (`docs/m1/DESIGN.md` section 8.5) | Any test failure |
+| (g) `desktop` | `ubuntu-24.04`, `ubuntu-26.04`, `macos-15`, `windows-2025` | The desktop app's own workspace: the UI from its lockfile, fmt, clippy, tests, and the self-test with its negative control on a debug and a release build. On Linux the app runs under Xvfb with the small window manager openbox, because without one a window cannot be minimised | Any of those |
+| (h) `fuzz` | `ubuntu-24.04` | The ten fuzz targets: 24 seconds each on a push, 8 minutes each on Mondays and by hand | A crash |
+| (i) `differential` | `ubuntu-24.04` | The cryptography of `arg-crypto` against aws-lc-rs | A difference |
+| (j) `clipboard` | `ubuntu-24.04`, `macos-15`, `windows-2025` | The real clipboard | Any test failure |
+| (k) `extension` | `ubuntu-24.04`, `windows-2025` | The browser extension in the image's Chrome and Firefox (`scripts/ci/extension-browser.sh`), with the real helper, the app's end, a server and PostgreSQL. On Windows also the tests of `arg-host` and `arg-connect` | Any test failure |
 
 Choices that apply to every job:
 
@@ -49,6 +57,7 @@ Choices that apply to every job:
 | `DEVELOPER_DIR=/Applications/Xcode_26.2.app/Contents/Developer` on the macOS legs of (a), (b) and (f) | The `macos-15` image's default is Xcode 16.4 (Swift 6.1), so `xcrun swiftc` in `spikes/macos-se/build.rs` would compile the Swift shim with a compiler it has never been built with. This Mac builds it with Command Line Tools 26.2 (Swift 6.2.3); Xcode 26.2 is the matching release on the image (macos-15-arm64 README, image 20261130.0572.1, lists 26.0.1, 26.1.1, 26.2 and 26.3) [reasoned: the step prints `xcrun swiftc --version`, so the first run confirms it]. If a later image drops Xcode 26.2, the step fails with a message instead of silently changing compilers; pick the 26.x release that matches the development Mac and update all three steps. |
 | Daily scheduled run of the supply-chain job only | Advisories arrive without any change in this repository. The `serde_json` advisories of 2026-12-06 are an example. |
 | Weekly scheduled run of the fuzz job only | Eight minutes for each of the ten targets, 80 minutes in all. With the eight targets of before M3 WP9 it was ten minutes each. It was nightly until GitHub's price per minute was looked up (DECISIONS M2-31). |
+| A run by hand can do one job | `gh workflow run ci.yml --ref BRANCH -f only=extension`, with the name of any job. Without `only` it runs all of them |
 | macOS jobs in every run | GitHub's standard runners are free for a public repository, macOS included (section 1.1). In the private repository these jobs ran only on request, because a macOS minute cost ten times a Linux one (DECISIONS M2-31, M3-69). |
 
 ### 1.1 CI must cost nothing (DECISIONS M2-33, M3-69)
@@ -103,7 +112,7 @@ Other gaps, by platform:
 | Fedora, Debian (Tauri self-test) | GitHub has no such images; a container job could add them later. Until then they are manual runs: docs/m0/manual-tests.md, test T1 (commands in spikes/tauri-shell/README.md section 10; Debian 13 and Fedora 45, each under X11 and Wayland) |
 | Wayland | `xvfb-run` is X11 only. Manual: test T1 |
 | The Tauri artifact users would get | Job (f) now self-tests a release build, but the spike still carries `dynamic-acl` and runtime grants, so that build is not the product binary (README section 5.1). Closing this is M1 work |
-| macOS runner and the Secure Enclave spike's Swift build | `build.rs` calls `xcrun swiftc`. The `macos-15` image's default Xcode is 16.4 (Swift 6.1; image README, 20261130.0572.1) and its Command Line Tools are 16.4; it also has Xcode 26.0.1 to 26.3. Jobs (a), (b) and (f) select Xcode 26.2 (section 1). Not run there yet |
+| macOS runner and the Secure Enclave spike's Swift build | `build.rs` calls `xcrun swiftc`. The `macos-15` image's default Xcode is 16.4 (Swift 6.1; image README, 20261130.0572.1) and its Command Line Tools are 16.4; it also has Xcode 26.0.1 to 26.3. Jobs (a), (b), (f) and (g) select Xcode 26.2 (section 1), which built it on 2026-12-28 |
 
 ## 3. Dependency policy
 
@@ -318,7 +327,14 @@ What failed in the first run. One cause is in the workflow file, two are in test
 
 The tests now run with `--no-fail-fast`, so one run shows every failing test. The fixes passed on the Mac: the changed tests, both self-tests, and lint for the three systems. The desktop app and the spike were linted for Windows there for the first time, with stand-ins for the C and resource compilers. The second run then passed.
 
-Still never run in CI: the macOS jobs, and anything that needs a real security chip.
+Still never run in CI then: the macOS jobs, and anything that needs a real security chip.
+
+### 7.2 First run in the public repository (2026-12-28)
+
+Run 52358964463, commit `df6ae2e`, with the macOS jobs for the first time: 25 jobs, of which 23 passed. It cost nothing.
+
+- **The macOS jobs passed,** all five of them, with Xcode 26.2 selected as planned: lint in 2.9 minutes, tests in 4.7, the clipboard in 1.3, the Tauri spike in 6.8 and the desktop app in 10.6.
+- **The desktop app failed on both Ubuntu releases,** in one check of its self-test: closing the window must minimise it on Linux (M3 WP10). Xvfb alone has no window manager, and without one nothing can be minimised. The job now starts openbox beside the app.
 
 ## 8. Findings and open questions
 
@@ -333,7 +349,7 @@ Still never run in CI: the macOS jobs, and anything that needs a real security c
 | F-7 | Five imports contribute no audit today (fermyon, actix, ariel-os for both stores; zcash-foundation and embark-studios for the root). Each import widens who we trust | Decide at the M1 review whether to keep only imports that are used |
 | F-8 | The SBOMs cover Rust crates only. The system libraries the Linux builds link (WebKitGTK, GTK, libsoup, tpm2-tss) and the Swift shim are not listed, and their licenses are not checked | Release SBOM work in M5 |
 | F-9 | GitHub does not document whether hosted Windows runners expose a virtual TPM, or whether WebView2 is installed on `windows-2025`. It was also unclear whether the Tauri release build, which uses the Windows GUI subsystem, writes its verdict into the redirected log, and whether Git Bash's `/usr/bin/timeout` there is GNU coreutils | **Closed** by the two runs of 2026-12-24: no virtual TPM (TBS answers `TBS_E_TPM_NOT_FOUND`, and the Platform Crypto Provider does not open); WebView2 158 is installed; the release build's verdict reaches the log; `timeout` is GNU coreutils |
-| F-10 | **Closed.** CI first ran on 2026-12-24 (section 7.1). Job (f) needs 19 of its 60 minutes on Linux and 26 on Windows, the desktop job up to 31 | Still not tried: the macOS jobs with their Xcode path |
+| F-10 | **Closed.** CI first ran on 2026-12-24 (section 7.1). Job (f) needs 19 of its 60 minutes on Linux and 26 on Windows, the desktop job up to 31 | The macOS jobs ran on 2026-12-28 (section 7.2) |
 
 ## 9. Plan section 7 coverage
 

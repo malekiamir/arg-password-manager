@@ -1,6 +1,6 @@
 //! A Unix socket that only this user can open, and the processes behind it.
 
-use std::fs::{DirBuilder, File, OpenOptions, Permissions, TryLockError};
+use std::fs::{DirBuilder, File, OpenOptions, Permissions};
 use std::io::{self, ErrorKind};
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::{DirBuilderExt, FileTypeExt, OpenOptionsExt, PermissionsExt};
@@ -14,8 +14,8 @@ pub use std::os::unix::net::UnixStream as Stream;
 pub struct Listener {
     socket: UnixListener,
     address: PathBuf,
-    /// Held as long as this app listens, so that a second one does not take the socket away. The
-    /// system releases it when the app ends in any way, a crash included.
+    /// Held as long as this app listens. The system releases it when the app ends in any way, a
+    /// crash included.
     _lock: File,
 }
 
@@ -26,16 +26,9 @@ impl Listener {
             .recursive(true)
             .mode(0o700)
             .create(folder)?;
-        let lock = OpenOptions::new()
-            .create(true)
-            .write(true)
-            .truncate(false)
-            .mode(0o600)
-            .open(address.with_extension("lock"))?;
-        lock.try_lock().map_err(|e| match e {
-            TryLockError::WouldBlock => ErrorKind::AddrInUse.into(),
-            TryLockError::Error(e) => e,
-        })?;
+        let mut options = OpenOptions::new();
+        options.mode(0o600);
+        let lock = super::only_one(options, address)?;
         // With the lock held, a socket that is still there belongs to an app that has ended.
         if std::fs::symlink_metadata(address).is_ok_and(|m| m.file_type().is_socket()) {
             std::fs::remove_file(address)?;
@@ -290,7 +283,27 @@ mod process {
 
 #[cfg(target_os = "linux")]
 mod process {
+    use std::ffi::OsStr;
+    use std::fs::{self, Metadata};
+    use std::os::unix::ffi::{OsStrExt, OsStringExt};
+    use std::os::unix::fs::MetadataExt;
+    use std::path::Path;
+
     use super::{Caller, Stream, option};
+
+    /// Browsers that Arg knows, where the packages of their makers, Debian, Fedora and Arch put
+    /// them (docs/m3/DESIGN.md section 13). One that is elsewhere only means that Arg asks the user.
+    const KNOWN: [(&str, &str); 9] = [
+        ("/opt/google/chrome/chrome", "Google Chrome"),
+        ("/opt/microsoft/msedge/msedge", "Microsoft Edge"),
+        ("/opt/brave.com/brave/brave", "Brave Browser"),
+        ("/opt/vivaldi/vivaldi-bin", "Vivaldi"),
+        ("/usr/lib/firefox/firefox", "Firefox"),
+        ("/usr/lib/firefox-esr/firefox-esr", "Firefox"),
+        ("/usr/lib64/firefox/firefox", "Firefox"),
+        ("/usr/lib/chromium/chromium", "Chromium"),
+        ("/usr/lib64/chromium-browser/chromium-browser", "Chromium"),
+    ];
 
     fn credentials(stream: &Stream) -> Option<libc::ucred> {
         let none = libc::ucred {
@@ -324,11 +337,39 @@ mod process {
         Some(parent)
     }
 
-    /// Linux has no signatures, so the path is all there is. Which paths belong to known browsers
-    /// comes with M3 WP11; until then Arg asks the user.
+    /// Linux has no signatures. What it has is the path, and who may change the program there: one
+    /// that only the administrator can change is the one that was installed.
     pub fn program(pid: u32) -> Option<Caller> {
-        let path = std::fs::read_link(format!("/proc/{pid}/exe")).ok()?;
-        Some(Caller::at(&path))
+        let link = format!("/proc/{pid}/exe");
+        let path = fs::read_link(&link).ok()?.into_os_string().into_vec();
+        // The kernel adds this once the file is gone, as when an update has replaced the program of
+        // a running browser.
+        let replaced = path.strip_suffix(b" (deleted)");
+        let path = Path::new(OsStr::from_bytes(replaced.unwrap_or(&path)));
+        let running = fs::metadata(&link).ok()?;
+        if !fs::metadata(path).is_ok_and(|here| is_installed(&running, &here, replaced.is_some())) {
+            return Some(Caller::at(path));
+        }
+        let known = KNOWN.iter().find(|(p, _)| Path::new(p) == path);
+        let path = path.display();
+        Some(Caller {
+            name: match known {
+                Some((_, name)) => format!("{name}, {path}"),
+                None => format!("{path}, not signed"),
+            },
+            identity: format!("installed:{path}"),
+            known: known.is_some(),
+        })
+    }
+
+    /// Whether the file that runs is the one that Arg sees under its path, or was until an update
+    /// `replaced` it. A program can arrange that it sees another one there itself.
+    fn is_installed(running: &Metadata, here: &Metadata, replaced: bool) -> bool {
+        let of_the_admin = |m: &Metadata| m.uid() == 0 && m.mode() & 0o022 == 0;
+        of_the_admin(running)
+            && of_the_admin(here)
+            && running.dev() == here.dev()
+            && (replaced || running.ino() == here.ino())
     }
 }
 

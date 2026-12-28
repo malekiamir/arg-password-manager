@@ -5,16 +5,14 @@
 //! |---|---|---|
 //! | macOS | `NSPasteboard` with `org.nspasteboard.ConcealedType` and `TransientType`; the change count tells whether the write is still there | `NSWorkspace` sleep, session and power-off notifications and the `com.apple.screenIsLocked` distributed notification |
 //! | Windows | `arboard` with the three exclusion formats; a hash of the text tells whether it is still there | A hidden window on its own thread: `WTSRegisterSessionNotification` (lock, disconnect, logoff), `WM_POWERBROADCAST` (suspend) and `WM_ENDSESSION` |
-//! | Linux | `arboard` (X11) with `x-kde-passwordManagerHint`; a hash as on Windows | logind over D-Bus: the session's `Lock` signal and the manager's `PrepareForSleep` and `PrepareForShutdown`. If the connection ends, Arg locks and connects again |
-//!
-//! The Windows and Linux listeners are built and linted here but have not run yet (M2 runs
-//! them on your PC and in CI).
+//! | Linux | `arboard` (X11) with `x-kde-passwordManagerHint`; a hash as on Windows | Two message buses. logind's: `PrepareForSleep`, `PrepareForShutdown`, the session's `Lock` signal, and its properties `LockedHint` and `Active`. The session's: `ActiveChanged` of a screen locker. If a connection ends, Arg locks and connects again |
 //!
 //! On macOS the check uses the change count rather than reading the text back, because a read
 //! raises the system's paste-privacy prompt.
 //!
 //! The time of the last input is `CGEventSource`'s on macOS and `GetLastInputInfo`'s on Windows.
-//! Linux has no source yet (M3 WP11).
+//! On Linux GNOME says it, and otherwise the X server. KDE and other desktops on Wayland do not:
+//! X11 programs there learn only of input to X11 windows, and KDE answers zero.
 
 use std::time::Duration;
 
@@ -234,7 +232,7 @@ mod imp {
         #[cfg(windows)]
         let time = super::win_events::since_input();
         #[cfg(target_os = "linux")]
-        let time = None;
+        let time = super::linux_input::since_input();
         time
     }
 
@@ -382,19 +380,21 @@ mod win_events {
 
 #[cfg(target_os = "linux")]
 mod linux_events {
+    use std::collections::HashMap;
     use std::pin::pin;
     use std::sync::mpsc;
     use std::time::Duration;
 
     use futures_util::StreamExt;
-    use futures_util::future;
-    use futures_util::stream::select;
-    use zbus::OwnedObjectPath;
+    use futures_util::future::{self, ready};
+    use futures_util::stream::{self, select};
+    use zbus::{Connection, MatchRule, Message, MessageStream, OwnedObjectPath, Proxy, Variant};
 
     use super::LockEvent;
 
     type Handler = Box<dyn Fn(LockEvent) + Send + Sync>;
     const LOGIN1: &str = "org.freedesktop.login1";
+    const SESSION: &str = "org.freedesktop.login1.Session";
 
     /// How long Arg waits before it asks for the events again.
     const AGAIN: Duration = Duration::from_secs(5);
@@ -425,56 +425,176 @@ mod linux_events {
         spawned.is_ok() && rx.recv().unwrap_or(false)
     }
 
-    /// Subscribes, calls `ready`, and passes the events on until the connection ends, for which
+    /// A signal whose only content is `true`.
+    fn yes(m: &Message) -> bool {
+        m.body().deserialize::<bool>().unwrap_or(false)
+    }
+
+    /// What a change of the session's properties means.
+    fn changed(m: &Message) -> Option<LockEvent> {
+        let body = m.body();
+        let (interface, now, _): (&str, HashMap<&str, Variant<'_>>, Vec<&str>) =
+            body.deserialize().ok()?;
+        let is = |name, value| now.get(name) == Some(&Variant::Bool(value));
+        match interface {
+            // GNOME, KDE and Cinnamon say so when they have locked the screen. They do not send
+            // the signal `Lock`, which is a wish that they fulfil.
+            SESSION if is("LockedHint", true) => Some(LockEvent::ScreenLock),
+            SESSION if is("Active", false) => Some(LockEvent::UserSwitch),
+            _ => None,
+        }
+    }
+
+    /// Whether a screen locker says that it covers the screen now. Those of MATE, Xfce and older
+    /// Cinnamon tell only the programs of the session, each under a name of its own.
+    fn covered(m: &Message) -> Option<LockEvent> {
+        let header = m.header();
+        let locker = header.interface()?.as_str().ends_with(".ScreenSaver");
+        (locker && yes(m)).then_some(LockEvent::ScreenLock)
+    }
+
+    /// Subscribes, calls `ready`, and passes the events on until a connection ends, for which
     /// another program can be the reason. Returns false if it could not subscribe.
-    async fn listen(handler: &Handler, ready: impl FnOnce()) -> bool {
-        let setup = async {
-            let conn = zbus::Connection::system().await?;
-            let manager = zbus::Proxy::new(
-                &conn,
-                LOGIN1,
-                "/org/freedesktop/login1",
+    async fn listen(handler: &Handler, ready_now: impl FnOnce()) -> bool {
+        let logind = async {
+            let bus = Connection::system().await?;
+            let proxy = async |path, interface| Proxy::new(&bus, LOGIN1, path, interface).await;
+            let manager = proxy(
+                OwnedObjectPath::try_from("/org/freedesktop/login1")?,
                 "org.freedesktop.login1.Manager",
             )
             .await?;
-            let path: OwnedObjectPath = manager
-                .call("GetSessionByPID", &(std::process::id(),))
-                .await?;
-            let session = zbus::Proxy::new(
-                &conn,
-                LOGIN1,
-                path.into_inner(),
-                "org.freedesktop.login1.Session",
-            )
-            .await?;
+            // The session that this program is in, or else the user's. Desktops start programs
+            // through the user's service manager, which is in no session.
+            let path: OwnedObjectPath = manager.call("GetSession", &("auto",)).await?;
+            let session = proxy(path.clone(), SESSION).await?;
+            let properties = proxy(path, "org.freedesktop.DBus.Properties").await?;
             let sleep = manager.receive_signal("PrepareForSleep").await?;
             let shutdown = manager.receive_signal("PrepareForShutdown").await?;
             let lock = session.receive_signal("Lock").await?;
-            zbus::Result::Ok((conn, manager, session, sleep, shutdown, lock))
+            let changes = properties.receive_signal("PropertiesChanged").await?;
+            zbus::Result::Ok((bus, sleep, shutdown, lock, changes))
         };
-        let Ok((conn, _manager, _session, sleep, shutdown, lock)) = setup.await else {
+        let Ok((system, sleep, shutdown, lock, changes)) = logind.await else {
             return false;
         };
-        ready();
-        // PrepareForSleep and PrepareForShutdown carry `true` before the event and `false` after
-        // it.
-        let starting = |m: zbus::Message| m.body().deserialize::<bool>().unwrap_or(false);
-        let sleep = sleep.filter_map(move |m| {
-            let e = starting(m).then_some(LockEvent::Sleep);
-            async move { e }
-        });
-        let shutdown = shutdown.filter_map(move |m| {
-            let e = starting(m).then_some(LockEvent::PowerOff);
-            async move { e }
-        });
+        let lockers = async {
+            let bus = Connection::session().await?;
+            let rule = MatchRule::builder()
+                .msg_type(zbus::message::Type::Signal)
+                .member("ActiveChanged")
+                .build()?;
+            let signals = MessageStream::for_match_rule(rule, &bus, None).await?;
+            zbus::Result::Ok((bus, signals))
+        };
+        // Without a bus of the session there is no such locker either.
+        let (session, lockers) = lockers.await.ok().unzip();
+        ready_now();
+
+        // The first two carry `true` before the event and `false` after it.
+        let sleep = sleep.filter_map(|m| ready(yes(&m).then_some(LockEvent::Sleep)));
+        let shutdown = shutdown.filter_map(|m| ready(yes(&m).then_some(LockEvent::PowerOff)));
         let lock = lock.map(|_| LockEvent::ScreenLock);
-        let events = select(lock, select(sleep, shutdown)).for_each(|e| {
+        let changes = changes.filter_map(|m| ready(changed(&m)));
+        let lockers = stream::iter(lockers).flatten();
+        let lockers = lockers.filter_map(|m| ready(m.ok().and_then(|m| covered(&m))));
+        let events = select(
+            select(lock, select(sleep, shutdown)),
+            select(changes, lockers),
+        );
+        let events = events.for_each(|e| {
             handler(e);
-            async {}
+            ready(())
         });
+        let session_ends = async {
+            match &session {
+                Some(bus) => bus.closed().await,
+                None => future::pending().await,
+            }
+        };
         // The events that came before the end go first.
-        future::select(pin!(events), pin!(conn.closed())).await;
+        future::select(
+            pin!(events),
+            future::select(pin!(system.closed()), pin!(session_ends)),
+        )
+        .await;
         true
+    }
+}
+
+#[cfg(target_os = "linux")]
+mod linux_input {
+    use std::sync::{Mutex, PoisonError};
+    use std::time::Duration;
+
+    use x11rb::connection::Connection as _;
+    use x11rb::protocol::screensaver::ConnectionExt as _;
+    use x11rb::rust_connection::RustConnection;
+    use zbus::Proxy;
+
+    /// How long GNOME has for its answer. The thread that locks waits for it.
+    const WAIT: Duration = Duration::from_millis(500);
+
+    enum Source {
+        Gnome(Proxy<'static>),
+        /// The connection and the root window.
+        X11(Box<RustConnection>, u32),
+    }
+
+    impl Source {
+        /// `None` if this desktop has none.
+        fn find() -> Option<Self> {
+            Self::gnome().ok().or_else(Self::x11)
+        }
+
+        fn gnome() -> zbus::Result<Self> {
+            let source = zruntime::block_on(async {
+                let bus = zbus::connection::Builder::session()
+                    .method_timeout(WAIT)
+                    .build()
+                    .await?;
+                let name = "org.gnome.Mutter.IdleMonitor";
+                let proxy = Proxy::new(&bus, name, "/org/gnome/Mutter/IdleMonitor/Core", name);
+                proxy.await.map(Self::Gnome)
+            })?;
+            // Every desktop has a bus, but only GNOME answers.
+            source.ask().map(|_| source).ok_or(zbus::Error::Unsupported)
+        }
+
+        fn x11() -> Option<Self> {
+            let set = |name| std::env::var_os(name).is_some_and(|v| !v.is_empty());
+            let kind = std::env::var_os("XDG_SESSION_TYPE");
+            if set("WAYLAND_DISPLAY") || kind.is_some_and(|k| k == "wayland") {
+                return None;
+            }
+            let (server, screen) = x11rb::connect(None).ok()?;
+            let root = server.setup().roots.get(screen)?.root;
+            Some(Self::X11(Box::new(server), root))
+        }
+
+        fn ask(&self) -> Option<Duration> {
+            let ms = match self {
+                Self::Gnome(proxy) => zruntime::block_on(proxy.call("GetIdletime", &())).ok()?,
+                Self::X11(server, root) => {
+                    let info = server.screensaver_query_info(*root).ok()?.reply().ok()?;
+                    info.ms_since_user_input.into()
+                }
+            };
+            Some(Duration::from_millis(ms))
+        }
+    }
+
+    /// Kept, because Arg asks every second while nobody uses it.
+    static SOURCE: Mutex<Option<Source>> = Mutex::new(None);
+
+    pub fn since_input() -> Option<Duration> {
+        let mut kept = SOURCE.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(time) = kept.as_ref().and_then(Source::ask) {
+            return Some(time);
+        }
+        // None yet, or its connection has ended.
+        *kept = Source::find();
+        kept.as_ref()?.ask()
     }
 }
 

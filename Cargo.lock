@@ -111,6 +111,7 @@ dependencies = [
  "arg-platform",
  "arg-proto",
  "arg-secmem",
+ "serde_json",
  "zeroize",
 ]
 
@@ -192,6 +193,7 @@ dependencies = [
  "base64 0.23.1",
  "serde_json",
  "sha2",
+ "socket2",
  "sqlx",
  "tokio",
  "tower",
@@ -214,9 +216,11 @@ dependencies = [
  "futures-util",
  "libc",
  "secret-service",
+ "socket2",
  "subtle",
  "tss-esapi",
  "windows",
+ "x11rb",
  "zbus",
  "zeroize",
  "zruntime",

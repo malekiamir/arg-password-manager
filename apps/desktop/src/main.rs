@@ -250,6 +250,10 @@ fn setup(
         });
     }
     app.manage(connector);
+    #[cfg(windows)]
+    if let Err(e) = window::add_icon(app) {
+        eprintln!("arg: no icon in the notification area: {e}");
+    }
 
     let (page, probe_addr) = if self_test {
         let state = app.state::<AppState>();

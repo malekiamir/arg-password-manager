@@ -119,7 +119,7 @@ Triggers: idle (10 minutes by default), sleep, screen lock, user switch and quit
 |---|---|---|
 | macOS | `NSWorkspace` sleep and session notifications, and the screen-lock distributed notification, through the Swift shim | `CGEventSource` |
 | Windows | `WTSRegisterSessionNotification` (lock, user switch) and `WM_POWERBROADCAST` (sleep) | `GetLastInputInfo` |
-| Linux | logind's `PrepareForSleep` and session `Lock` signals over D-Bus | None yet (M3 WP11) |
+| Linux | logind over D-Bus: `PrepareForSleep`, `PrepareForShutdown`, the session's `Lock` signal, and its properties `LockedHint` (GNOME, KDE and Cinnamon set it when they lock) and `Active` (user switch). `ActiveChanged` of the screen lockers of MATE and Xfce, on the session's bus (M3-72) | GNOME's `org.gnome.Mutter.IdleMonitor`, or X11's screen saver extension. None for KDE and others on Wayland (M3-73) |
 
 If a system's events cannot be subscribed to, the core falls back to the idle timer and shows that in settings. If they end later, Arg locks (M3-53).
 

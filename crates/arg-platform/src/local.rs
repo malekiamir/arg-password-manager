@@ -1,15 +1,16 @@
 //! The local connection between the browser's helper and the app, and which program is calling
 //! (docs/spec/08-extension.md sections 3.1 and 3.2; docs/m3/DESIGN.md section 7).
 //!
-//! | System | Connection | Caller |
-//! |---|---|---|
-//! | macOS | A Unix socket of this user | The code signature of the running program, also when its files have changed since it started |
-//! | Linux | A Unix socket of this user | The program's path |
-//! | Windows | Not yet (M3 WP11) | |
+//! The connection is a Unix socket that only this user can open, on Windows too.
 //!
-//! The Linux part is built and linted here and has not run yet.
+//! | System | Caller |
+//! |---|---|
+//! | macOS | The code signature of the running program, also when its files have changed since it started |
+//! | Windows | The signature of the program's file, and its name |
+//! | Linux | The program's path, and whether only the administrator can change it |
 
-use std::io::{self, Read, Write};
+use std::fs::{File, OpenOptions, TryLockError};
+use std::io::{self, ErrorKind, Read, Write};
 use std::path::Path;
 use std::time::Duration;
 
@@ -17,7 +18,8 @@ use std::time::Duration;
 /// names it. Nothing here comes from that process itself.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Caller {
-    /// For the user: `Google Chrome, signed by Google LLC`.
+    /// For the user: `Google Chrome, signed by Google LLC`, and on Linux
+    /// `Google Chrome, /opt/google/chrome/chrome`.
     pub name: String,
     /// What Arg recognizes the program by the next time. Empty if there is nothing to recognize it
     /// by: then it never equals a recorded one.
@@ -40,8 +42,7 @@ impl Caller {
         }
     }
 
-    /// A program known only by its file.
-    #[cfg_attr(windows, allow(dead_code))]
+    /// A program known only by its path, where the user can put another one.
     fn at(path: &Path) -> Self {
         let path = path.display();
         Self {
@@ -113,38 +114,17 @@ pub fn program(pid: u32) -> Option<Caller> {
 mod imp;
 
 #[cfg(windows)]
-mod imp {
-    use std::convert::Infallible;
-    use std::io;
-    use std::net::TcpStream;
-    use std::path::Path;
+#[path = "local/windows.rs"]
+#[allow(unsafe_code)]
+mod imp;
 
-    use super::Caller;
-
-    /// A named pipe of this user, from M3 WP11 on.
-    pub struct Listener(Infallible);
-    /// Never made: only its interface is used.
-    pub type Stream = TcpStream;
-
-    impl Listener {
-        pub fn bind(_: &Path) -> io::Result<Self> {
-            Err(io::ErrorKind::Unsupported.into())
-        }
-
-        pub fn accept(&self) -> io::Result<Stream> {
-            match self.0 {}
-        }
-    }
-
-    pub fn peer(_: &Stream) -> Option<u32> {
-        None
-    }
-
-    pub fn parent(_: u32) -> Option<u32> {
-        None
-    }
-
-    pub fn program(_: u32) -> Option<Caller> {
-        None
-    }
+/// Opens and locks the file next to `address`, so that a second app does not take the socket away.
+fn only_one(mut options: OpenOptions, address: &Path) -> io::Result<File> {
+    options.create(true).write(true).truncate(false);
+    let lock = options.open(address.with_extension("lock"))?;
+    lock.try_lock().map_err(|e| match e {
+        TryLockError::WouldBlock => ErrorKind::AddrInUse.into(),
+        TryLockError::Error(e) => e,
+    })?;
+    Ok(lock)
 }

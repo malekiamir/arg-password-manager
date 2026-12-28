@@ -33,6 +33,7 @@ scripts/ci/extension-browser.sh     # everything below, from the repository root
 ```
 
 - `scripts/ci/extension-wasm.sh` builds the channel module into `target/extension`.
+- On Windows, run the scripts in Git Bash.
 - In this folder: `npm ci`, `npm run check` (types), `npm test` (messages and channel against the
   spec's vectors, in Node 22 or later), `npm run build` (into `target/extension/chromium` and
   `target/extension/firefox`).
@@ -43,14 +44,25 @@ scripts/ci/extension-browser.sh     # everything below, from the repository root
 - `test/browser` runs the built extension in Chrome and in Firefox, with throwaway profiles, against
   the real helper and the app's end. `crates/arg-host/tests/extension.rs` starts it. `run.mjs` lists
   the variables that choose another program, show its window, or save pictures of the popup.
-  `chrome.mjs` and `firefox.mjs` drive the two browsers through one interface.
+  `chrome.mjs` and `firefox.mjs` drive the two browsers through one interface. CI runs this on Linux
+  and Windows, with the browsers of GitHub's machines. On Windows the test writes where the user's
+  own browsers look for the helper, so there it runs in CI only.
 
-## Connect your own browser (macOS)
+The shortcuts are Ctrl+Shift+X (Command+Shift+X on a Mac) for the popup, and Ctrl+Shift+Y (on Linux
+Ctrl+Shift+L) to fill at once if exactly one login matches. The browser's settings can change them.
+
+## Connect your own browser
 
 Not for real passwords yet: nobody outside has reviewed Arg.
 
-1. Run `scripts/dev-desktop.sh`. It starts Arg with a server on this computer, and prints where the
-   extension is and the code that a sign-up asks for. Sign up or unlock.
+1. Start Arg.
+   - On a Mac: run `scripts/dev-desktop.sh`. It starts Arg with a server on this computer, and
+     prints where the extension is and the code that a sign-up asks for.
+   - On Windows and Linux there is no such script. `apps/desktop/README.md` says how to build and
+     start the app and a server. Also build the helper, which has to lie next to the app
+     (`cargo build -p arg-host` in the repository's root), and the extension, as above.
+
+   Sign up or unlock.
 2. In Arg, go to Settings, Browsers, and turn your browser on.
 3. Load the extension.
    - Chrome, Edge, Brave and Vivaldi: open `chrome://extensions`, turn "Developer mode" on, press

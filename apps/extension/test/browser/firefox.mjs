@@ -1,6 +1,6 @@
 // Drives Firefox over Marionette, the remote control that is built into it, without any package.
 // The interface is that of chrome.mjs, so both browsers run the same tests. Firefox lets a test
-// work in its own window too (`--remote-allow-system-access`). So the tests press the real toolbar
+// work in its own window too, if it is told so at the start. So the tests press the real toolbar
 // button and answer the browser's real questions.
 //
 // Firefox gets a profile and a home folder of its own among the temporary files.
@@ -17,7 +17,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const EXECUTABLES = {
   // scripts/get-firefox.sh puts it there.
   darwin: join(root, 'target/firefox/Firefox.app/Contents/MacOS/firefox'),
-  linux: 'firefox',
+  // `firefox` may be a script that ends in this.
+  linux: '/usr/lib/firefox/firefox',
+  win32: 'C:\\Program Files\\Mozilla Firefox\\firefox.exe',
 };
 
 /** What the browser must not do by itself during a test. */
@@ -90,7 +92,10 @@ export class Firefox {
         '--profile',
         profile,
         '--marionette',
+        // Newer versions take it from the environment instead.
         '--remote-allow-system-access',
+        // On Windows a first process starts the browser. So it ends together with it.
+        ...(process.platform === 'win32' ? ['--wait-for-browser'] : []),
         '--width=1000',
         '--height=800',
         'about:blank',
@@ -101,7 +106,9 @@ export class Firefox {
           ...process.env,
           ...env,
           HOME: home,
+          XDG_CONFIG_HOME: join(home, '.config'),
           CFFIXED_USER_HOME: home,
+          MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1',
           MOZ_CRASHREPORTER_DISABLE: '1',
           MOZ_HEADLESS_WIDTH: '1000',
           MOZ_HEADLESS_HEIGHT: '800',
@@ -117,10 +124,25 @@ export class Firefox {
     firefox.version = `Firefox/${capabilities.browserVersion}`;
     await firefox.send('Marionette:SetContext', { value: 'chrome' });
     await firefox.send('WebDriver:SetTimeouts', { script: 20_000 });
-    // Where Firefox looks for helpers: a fixed folder of the user, but not here.
-    const helpers = dirname(dirname(registration));
-    const fixed = await firefox.inside((folder) => {
-      const fixed = Services.dirsvc.get('XREUserNativeManifests', Ci.nsIFile).path;
+    // On Windows Firefox looks in the user's registry, where Arg has made the entry.
+    if (process.platform !== 'win32') await firefox.#lookIn(dirname(dirname(registration)), home);
+    const { value } = await firefox.send('Addon:Install', { path: extension, temporary: true });
+    if (value !== id) throw new Error(`the extension's id is ${value}, not ${id}`);
+    firefox.base = await firefox.inside((id) => WebExtensionPolicy.getByID(id).getURL(''), id);
+    return firefox;
+  }
+
+  /** Makes sure that Firefox looks for helpers in this folder. */
+  async #lookIn(helpers, home) {
+    const folder = () => Services.dirsvc.get('XREUserNativeManifests', Ci.nsIFile).path;
+    const its = await this.inside(folder);
+    // So Arg writes to the folder that Firefox would look at.
+    if (!its.endsWith(`/${relative(home, helpers)}`)) {
+      throw new Error(`Firefox looks for helpers in ${its}, and Arg writes to ${helpers}`);
+    }
+    // On macOS that is in the user's real home folder, whatever `HOME` says.
+    if (process.platform === 'linux' && its === helpers) return;
+    await this.inside((folder) => {
       const file = Cc['@mozilla.org/file/local;1'].createInstance(Ci.nsIFile);
       file.initWithPath(folder);
       for (const place of ['XREUserNativeManifests', 'XRESysNativeManifests']) {
@@ -131,16 +153,7 @@ export class Firefox {
         }
         Services.dirsvc.set(place, file);
       }
-      return fixed;
     }, helpers);
-    // So Arg writes to the folder that Firefox would look at.
-    if (!fixed.endsWith(`/${relative(home, helpers)}`)) {
-      throw new Error(`Firefox looks for helpers in ${fixed}, and Arg writes to ${helpers}`);
-    }
-    const { value } = await firefox.send('Addon:Install', { path: extension, temporary: true });
-    if (value !== id) throw new Error(`the extension's id is ${value}, not ${id}`);
-    firefox.base = await firefox.inside((id) => WebExtensionPolicy.getByID(id).getURL(''), id);
-    return firefox;
   }
 
   /** Installs another extension. Returns the address of its files. */
