@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recover-finish"
+description = "Enables the recover_finish command without any pre-configured scope."
+commands.allow = ["recover_finish"]
+
+[[permission]]
+identifier = "deny-recover-finish"
+description = "Denies the recover_finish command without any pre-configured scope."
+commands.deny = ["recover_finish"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-enroll-status"
+description = "Enables the enroll_status command without any pre-configured scope."
+commands.allow = ["enroll_status"]
+
+[[permission]]
+identifier = "deny-enroll-status"
+description = "Denies the enroll_status command without any pre-configured scope."
+commands.deny = ["enroll_status"]

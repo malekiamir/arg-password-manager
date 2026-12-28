@@ -1,0 +1,602 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "08-extension.md",
+  "section": "2.3",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7fe0a789c380914f3e17233b170682c312438318"
+  },
+  "vectors": [
+    {
+      "id": "frame-pair",
+      "description": "`pair`",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 1,
+          "pairing_id": "fc72ae3d12f7d9b7d281e43278499b8b",
+          "message": "65279fc0fe1351634765452c800f548252e6d9100185977e14d7d45757bf283a5e43df36172a9bae94cb532c2a7dc42a"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00010001fc72ae3d12f7d9b7d281e43278499b8b65279fc0fe1351634765452c800f548252e6d9100185977e14d7d45757bf283a5e43df36172a9bae94cb532c2a7dc42a"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-connect",
+      "description": "`connect`",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 2,
+          "pairing_id": "fc72ae3d12f7d9b7d281e43278499b8b",
+          "message": "65279fc0fe1351634765452c800f548252e6d9100185977e14d7d45757bf283a5e43df36172a9bae94cb532c2a7dc42a"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00010002fc72ae3d12f7d9b7d281e43278499b8b65279fc0fe1351634765452c800f548252e6d9100185977e14d7d45757bf283a5e43df36172a9bae94cb532c2a7dc42a"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-noise",
+      "description": "`noise`",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 3,
+          "message": "e19f93ee23acfa2edbeca7aede98d46bc8685895867d57f554ad01195f46af747d4d85341ac9fdda0e2bcee1417f66674ef6a4e3b19664406460cc398bc277df32b02b095da4653762f5a28f6d1e38245c5a931ec82c170539d7489e377b08f2"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0001000300000060e19f93ee23acfa2edbeca7aede98d46bc8685895867d57f554ad01195f46af747d4d85341ac9fdda0e2bcee1417f66674ef6a4e3b19664406460cc398bc277df32b02b095da4653762f5a28f6d1e38245c5a931ec82c170539d7489e377b08f2"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-noise-empty",
+      "description": "A `noise` frame may be empty. It never decrypts",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 3,
+          "message": ""
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0001000300000000"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-show",
+      "description": "`show`",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 4
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00010004"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-refused-1",
+      "description": "`refused`: Version",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 5,
+          "reason": 1
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000100050001"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-refused-2",
+      "description": "`refused`: NotRunning",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 5,
+          "reason": 2
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000100050002"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-refused-3",
+      "description": "`refused`: Locked",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 5,
+          "reason": 3
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000100050003"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-refused-4",
+      "description": "`refused`: NotPaired",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 5,
+          "reason": 4
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000100050004"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-refused-5",
+      "description": "`refused`: NoCode",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 5,
+          "reason": 5
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000100050005"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-refused-6",
+      "description": "`refused`: NotAllowed",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 5,
+          "reason": 6
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000100050006"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-refused-7",
+      "description": "`refused`: Busy",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 5,
+          "reason": 7
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000100050007"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-refused-8",
+      "description": "`refused`: Failed",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 5,
+          "reason": 8
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000100050008"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-shown",
+      "description": "`shown`",
+      "inputs": {
+        "structure": "Frame",
+        "fields": {
+          "version": 1,
+          "frame_type": 6
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00010006"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "hello-chromium",
+      "description": "From a Chromium browser",
+      "inputs": {
+        "structure": "HostHello",
+        "fields": {
+          "version": 1,
+          "extension_id": "abcdefghijklmnopabcdefghijklmnop"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0001000000206162636465666768696a6b6c6d6e6f706162636465666768696a6b6c6d6e6f70"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "hello-firefox",
+      "description": "From Firefox",
+      "inputs": {
+        "structure": "HostHello",
+        "fields": {
+          "version": 1,
+          "extension_id": "arg@vectors.example"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00010000001361726740766563746f72732e6578616d706c65"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "hello-longest",
+      "description": "The longest id",
+      "inputs": {
+        "structure": "HostHello",
+        "fields": {
+          "version": 1,
+          "extension_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0001000000807878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "frame-version-0",
+      "description": "Version 0",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "00000001fc72ae3d12f7d9b7d281e43278499b8b65279fc0fe1351634765452c800f548252e6d9100185977e14d7d45757bf283a5e43df36172a9bae94cb532c2a7dc42a"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "UnsupportedVersion"
+    },
+    {
+      "id": "frame-version-2",
+      "description": "Version 2",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "00020001fc72ae3d12f7d9b7d281e43278499b8b65279fc0fe1351634765452c800f548252e6d9100185977e14d7d45757bf283a5e43df36172a9bae94cb532c2a7dc42a"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "UnsupportedVersion"
+    },
+    {
+      "id": "frame-version-2-other-form",
+      "description": "Version 2, whatever follows",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "0002aabbcc"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "UnsupportedVersion"
+    },
+    {
+      "id": "frame-empty",
+      "description": "No bytes",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": ""
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "frame-one-byte",
+      "description": "Half a version",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "00"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "frame-no-type",
+      "description": "Only a version",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "0001"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "frame-type-0",
+      "description": "Type 0",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "00010000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "frame-type-7",
+      "description": "Type 7",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "00010007"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "frame-pair-short",
+      "description": "A message of 47 bytes",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "00010001fc72ae3d12f7d9b7d281e43278499b8b65279fc0fe1351634765452c800f548252e6d9100185977e14d7d45757bf283a5e43df36172a9bae94cb532c2a7dc4"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "frame-pair-long",
+      "description": "A message of 49 bytes",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "00010001fc72ae3d12f7d9b7d281e43278499b8b65279fc0fe1351634765452c800f548252e6d9100185977e14d7d45757bf283a5e43df36172a9bae94cb532c2a7dc42a00"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "frame-pair-zero-id",
+      "description": "A `pairing_id` of zeros",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "000100010000000000000000000000000000000065279fc0fe1351634765452c800f548252e6d9100185977e14d7d45757bf283a5e43df36172a9bae94cb532c2a7dc42a"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "frame-noise-short",
+      "description": "Fewer bytes than the length says",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "0001000300000060e19f93ee23acfa2edbeca7aede98d46bc8685895867d57f554ad01195f46af747d4d85341ac9fdda0e2bcee1417f66674ef6a4e3b19664406460cc398bc277df32b02b095da4653762f5a28f6d1e38245c5a931ec82c170539d7489e377b08"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "frame-noise-long",
+      "description": "More bytes than the length says",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "0001000300000060e19f93ee23acfa2edbeca7aede98d46bc8685895867d57f554ad01195f46af747d4d85341ac9fdda0e2bcee1417f66674ef6a4e3b19664406460cc398bc277df32b02b095da4653762f5a28f6d1e38245c5a931ec82c170539d7489e377b08f200"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "frame-noise-65536",
+      "description": "A length above the limit",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "0001000300010000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "frame-show-long",
+      "description": "A byte after `show`",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "0001000400"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "frame-reason-0",
+      "description": "Reason 0",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "000100050000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "frame-reason-9",
+      "description": "Reason 9",
+      "inputs": {
+        "structure": "Frame",
+        "encoding": "000100050009"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "hello-version-2",
+      "description": "Version 2",
+      "inputs": {
+        "structure": "HostHello",
+        "encoding": "0002000000206162636465666768696a6b6c6d6e6f706162636465666768696a6b6c6d6e6f70"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "UnsupportedVersion"
+    },
+    {
+      "id": "hello-129",
+      "description": "An id of 129 bytes",
+      "inputs": {
+        "structure": "HostHello",
+        "encoding": "000100000081787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "hello-nul",
+      "description": "An id with U+0000",
+      "inputs": {
+        "structure": "HostHello",
+        "encoding": "000100000003610062"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "hello-utf-8",
+      "description": "An id that is not UTF-8",
+      "inputs": {
+        "structure": "HostHello",
+        "encoding": "000100000001ff"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "hello-trailing",
+      "description": "A byte after the id",
+      "inputs": {
+        "structure": "HostHello",
+        "encoding": "0001000000206162636465666768696a6b6c6d6e6f706162636465666768696a6b6c6d6e6f7000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[package]
+name = "arg-proto"
+version = "0.1.0"
+description = "Arg encoding and protocol structures (docs/spec/00-overview.md sections 4, 5, 7 and 8), shared by client and server"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+default = ["suite"]
+# Everything that needs the cipher suite. Without it the crate has only the encoding and the
+# browser extension channel's structures, for the extension's WebAssembly module (spec 08).
+suite = ["dep:arg-crypto", "dep:subtle"]
+
+[dependencies]
+arg-crypto = { path = "../arg-crypto", optional = true }
+subtle = { version = "=2.6.1", default-features = false, optional = true }
+zeroize = { version = "=1.9.1", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+arg-crypto = { path = "../arg-crypto", features = ["test-vectors"] }
+proptest = { version = "1", default-features = false, features = ["std"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"

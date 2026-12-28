@@ -1,0 +1,35 @@
+[package]
+name = "arg-spike-tauri-shell"
+version = "0.0.0"
+description = "M0 spike: Tauri 2 shell with a strict CSP, a two-command capability and an IPC self-test"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+build = "build.rs"
+
+# This spike is its own Cargo workspace (docs/DECISIONS.md E-01). The root workspace lists it
+# under `exclude`, so the Tauri dependency tree stays out of the core lockfile.
+[workspace]
+resolver = "3"
+
+# Every version is pinned exactly. README.md, section "Dependencies", says why each one is here.
+[dependencies]
+# The shell. default-features = false drops `compression`, `dbus` and `common-controls-v6`;
+# README.md "Dependencies" says what each kept and dropped feature does.
+tauri = { version = "=2.13.0", default-features = false, features = ["wry", "custom-protocol", "dynamic-acl", "x11"] }
+# Command argument and result types cross the IPC boundary as JSON.
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+# Wipes the password the unlock stub receives (plan section 7, "Memory").
+zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
+
+[build-dependencies]
+# Reads tauri.conf.json and capabilities/, generates the ACL for the app's own commands.
+tauri-build = { version = "=2.8.0", default-features = false, features = ["config-json"] }
+
+# Copied from the root Cargo.toml (docs/DECISIONS.md E-06): no debug info, optimized dependencies.
+[profile.dev]
+debug = 0
+
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,64 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "01-keys.md",
+  "section": "2.2",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7a9195183922fbedbfbe9fe85f7d5e48b115516b"
+  },
+  "vectors": [
+    {
+      "id": "kek-mp-001",
+      "description": "KD-1",
+      "inputs": {
+        "export_key": "608292f420b2be9f4327fea6a2bc9282babe3fde7af2febee56895612407a7a0cc195bbed554d19ef634e6ff953da6e0b48ecac6334ee52b8df666b973258abf",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6"
+      },
+      "randomness": [],
+      "intermediates": {
+        "prk": "be09176d4ca1983a0b7fec223afea391ec5df2b45c356838c93b770a03ee001b",
+        "info": "000000116172672f53312f6b64662f6b656b2d6d70b6714564d42e6382bae9ab95fca3adc6"
+      },
+      "outputs": {
+        "kek_mp": "4288650f18f1262112fe6016bc5af000adb646af5a1d9bdf0000d6bfbc6c799c"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "kek-mp-002",
+      "description": "KD-1 for another user: a different key",
+      "inputs": {
+        "export_key": "608292f420b2be9f4327fea6a2bc9282babe3fde7af2febee56895612407a7a0cc195bbed554d19ef634e6ff953da6e0b48ecac6334ee52b8df666b973258abf",
+        "user_id": "b2f83bbb61ba9288ffcebe313a531689"
+      },
+      "randomness": [],
+      "intermediates": {
+        "prk": "be09176d4ca1983a0b7fec223afea391ec5df2b45c356838c93b770a03ee001b",
+        "info": "000000116172672f53312f6b64662f6b656b2d6d70b2f83bbb61ba9288ffcebe313a531689"
+      },
+      "outputs": {
+        "kek_mp": "d0823ae0e6332af34209e114c9b8374b51f8f5037bcb10ad31f577624ad55d03"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "kek-mp-003",
+      "description": "KD-1 from another export_key",
+      "inputs": {
+        "export_key": "00242be0a5cf33fee83a53b01eb4f3b03eb69dd2a7d4c44c67e1cbf14a54ad3bd0342fd864f69d5e2abd43e7d236efbe8e3003313fefac208fa2181f0ca558e6",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6"
+      },
+      "randomness": [],
+      "intermediates": {
+        "prk": "a31e7ab5d4c9c512ba4f4d5a0066818546741799a2d30f30f66f6ed468ab000f",
+        "info": "000000116172672f53312f6b64662f6b656b2d6d70b6714564d42e6382bae9ab95fca3adc6"
+      },
+      "outputs": {
+        "kek_mp": "03f6523a3e00134aceef59c7f40d3772dc6f98db57c1f91341048d0010779570"
+      },
+      "expect": "accept"
+    }
+  ]
+}

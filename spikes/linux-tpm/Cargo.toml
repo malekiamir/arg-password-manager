@@ -1,0 +1,46 @@
+[package]
+name = "arg-spike-linux-tpm"
+version = "0.0.0"
+description = "M0 spike: one-shot probe of a Linux TPM 2.0 (or swtpm) through tpm2-tss ESAPI"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "arg-linux-tpm-probe"
+path = "src/main.rs"
+
+# Every version is pinned exactly. README.md, section "Dependencies", says why each one is here.
+# The TPM code is behind cfg(target_os = "linux"); on other systems the binary only prints that
+# it runs on Linux, and the pure modules (dictionary-attack arithmetic, the local-unlock
+# composition, response-code decoding, TPM byte formats) build and are unit-tested everywhere.
+[dependencies]
+# ARG-S1 HPKE seal (software sender), the external-Z open path, public-key validation and the
+# ECDSA low-S helpers. Reused, not copied.
+arg-spike-hpke-core = { path = "../hpke-core" }
+# SHA-256: digests to sign, object names, HKDF. Same version as hpke-core.
+sha2 = { version = "=0.11.1", default-features = false, features = ["zeroize"] }
+# Random salts, ids, LUK, AK, nonces and authValues. Same version as the other spikes.
+getrandom = { version = "=0.4.3", default-features = false }
+# Wipes secrets (S_pw, auth_value, LUK, AK, Z) after use. Same version as hpke-core.
+zeroize = { version = "=1.9.1", default-features = false, features = ["alloc"] }
+# The local-unlock composition (docs/spec/02-auth-unlock.md section 2.7): Argon2id with the
+# ARG-S1 parameters, Derive() = HKDF-SHA256, AeadSeal() = XChaCha20-Poly1305. Same versions and
+# features as the macos-se spike.
+argon2 = { version = "=0.6.0", default-features = false, features = ["alloc", "zeroize"] }
+hkdf = { version = "=0.13.0", default-features = false }
+chacha20poly1305 = { version = "=0.11.0", default-features = false, features = ["alloc", "zeroize"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Rust wrapper of the tpm2-tss Enhanced System API (ESAPI). Links libtss2-esys, libtss2-sys,
+# libtss2-mu and libtss2-tctildr (>= 2.4.6) found through pkg-config by tss-esapi-sys 0.6.0.
+tss-esapi = { version = "=7.7.0", default-features = false }
+# The JSON report, and the saved-context files. Only the Linux code writes JSON, so it is a Linux
+# dependency (on other systems cargo would warn that it is unused). Same version as the other
+# spikes.
+serde_json = { version = "=1.0.157", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+# Unit tests of the attestation verifier sign a hand-built TPMS_ATTEST with a software key
+# standing in for the TPM's AK. Same version as hpke-core.
+p256 = { version = "=0.14.0", default-features = false, features = ["arithmetic", "ecdsa"] }

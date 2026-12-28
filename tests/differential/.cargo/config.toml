@@ -1,0 +1,3 @@
+[build]
+# Share the root target directory, as apps/desktop does.
+target-dir = "../../target"

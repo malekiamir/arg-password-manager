@@ -1,0 +1,146 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "02-auth-unlock.md",
+  "section": "2.5.4",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7a9195183922fbedbfbe9fe85f7d5e48b115516b"
+  },
+  "vectors": [
+    {
+      "id": "request-mac-001",
+      "description": "Tag of the first request of epoch 0",
+      "inputs": {
+        "request_key": "de91e47e35e24b728c433ca80b6c5bd5af200c6e4f1d5632d4e136c822479fcb",
+        "session_id": "04e1ff1eb7cd6a1d2ec5295c23d3716b",
+        "epoch": 0,
+        "seq": "1",
+        "request_digest": "5d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865"
+      },
+      "randomness": [],
+      "intermediates": {
+        "input": "04e1ff1eb7cd6a1d2ec5295c23d3716b0000000000000000000000015d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865"
+      },
+      "outputs": {
+        "tag": "418aba0bebde5b85d8ed950955c89cf1c3efd07cabb1babbe1dcb9ee4c25d7ab"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-mac-session-id",
+      "description": "session-id changed; the tag is epoch 0's",
+      "inputs": {
+        "request_key": "de91e47e35e24b728c433ca80b6c5bd5af200c6e4f1d5632d4e136c822479fcb",
+        "session_id": "05e1ff1eb7cd6a1d2ec5295c23d3716b",
+        "epoch": 0,
+        "seq": "1",
+        "request_digest": "5d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865",
+        "tag": "418aba0bebde5b85d8ed950955c89cf1c3efd07cabb1babbe1dcb9ee4c25d7ab"
+      },
+      "randomness": [],
+      "intermediates": {
+        "input": "05e1ff1eb7cd6a1d2ec5295c23d3716b0000000000000000000000015d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865"
+      },
+      "outputs": {},
+      "expect": "reject",
+      "error": "SessionExpired"
+    },
+    {
+      "id": "request-mac-epoch",
+      "description": "epoch changed; the tag is epoch 0's",
+      "inputs": {
+        "request_key": "de91e47e35e24b728c433ca80b6c5bd5af200c6e4f1d5632d4e136c822479fcb",
+        "session_id": "04e1ff1eb7cd6a1d2ec5295c23d3716b",
+        "epoch": 1,
+        "seq": "1",
+        "request_digest": "5d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865",
+        "tag": "418aba0bebde5b85d8ed950955c89cf1c3efd07cabb1babbe1dcb9ee4c25d7ab"
+      },
+      "randomness": [],
+      "intermediates": {
+        "input": "04e1ff1eb7cd6a1d2ec5295c23d3716b0000000100000000000000015d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865"
+      },
+      "outputs": {},
+      "expect": "reject",
+      "error": "SessionExpired"
+    },
+    {
+      "id": "request-mac-seq",
+      "description": "seq changed; the tag is epoch 0's",
+      "inputs": {
+        "request_key": "de91e47e35e24b728c433ca80b6c5bd5af200c6e4f1d5632d4e136c822479fcb",
+        "session_id": "04e1ff1eb7cd6a1d2ec5295c23d3716b",
+        "epoch": 0,
+        "seq": "2",
+        "request_digest": "5d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865",
+        "tag": "418aba0bebde5b85d8ed950955c89cf1c3efd07cabb1babbe1dcb9ee4c25d7ab"
+      },
+      "randomness": [],
+      "intermediates": {
+        "input": "04e1ff1eb7cd6a1d2ec5295c23d3716b0000000000000000000000025d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865"
+      },
+      "outputs": {},
+      "expect": "reject",
+      "error": "SessionExpired"
+    },
+    {
+      "id": "request-mac-digest",
+      "description": "digest changed; the tag is epoch 0's",
+      "inputs": {
+        "request_key": "de91e47e35e24b728c433ca80b6c5bd5af200c6e4f1d5632d4e136c822479fcb",
+        "session_id": "04e1ff1eb7cd6a1d2ec5295c23d3716b",
+        "epoch": 0,
+        "seq": "1",
+        "request_digest": "5d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b864",
+        "tag": "418aba0bebde5b85d8ed950955c89cf1c3efd07cabb1babbe1dcb9ee4c25d7ab"
+      },
+      "randomness": [],
+      "intermediates": {
+        "input": "04e1ff1eb7cd6a1d2ec5295c23d3716b0000000000000000000000015d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b864"
+      },
+      "outputs": {},
+      "expect": "reject",
+      "error": "SessionExpired"
+    },
+    {
+      "id": "request-mac-tag-bit",
+      "description": "First bit of the tag flipped",
+      "inputs": {
+        "request_key": "de91e47e35e24b728c433ca80b6c5bd5af200c6e4f1d5632d4e136c822479fcb",
+        "session_id": "04e1ff1eb7cd6a1d2ec5295c23d3716b",
+        "epoch": 0,
+        "seq": "1",
+        "request_digest": "5d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865",
+        "tag": "408aba0bebde5b85d8ed950955c89cf1c3efd07cabb1babbe1dcb9ee4c25d7ab"
+      },
+      "randomness": [],
+      "intermediates": {
+        "input": "04e1ff1eb7cd6a1d2ec5295c23d3716b0000000000000000000000015d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865"
+      },
+      "outputs": {},
+      "expect": "reject",
+      "error": "SessionExpired"
+    },
+    {
+      "id": "request-mac-other-epoch-key",
+      "description": "Checked under epoch 1's request_key",
+      "inputs": {
+        "request_key": "de91e47e35e24b728c433ca80b6c5bd5af200c6e4f1d5632d4e136c822479fcb",
+        "session_id": "04e1ff1eb7cd6a1d2ec5295c23d3716b",
+        "epoch": 0,
+        "seq": "1",
+        "request_digest": "5d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865",
+        "tag": "418aba0bebde5b85d8ed950955c89cf1c3efd07cabb1babbe1dcb9ee4c25d7ab"
+      },
+      "randomness": [],
+      "intermediates": {
+        "input": "04e1ff1eb7cd6a1d2ec5295c23d3716b0000000000000000000000015d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865"
+      },
+      "outputs": {},
+      "expect": "reject",
+      "error": "SessionExpired"
+    }
+  ]
+}

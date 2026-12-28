@@ -1,0 +1,195 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "02-auth-unlock.md",
+  "section": "3.13",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "3be5021378caa0cc682b01f19747347e6eb77243"
+  },
+  "vectors": [
+    {
+      "id": "recovery-session-001",
+      "description": "login_nonce issued for user_id, unused",
+      "inputs": {
+        "issued_for": "b6714564d42e6382bae9ab95fca3adc6",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "login_nonce": "ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "session_id": "ada3150673c6c0e13882f4c5ff648db7"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "recovery-session-002",
+      "description": "login_nonce unknown, used or expired",
+      "inputs": {
+        "issued_for": null,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "login_nonce": "ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "recovery-session-003",
+      "description": "login_nonce issued for another account",
+      "inputs": {
+        "issued_for": "fc810f5166cba8392ae371deaac5bde1",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "login_nonce": "ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "recovery-session-004",
+      "description": "candidate_key is in a device list (H2)",
+      "inputs": {
+        "encoding": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05801b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0bada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6000001a2ce8bd4007f12761a0ae5d245042fcc36eee6182666b126896cffc9535283b30af9d6a1c76fd09e65af4a4ea463504a3ea3aac441f92ca37fec21342a007f0a0b1194e94f0186e4a137f6a3319425f36a7854e1d30a3e9aa1c0f8e3e2104bbd1ce3aaba603d331b58004c45736b312a245ce5410f5cfc8fd8a3d4ce86442bb4ee67ce4f3b8a",
+        "candidate_listed": true,
+        "rk_sig_pk": "047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "recovery-session-005",
+      "description": "kit_key_hash of a kit that is not the active one (H2)",
+      "inputs": {
+        "encoding": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b8201565d456e91be56f0d87ca38dd35995e2ee5d9799b53762a1b6259ed9143cfcfaada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6000001a2ce8bd400706530879d765b2cffaded2a7bc154cd0b4f63e73cf9c80ed856f6f2e21f8df37320e5b6e59f560506e8099c7cd98e47e5696bf745df83cd843798d6ed76a46b01a2a4c5bba4862698bdfecb9d2b8efa4f222d832fc61685c1d3a703805df7402d7703d05dd254aa584e994eb09b0e3139fdb7c4e38793659d314920cc42163656",
+        "rk_sig_pk": "047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "recovery-session-006",
+      "description": "Kit path for an account with no device list (H2)",
+      "inputs": {
+        "encoding": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b8201b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0bada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6000001a2ce8bd4000bab2ebdd34dd728272924f80f8de08e8ebdbfa3cc535865c117193c4bb7c73444b530de59f3e9a429d7e0011e6f4e41c54370e023e9acc332db56bedfd24dad01d03390555d40c706e6cbb5001018a5b273e39867d822853132babb2b16e9ac88799de14f6f325a1b1dc13465f049dc2578d15c3746ddd2ffb2315309fd313812"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "recovery-session-007",
+      "description": "Recovery call (0x0007) over a fresh nonce, signed by candidate_key",
+      "inputs": {
+        "session_id": "ada3150673c6c0e13882f4c5ff648db7",
+        "candidate_key": "041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b82",
+        "method": "POST",
+        "target": "/v1/recovery/open",
+        "body": "a59b1a2a3951b834cafd0e5ab62d18dbd4cd00e08bd5cef28291f1828b83057c45c250374b115cde3d22285a0f2ecffc",
+        "nonce_fresh": true
+      },
+      "randomness": [],
+      "intermediates": {
+        "request_digest": "86176c40d1971edaa2f2e76f975eebd134dd0b23e7184d343c8cd34dc0366cd9"
+      },
+      "outputs": {
+        "step_up": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d328568fc5c325a49afaaad59084a929265629e1a3a9d408a963705adec0cf867ada3150673c6c0e13882f4c5ff648db77a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a22920000786176c40d1971edaa2f2e76f975eebd134dd0b23e7184d343c8cd34dc0366cd9000001a2ce8bd4000f2b51b4943b6e780af7ddc33e35ea2da66ef4f98c316b3d2aaaa2730f346c8766f65ec9a79e5f06cc727b95f547dcb6a0efdfca3bccde09449763c3c8f5488c"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "recovery-session-008",
+      "description": "The same nonce again (already used)",
+      "inputs": {
+        "session_id": "ada3150673c6c0e13882f4c5ff648db7",
+        "candidate_key": "041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b82",
+        "request_digest": "86176c40d1971edaa2f2e76f975eebd134dd0b23e7184d343c8cd34dc0366cd9",
+        "nonce_fresh": false,
+        "step_up": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d328568fc5c325a49afaaad59084a929265629e1a3a9d408a963705adec0cf867ada3150673c6c0e13882f4c5ff648db77a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a22920000786176c40d1971edaa2f2e76f975eebd134dd0b23e7184d343c8cd34dc0366cd9000001a2ce8bd4000f2b51b4943b6e780af7ddc33e35ea2da66ef4f98c316b3d2aaaa2730f346c8766f65ec9a79e5f06cc727b95f547dcb6a0efdfca3bccde09449763c3c8f5488c"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "recovery-session-009",
+      "description": "Operation 0x0008 in a recovery session",
+      "inputs": {
+        "session_id": "ada3150673c6c0e13882f4c5ff648db7",
+        "candidate_key": "041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b82",
+        "request_digest": "86176c40d1971edaa2f2e76f975eebd134dd0b23e7184d343c8cd34dc0366cd9",
+        "nonce_fresh": true,
+        "step_up": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d328568fc5c325a49afaaad59084a929265629e1a3a9d408a963705adec0cf867ada3150673c6c0e13882f4c5ff648db77a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a22920000886176c40d1971edaa2f2e76f975eebd134dd0b23e7184d343c8cd34dc0366cd9000001a2ce8bd400e0bd36026f9d53c326088dfc3579bbdebea8804f8a3dd251a2075acb2187ce356da14ad5b6934cec4a492afc4bd1c656d39d8e864094ec20139db864b9284293"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "recovery-session-010",
+      "description": "session_id of another session",
+      "inputs": {
+        "session_id": "ada3150673c6c0e13882f4c5ff648db7",
+        "candidate_key": "041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b82",
+        "request_digest": "86176c40d1971edaa2f2e76f975eebd134dd0b23e7184d343c8cd34dc0366cd9",
+        "nonce_fresh": true,
+        "step_up": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d328568fc5c325a49afaaad59084a929265629e1a3a9d408a963705adec0cf86746ff4773673c88a5fae4d160301ecfa47a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a22920000786176c40d1971edaa2f2e76f975eebd134dd0b23e7184d343c8cd34dc0366cd9000001a2ce8bd400178c6ebba7425b0a3c54744df7d374033584d338d4e7ce55e277ca9f8f04f1820667a89fc0b9710175627de9d85b8b36a46e7f6b9c21868048cdb15bb736598b"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "recovery-session-011",
+      "description": "Signed by a key other than candidate_key",
+      "inputs": {
+        "session_id": "ada3150673c6c0e13882f4c5ff648db7",
+        "candidate_key": "041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b82",
+        "request_digest": "86176c40d1971edaa2f2e76f975eebd134dd0b23e7184d343c8cd34dc0366cd9",
+        "nonce_fresh": true,
+        "step_up": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d328568fc5c325a49afaaad59084a929265629e1a3a9d408a963705adec0cf867ada3150673c6c0e13882f4c5ff648db77a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a22920000786176c40d1971edaa2f2e76f975eebd134dd0b23e7184d343c8cd34dc0366cd9000001a2ce8bd400ed886ba34813ba55edf3a983e9e579d84040de8ed6b213760f369aaecc5c8cb16d1cac963358ede3a77afa11e4a24995e693f41893d137b4a38e1ac471cab3ba"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "recovery-session-012",
+      "description": "request_digest of another target",
+      "inputs": {
+        "session_id": "ada3150673c6c0e13882f4c5ff648db7",
+        "candidate_key": "041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b82",
+        "request_digest": "86176c40d1971edaa2f2e76f975eebd134dd0b23e7184d343c8cd34dc0366cd9",
+        "nonce_fresh": true,
+        "step_up": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d328568fc5c325a49afaaad59084a929265629e1a3a9d408a963705adec0cf867ada3150673c6c0e13882f4c5ff648db77a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a22920000758f7120ce4ccad66bac6441fb31786310ef7d152ad8bdd151d3c1efd2633c0da000001a2ce8bd4000f2b51b4943b6e780af7ddc33e35ea2da66ef4f98c316b3d2aaaa2730f346c8766f65ec9a79e5f06cc727b95f547dcb6a0efdfca3bccde09449763c3c8f5488c"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+[package]
+name = "arg-spike-hpke-core"
+version = "0.0.0"
+description = "M0 spike: HPKE for cipher suite ARG-S1, opening with an externally computed ECDH secret, and ECDSA P-256 helpers"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Every version is pinned exactly. README.md, section "Dependencies", says why each one is here.
+[dependencies]
+# HPKE (RFC 9180) seal/open and DeriveKeyPair. Only the P-256 KEM and ChaCha20Poly1305 are enabled.
+hpke = { version = "=0.15.1", default-features = false, features = ["nistp", "chacha", "alloc", "getrandom"] }
+# The three primitives under the external-Z composition (src/external_z.rs).
+hkdf = { version = "=0.13.0", default-features = false }
+sha2 = { version = "=0.11.1", default-features = false, features = ["zeroize"] }
+chacha20poly1305 = { version = "=0.11.0", default-features = false, features = ["alloc", "zeroize"] }
+# P-256 point validation, software ECDH (reference key agreement) and ECDSA verification.
+p256 = { version = "=0.14.0", default-features = false, features = ["arithmetic", "ecdh", "ecdsa"] }
+# Only for its "der" feature: ASN.1 DER <-> r||s conversion of ECDSA signatures.
+ecdsa = { version = "=0.17.1", default-features = false, features = ["der"] }
+zeroize = { version = "=1.9.1", default-features = false, features = ["alloc"] }
+# The cross-OS sealed-message file (src/xos.rs) and the test fixture. `serde_json::Value` only.
+# =1.0.157: 1.0.154 has RUSTSEC-2026-0649, -0650 and -0659 (README.md, "Dependencies").
+serde_json = { version = "=1.0.157", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+# Same crate and version; the extra feature adds AES-128-GCM so tests can also run RFC 9180 A.3.1.
+hpke = { version = "=0.15.1", default-features = false, features = ["aes"] }

@@ -1,0 +1,29 @@
+# Differential tests (docs/m1/DESIGN.md section 8.6): arg-crypto's ECDH, ECDSA and HKDF, which
+# use RustCrypto, against aws-lc-rs on the same inputs. Its own workspace, so the root
+# workspace's tests do not build AWS-LC; CI runs it in its own job. Never shipped.
+[package]
+name = "arg-differential"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+resolver = "3"
+
+# cargo vet's store for this workspace (scripts/ci/supply-chain.sh passes it too).
+[workspace.metadata.vet]
+store = { path = "../../supply-chain/differential" }
+
+[dev-dependencies]
+arg-crypto = { path = "../../crates/arg-crypto", features = ["test-vectors"] }
+# The same version the desktop app ships for TLS.
+aws-lc-rs = { version = "=1.19.0", default-features = false, features = ["aws-lc-sys", "alloc"] }
+
+[profile.dev]
+debug = 0
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[lints.rust]
+unsafe_code = "forbid"

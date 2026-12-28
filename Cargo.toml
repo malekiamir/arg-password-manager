@@ -1,0 +1,51 @@
+[workspace]
+resolver = "3"
+# Product crates live in crates/ (docs/m1/DESIGN.md section 3). Spike crates stay frozen in spikes/.
+# The Tauri spike and the desktop app are separate workspaces (docs/DECISIONS.md E-01).
+members = [
+    "crates/arg-channel",
+    "crates/arg-channel-wasm",
+    "crates/arg-connect",
+    "crates/arg-core",
+    "crates/arg-crypto",
+    "crates/arg-fuzz",
+    "crates/arg-host",
+    "crates/arg-memscan",
+    "crates/arg-platform",
+    "crates/arg-proto",
+    "crates/arg-secmem",
+    "crates/arg-server",
+    "spikes/hpke-core",
+    "spikes/macos-se",
+    "spikes/windows-pcp",
+    "spikes/linux-tpm",
+    "xtask",
+]
+exclude = ["spikes/tauri-shell"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+# docs/DECISIONS.md E-06: no debug info (disk is scarce on the build machine),
+# optimized dependencies (Argon2id and P-256 are unusably slow at opt-level 0).
+[profile.dev]
+debug = 0
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# The lock scan reads a few hundred megabytes byte by byte; unoptimized, that takes minutes.
+[profile.dev.package.arg-memscan]
+opt-level = 3
+
+# The browser extension's WebAssembly module (scripts/ci/extension-wasm.sh): small, and without
+# unwinding or names.
+[profile.extension]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

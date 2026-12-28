@@ -1,0 +1,99 @@
+[package]
+name = "arg-platform"
+version = "0.1.0"
+description = "Device keys in the security chip or the OS keystore, behind one interface (docs/spec/07-platform-keys.md)"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+# On macOS, build.rs compiles swift/ArgPlatform.swift (Secure Enclave and Keychain) with swiftc
+# from the Command Line Tools and links it. On other targets it does nothing.
+[dependencies]
+arg-crypto = { path = "../arg-crypto" }
+arg-proto = { path = "../arg-proto" }
+arg-secmem = { path = "../arg-secmem" }
+subtle = { version = "=2.6.1", default-features = false }
+zeroize = { version = "=1.9.1", default-features = false, features = ["alloc"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# ESAPI (spec 07 section 2.1, code 0x0003): the version and features of spikes/linux-tpm. Links the
+# system's libtss2-esys, -sys, -mu and -tctildr (tpm2-tss >= 2.4.6) found through pkg-config; no
+# bindgen (tss-esapi-sys ships pre-generated bindings).
+tss-esapi = { version = "=7.7.0", default-features = false }
+# Secret Service over D-Bus (tier C, 0x0103). zbus is pure Rust (no libdbus); `crypto-rust` gives
+# the encrypted (DH, AES-128-CBC) transfer session through the same RustCrypto releases as
+# arg-crypto (sha2 0.11, hkdf 0.13, getrandom 0.4); `rt-default` is the runtime its blocking API
+# needs (zbus's own zruntime, no tokio).
+secret-service = { version = "=6.0.0", default-features = false, features = [
+    "rt-default",
+    "crypto-rust",
+] }
+# logind's session-lock, sleep and shutdown signals (docs/m2/DESIGN.md sections 2 and 7): the
+# zbus, zruntime and futures-util that secret-service already brings, at its versions, so no
+# crate enters the lockfile. zbus 6 has no blocking API; zruntime::block_on drives it on a thread
+# of its own, as secret-service's blocking API does.
+zbus = { version = "=6.9.0", default-features = false, features = ["proxy"] }
+zruntime = { version = "=0.2.5", default-features = false, features = ["helper"] }
+futures-util = { version = "=0.3.34", default-features = false }
+
+# The clipboard on Windows and Linux (docs/m1/DESIGN.md section 4.7), maintained by 1Password. Its
+# `exclude_from_history` sets the Windows formats ExcludeClipboardContentFromMonitorProcessing,
+# CanIncludeInClipboardHistory = 0 and CanUploadToCloudClipboard = 0, and on Linux the MIME type
+# x-kde-passwordManagerHint = secret. Without `image-data`, which brings the `image` crate. X11
+# only: Wayland sessions go through XWayland (the `wayland-data-control` feature is not enabled).
+# macOS uses the Swift shim instead.
+# Process hardening (src/process.rs): setrlimit, prctl and ptrace. Already in the lockfile.
+[target.'cfg(unix)'.dependencies]
+libc = { version = "=0.2.191", default-features = false }
+
+[target.'cfg(any(windows, target_os = "linux"))'.dependencies]
+arboard = { version = "=3.7.0", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+# CNG's Platform Crypto Provider (NCrypt*, codes 0x0001) and DPAPI (CryptProtectData, 0x0101):
+# the version of spikes/windows-pcp, so no new crate enters the lockfile. Only the feature modules
+# below are compiled.
+windows = { version = "=0.62.2", default-features = false, features = [
+    "std",
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    # Process hardening (src/process.rs) and lock events (src/system.rs), M2.
+    "Win32_Graphics_Gdi",
+    "Win32_System_ErrorReporting",
+    "Win32_System_LibraryLoader",
+    "Win32_System_RemoteDesktop",
+    "Win32_UI_WindowsAndMessaging",
+    # The time of the last input (src/system.rs), M3.
+    "Win32_System_SystemInformation",
+    "Win32_UI_Input_KeyboardAndMouse",
+] }
+
+# tests/clipboard.rs reads the clipboard's exclusion formats directly. arboard's own dependency, at
+# the version and features arboard uses, so no crate enters the lockfile.
+[target.'cfg(windows)'.dev-dependencies]
+clipboard-win = { version = "=5.5.0", default-features = false, features = ["std"] }
+# tests/windows_tbs.rs sends raw TPM commands through TBS (WP8; spec 07 section 3.5). The same
+# windows crate as above, with one more feature module for the tests only.
+windows = { version = "=0.62.2", default-features = false, features = ["Win32_System_TpmBaseServices"] }
+
+[features]
+# An in-memory backend for tests of the crates above this one. Never in a release build: the plan
+# rejects software-only keys (spec 07 section 3.11).
+software = []
+# Lets the Linux TPM tests choose the TCTI through the environment variable TCTI (swtpm in CI,
+# scripts/ci/with-swtpm.sh). Only for the CI test jobs, never a release build: a TCTI chosen at run
+# time would let anything that can set Arg's environment redirect device keys to a software TPM it
+# controls. Without the feature the TCTI is fixed to device:/dev/tpmrm0 (src/linux/esapi.rs); with
+# it, a build without debug assertions fails to compile (src/linux/mod.rs).
+swtpm-tests = []
+
+[lints.rust]
+# FFI to CryptoKit (Swift shim), CNG and DPAPI, and tpm2-tss needs `unsafe`; each module that uses
+# it allows it locally, with a SAFETY comment on every block.
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "warn"

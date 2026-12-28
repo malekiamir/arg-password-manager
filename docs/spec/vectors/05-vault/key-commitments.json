@@ -1,0 +1,58 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "05-vault.md",
+  "section": "2.5",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "70d3696f758fca45a23f418fef6534f4f4520054"
+  },
+  "vectors": [
+    {
+      "id": "key-commitments-001",
+      "description": "ik_commit and vk_commit (2.5)",
+      "inputs": {
+        "ik": "05656363d5607a730f148dea67de9df0141fb9d1ef8b25774f7887e5a755d7e9",
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "item_id": "4b25d1ed4bfdbfe96fe45d8be2b0455b",
+        "ik_serial": 1,
+        "vk_version": 1
+      },
+      "randomness": [],
+      "intermediates": {
+        "ik_commit_input": "0001b6714564d42e6382bae9ab95fca3adc6e0fa6bc5eea85668c9953e4b0c82354d4b25d1ed4bfdbfe96fe45d8be2b0455b0000000105656363d5607a730f148dea67de9df0141fb9d1ef8b25774f7887e5a755d7e9",
+        "vk_commit_input": "e0fa6bc5eea85668c9953e4b0c82354d00000001cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862"
+      },
+      "outputs": {
+        "ik_commit": "99325bc7e7f6f0b5349697917f1cba6802a02d2495d0b0038f685429207ad278",
+        "vk_commit": "8b92f6a6ce3a2a82f515783db61fc6b1ddca6bf6697f3aac9c8780c1d70e9f66"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "key-commitments-002",
+      "description": "An ik_wrap that opens under VK_1 with the right context, to a key other than the one ik_commit names",
+      "inputs": {
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "item_id": "4b25d1ed4bfdbfe96fe45d8be2b0455b",
+        "ik_serial": 1,
+        "vk_version": 1,
+        "nonce": "d6b502d7e02973ac53d2a71c3f1e8c08f0ded4cc4a601367",
+        "ciphertext": "4254f233715450c162aedacc5d5282ea9778374d087de53cc0f14c0966b346d806a260f962189128ebf561fb9b16580e",
+        "ik_commit": "99325bc7e7f6f0b5349697917f1cba6802a02d2495d0b0038f685429207ad278"
+      },
+      "randomness": [
+        "d6b502d7e02973ac53d2a71c3f1e8c08f0ded4cc4a601367"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "ItemKeyMismatch"
+    }
+  ]
+}

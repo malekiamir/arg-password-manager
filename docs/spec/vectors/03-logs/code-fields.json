@@ -1,0 +1,251 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "03-logs.md",
+  "section": "6.3",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "d7f794828d9b640a16fef48382a7896b9f1b4558"
+  },
+  "vectors": [
+    {
+      "id": "code-fields-001",
+      "description": "device-list entry type, at offset 0 of an add_device payload: unlisted value 0x0000",
+      "inputs": {
+        "field": "DeviceListEntryType",
+        "offset": 0,
+        "encoding": "00006602d43a7985604c626aac3d8375dded043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36000400000000c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-002",
+      "description": "device-list entry type, at offset 0 of an add_device payload: unlisted value 0x0009",
+      "inputs": {
+        "field": "DeviceListEntryType",
+        "offset": 0,
+        "encoding": "00096602d43a7985604c626aac3d8375dded043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36000400000000c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-003",
+      "description": "device-list entry type, at offset 0 of an add_device payload: unlisted value 0xffff",
+      "inputs": {
+        "field": "DeviceListEntryType",
+        "offset": 0,
+        "encoding": "ffff6602d43a7985604c626aac3d8375dded043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36000400000000c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-004",
+      "description": "remove_device.reason, at offset 18 of a remove_device payload: unlisted value 0x0000",
+      "inputs": {
+        "field": "remove_device.reason",
+        "offset": 18,
+        "encoding": "00036602d43a7985604c626aac3d8375dded0000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-005",
+      "description": "remove_device.reason, at offset 18 of a remove_device payload: unlisted value 0x0005",
+      "inputs": {
+        "field": "remove_device.reason",
+        "offset": 18,
+        "encoding": "00036602d43a7985604c626aac3d8375dded0005"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-006",
+      "description": "recovery_designation.action, at offset 2 of a recovery_designation payload: unlisted value 0x0000",
+      "inputs": {
+        "field": "recovery_designation.action",
+        "offset": 2,
+        "encoding": "00050000e1d92ce484fcc8c352a6fd5b2dc7ca8aaa73eac8bf76294d42466608862dd63817a47ec69bf38613b91c177ad755680cb2f83bbb61ba9288ffcebe313a531689fc5f47dedfc38df86402779229b95d1214faba077fd2f70500f4fea66ee8e730"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-007",
+      "description": "recovery_designation.action, at offset 2 of a recovery_designation payload: unlisted value 0x0003",
+      "inputs": {
+        "field": "recovery_designation.action",
+        "offset": 2,
+        "encoding": "00050003e1d92ce484fcc8c352a6fd5b2dc7ca8aaa73eac8bf76294d42466608862dd63817a47ec69bf38613b91c177ad755680cb2f83bbb61ba9288ffcebe313a531689fc5f47dedfc38df86402779229b95d1214faba077fd2f70500f4fea66ee8e730"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-008",
+      "description": "DeviceRecord.key_storage, at offset 146 of a device record: unlisted value 0x0000",
+      "inputs": {
+        "field": "key_storage",
+        "offset": 146,
+        "encoding": "6602d43a7985604c626aac3d8375dded043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36000000000000c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-009",
+      "description": "DeviceRecord.key_storage, at offset 146 of a device record: unlisted value 0x0005",
+      "inputs": {
+        "field": "key_storage",
+        "offset": 146,
+        "encoding": "6602d43a7985604c626aac3d8375dded043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36000500000000c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-010",
+      "description": "DeviceRecord.key_storage, at offset 146 of a device record: unlisted value 0x0100",
+      "inputs": {
+        "field": "key_storage",
+        "offset": 146,
+        "encoding": "6602d43a7985604c626aac3d8375dded043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36010000000000c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-011",
+      "description": "DeviceRecord.key_storage, at offset 146 of a device record: unlisted value 0x0104",
+      "inputs": {
+        "field": "key_storage",
+        "offset": 146,
+        "encoding": "6602d43a7985604c626aac3d8375dded043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36010400000000c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-012",
+      "description": "KeyPossessionTBS.purpose, at offset 2 of a possession TBS: unlisted value 0x0000",
+      "inputs": {
+        "field": "possession purpose",
+        "offset": 2,
+        "encoding": "00010000b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f363da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-013",
+      "description": "KeyPossessionTBS.purpose, at offset 2 of a possession TBS: unlisted value 0x0003",
+      "inputs": {
+        "field": "possession purpose",
+        "offset": 2,
+        "encoding": "00010003b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f363da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-014",
+      "description": "FingerprintInput.kind, at offset 0: unlisted value 0x0000",
+      "inputs": {
+        "field": "FingerprintInput.kind",
+        "offset": 0,
+        "encoding": "00000001b6714564d42e6382bae9ab95fca3adc6000000000000000071f11e25302c921ba82e1d2d802a8fe96567cf1dd3937ce85dc4d60fc8e5f610"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-015",
+      "description": "FingerprintInput.kind, at offset 0: unlisted value 0x0004",
+      "inputs": {
+        "field": "FingerprintInput.kind",
+        "offset": 0,
+        "encoding": "00040001b6714564d42e6382bae9ab95fca3adc6000000000000000071f11e25302c921ba82e1d2d802a8fe96567cf1dd3937ce85dc4d60fc8e5f610"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-016",
+      "description": "ForkEvidence.kind, at offset 0: unlisted value 0x0000",
+      "inputs": {
+        "field": "ForkEvidence.kind",
+        "offset": 0,
+        "encoding": "0000000000056669727374000000067365636f6e64"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "code-fields-017",
+      "description": "ForkEvidence.kind, at offset 0: unlisted value 0x0004",
+      "inputs": {
+        "field": "ForkEvidence.kind",
+        "offset": 0,
+        "encoding": "0004000000056669727374000000067365636f6e64"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}

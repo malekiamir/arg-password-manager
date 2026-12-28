@@ -1,0 +1,10 @@
+# actionlint configuration, passed explicitly: actionlint -config-file scripts/ci/actionlint.yaml
+#
+# actionlint 1.7.12 (released 2026-03-30, the newest on 2026-12-08) predates the hosted runner
+# label ubuntu-26.04 and reports it as unknown. The label is real: the actions/runner-images
+# README lists "Ubuntu 26.04 | x64 | ubuntu-latest or ubuntu-26.04" (main branch 71925ecf,
+# read 2026-12-08). actionlint's only switch for extra labels is this list, which it calls
+# self-hosted labels. Remove the entry once a newer actionlint knows the label.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04

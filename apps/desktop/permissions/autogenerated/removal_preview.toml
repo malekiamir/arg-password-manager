@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-removal-preview"
+description = "Enables the removal_preview command without any pre-configured scope."
+commands.allow = ["removal_preview"]
+
+[[permission]]
+identifier = "deny-removal-preview"
+description = "Denies the removal_preview command without any pre-configured scope."
+commands.deny = ["removal_preview"]

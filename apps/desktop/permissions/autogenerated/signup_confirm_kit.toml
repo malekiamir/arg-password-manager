@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-signup-confirm-kit"
+description = "Enables the signup_confirm_kit command without any pre-configured scope."
+commands.allow = ["signup_confirm_kit"]
+
+[[permission]]
+identifier = "deny-signup-confirm-kit"
+description = "Denies the signup_confirm_kit command without any pre-configured scope."
+commands.deny = ["signup_confirm_kit"]

@@ -1,0 +1,38 @@
+[package]
+name = "arg-host"
+version = "0.1.0"
+description = "The small program that a browser starts to reach the Arg app (docs/spec/08-extension.md sections 3.1 and 3.2), and what it shares with the app"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# tests/lock_scan.rs. Never enabled by the apps.
+lock-scan = ["arg-channel/lock-scan", "arg-core/lock-scan"]
+
+# It holds no key and does no cryptography: it only passes sealed frames on.
+[dependencies]
+arg-proto = { path = "../arg-proto", default-features = false }
+base64 = { version = "=0.23.1", default-features = false, features = ["std"] }
+serde_json = { version = "=1.0.157", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+sha2 = { version = "=0.11.1", default-features = false }
+# tests/connect.rs: this program between a test browser and the app's end, with the test harness of
+# arg-core (crates/arg-core/tests/common) and the versions it has there.
+arg-channel = { path = "../arg-channel" }
+arg-connect = { path = "../arg-connect" }
+arg-core = { path = "../arg-core" }
+arg-crypto = { path = "../arg-crypto" }
+arg-memscan = { path = "../arg-memscan" }
+arg-platform = { path = "../arg-platform", features = ["software"] }
+arg-server = { path = "../arg-server", default-features = false }
+axum = { version = "=0.8.9", default-features = false, features = ["http1", "tokio"] }
+sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "postgres"] }
+tokio = { version = "=1.54.1", default-features = false, features = ["rt-multi-thread"] }
+tower = { version = "=0.5.3", default-features = false, features = ["util"] }
+zeroize = { version = "=1.9.1", default-features = false, features = ["alloc"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"

@@ -1,0 +1,60 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "02-auth-unlock.md",
+  "section": "2.7",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "11a5d7c6349d187ba639612ae8aeef0a5d309837"
+  },
+  "vectors": [
+    {
+      "id": "local-unlock-kdf-001",
+      "description": "S_pw, then auth_value (TPM) and K_pw (chip_hpke) from it",
+      "inputs": {
+        "password": "correct horse battery staple",
+        "lu_salt": "6f92f22ff8532ee61a32091db196554d",
+        "auth_context": "b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375ddeda8563e587562b073c1f195b2717d65c5",
+        "protector_context": "0001a8563e587562b073c1f195b2717d65c5b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded00026f92f22ff8532ee61a32091db196554d"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "s_pw": "58f9d3146982783d37767c248581371132c641143b2bf7567def76a1dc105c46",
+        "auth_value": "9f75e4617ddac88ebcc59c2bfc590816fa48ae6dccdf4a8c2d136fc028190e63",
+        "k_pw": "c9817d9873baebe2395c54d26ed5ba37e525fc7ec4afb8cf0be776fb4a3bb57f"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "local-unlock-kdf-002",
+      "description": "U+FB01 normalizes to \"fi\": the same S_pw as the plain spelling",
+      "inputs": {
+        "password": "ﬁne horse battery staple",
+        "normalized": "fine horse battery staple",
+        "lu_salt": "6f92f22ff8532ee61a32091db196554d"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "s_pw": "c7a242d66cdf678b35a38d52c6c5829b49e0f4e20c55cdce627d4dd5573994df"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "local-unlock-kdf-003",
+      "description": "Another record_id: another auth_value from the same S_pw",
+      "inputs": {
+        "s_pw": "58f9d3146982783d37767c248581371132c641143b2bf7567def76a1dc105c46",
+        "auth_context": "b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded56d889271ce6bf6bdcffcdd33d7b1ba1"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "auth_value": "0a48014b65363b58876936001402d8845a528e70bb6529159811dcfbb79e3f27"
+      },
+      "expect": "accept"
+    }
+  ]
+}

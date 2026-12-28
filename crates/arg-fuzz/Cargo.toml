@@ -1,0 +1,16 @@
+[package]
+name = "arg-fuzz"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "The fuzz targets' bodies (DESIGN section 8.4). fuzz/ runs them under libFuzzer on nightly; this crate's tests replay the corpora on stable."
+
+[dependencies]
+arg-channel = { path = "../arg-channel" }
+arg-host = { path = "../arg-host" }
+arg-proto = { path = "../arg-proto" }
+arg-core = { path = "../arg-core", features = ["fuzzing"] }
+
+[lints.rust]
+unsafe_code = "forbid"

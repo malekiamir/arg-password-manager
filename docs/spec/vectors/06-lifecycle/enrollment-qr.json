@@ -1,0 +1,88 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "06-lifecycle.md",
+  "section": "2.2",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "9298f5426de7a668817c9d9b09b25e8d29f51f37"
+  },
+  "vectors": [
+    {
+      "id": "enrollment-qr-001",
+      "description": "QR payload (98 bytes) and text",
+      "inputs": {
+        "request_hash": "e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2",
+        "qr_secret": "dbf02b3628b68129a24f593af910e12a5212770638fcbbc2c69a7d616ea107ea"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0001b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455de0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2dbf02b3628b68129a24f593af910e12a5212770638fcbbc2c69a7d616ea107ea",
+        "text": "arg://enroll#0001b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455de0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2dbf02b3628b68129a24f593af910e12a5212770638fcbbc2c69a7d616ea107ea"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "enrollment-qr-002",
+      "description": "Upper-case hex",
+      "inputs": {
+        "text": "arg://enroll#0001B6714564D42E6382BAE9AB95FCA3ADC66853787DB46923E95CBED6B2AF10455DE0FBEE6AE7735DA11E555090A47701781202CA6559DD317E736FDE2315AC98E2DBF02B3628B68129A24F593AF910E12A5212770638FCBBC2C69A7D616EA107EA"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "enrollment-qr-003",
+      "description": "Another scheme",
+      "inputs": {
+        "text": "https://enroll#0001b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455de0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2dbf02b3628b68129a24f593af910e12a5212770638fcbbc2c69a7d616ea107ea"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "enrollment-qr-004",
+      "description": "One byte short",
+      "inputs": {
+        "text": "arg://enroll#0001b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455de0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2dbf02b3628b68129a24f593af910e12a5212770638fcbbc2c69a7d616ea107"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "enrollment-qr-005",
+      "description": "Odd number of hex digits",
+      "inputs": {
+        "text": "arg://enroll#0001b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455de0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2dbf02b3628b68129a24f593af910e12a5212770638fcbbc2c69a7d616ea107e"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "enrollment-qr-006",
+      "description": "Version 2",
+      "inputs": {
+        "text": "arg://enroll#0002b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455de0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2dbf02b3628b68129a24f593af910e12a5212770638fcbbc2c69a7d616ea107ea"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}

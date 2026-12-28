@@ -1,0 +1,59 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "01-keys.md",
+  "section": "2.2",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7a9195183922fbedbfbe9fe85f7d5e48b115516b"
+  },
+  "vectors": [
+    {
+      "id": "uek-derive-001",
+      "description": "KD-3, generation 1; candidate 0 is accepted",
+      "inputs": {
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "generation": 1
+      },
+      "randomness": [],
+      "intermediates": {
+        "ikm": "3d0af872963d1b6e4a68cfeebabace189f28a937465e696b469c4b0ae6ade7f8",
+        "dkp_prk": "f687b39ff647850c2446e7efb4f6927ca2f14e9a5685eb14b1675e2b64292b6f",
+        "candidates": [
+          "221fb15889abea5a4acf4934b04d057bff4ccedbdefbc5689422d373eeaffc6e"
+        ]
+      },
+      "outputs": {
+        "sk": "221fb15889abea5a4acf4934b04d057bff4ccedbdefbc5689422d373eeaffc6e",
+        "pk": "042b3f7c1d0e37d01e7e3e4279e934169dd0f9c385bd3904db9f269a6c340c0e506db40f2b060056e65d3a5b1c03a7eb9465935d2f34238308c56740e0d37041e2",
+        "key_hash": "a58713c31a765cd7df8232ed0c85091f4e95dea73d7cc16bf48254d9862b2f2e"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "uek-derive-002",
+      "description": "KD-3, generation 2; candidate 0 is accepted",
+      "inputs": {
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "generation": 2
+      },
+      "randomness": [],
+      "intermediates": {
+        "ikm": "e35c73f5f7e67e78ef6c72f54d7729bdf3b4e3638368a267164bd4176a231372",
+        "dkp_prk": "7434da9cac4481ecda646880dbeced7a6020c8a1cf387f8c27fc9f761cc1306b",
+        "candidates": [
+          "a48e082bf46b8256b0fc12b9bfed114dc7cd6c8c23d0a7d6acb4ccb2a10aa84f"
+        ]
+      },
+      "outputs": {
+        "sk": "a48e082bf46b8256b0fc12b9bfed114dc7cd6c8c23d0a7d6acb4ccb2a10aa84f",
+        "pk": "0485e3c46a5d6a3ecc92d18ff341de9a987d4d2a726e6cc73a27ccd653bcb8508ba5fbd6e493eb7188129a3ebf5c0fec5913e2f7efa639bc492319e44a7026491f",
+        "key_hash": "b54ea1acb230b698cc008a8e473bb26a629596f7527036dfe23c5ee4cc972d1e"
+      },
+      "expect": "accept"
+    }
+  ]
+}

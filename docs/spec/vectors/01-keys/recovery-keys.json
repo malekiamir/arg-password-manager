@@ -1,0 +1,142 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "01-keys.md",
+  "section": "2.2",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7a9195183922fbedbfbe9fe85f7d5e48b115516b"
+  },
+  "vectors": [
+    {
+      "id": "recovery-keys-001",
+      "description": "KD-4 and KD-5, and an RFC 6979 low-S signature by RK_sig over the kit's genesis KeyPossessionTBS",
+      "inputs": {
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "message": "00010002b6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e2993da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "randomness": [],
+      "intermediates": {
+        "rk_sig_ikm": "eb96f6b8e4fb64089c6bed9a298533e6ea802b78324269698212c3b226e196d6",
+        "rk_enc_ikm": "5da4d855ad01432f61889150799f55005ffa1d859f34c569169dd9ccffb70839"
+      },
+      "outputs": {
+        "rk_sig_sk": "5bd4c4adce02b76d048b815480131ce21c3f44268db654fb505ee9414066173d",
+        "rk_sig_pk": "047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b",
+        "rk_sig_key_hash": "b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0b",
+        "rk_enc_sk": "ebc8ca538ac6a348aac34af9233af86740a0bda6023ae2547e18bc7a085b2558",
+        "rk_enc_pk": "0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e299",
+        "rk_enc_key_hash": "f813e6e3a9f5a88e6374322057ac1123435939ad3c738d0cc639b943c54d2814",
+        "signature": "5c609a0ab939652a68a033bc2fdc700bd3f45361539ac06bead98b365a72046c5b3d9bb11c365eb99951f676be633fba914d4ad6d4c7ede772177bebb96a7c8f"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "recovery-keys-high-s",
+      "description": "Signature variant high-s",
+      "inputs": {
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "message": "00010002b6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e2993da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000000000000000000000000000000000000000000000000000000",
+        "signature": "5c609a0ab939652a68a033bc2fdc700bd3f45361539ac06bead98b365a72046ca4c2644de3c9a14766ae0989419cc0452b99afd6d24fb09d81a24ed742f8a8c2"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "recovery-keys-r-zero",
+      "description": "Signature variant r-zero",
+      "inputs": {
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "message": "00010002b6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e2993da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000000000000000000000000000000000000000000000000000000",
+        "signature": "00000000000000000000000000000000000000000000000000000000000000005b3d9bb11c365eb99951f676be633fba914d4ad6d4c7ede772177bebb96a7c8f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "recovery-keys-s-zero",
+      "description": "Signature variant s-zero",
+      "inputs": {
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "message": "00010002b6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e2993da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000000000000000000000000000000000000000000000000000000",
+        "signature": "5c609a0ab939652a68a033bc2fdc700bd3f45361539ac06bead98b365a72046c0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "recovery-keys-r-n",
+      "description": "Signature variant r-n",
+      "inputs": {
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "message": "00010002b6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e2993da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000000000000000000000000000000000000000000000000000000",
+        "signature": "ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc6325515b3d9bb11c365eb99951f676be633fba914d4ad6d4c7ede772177bebb96a7c8f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "recovery-keys-s-n",
+      "description": "Signature variant s-n",
+      "inputs": {
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "message": "00010002b6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e2993da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000000000000000000000000000000000000000000000000000000",
+        "signature": "5c609a0ab939652a68a033bc2fdc700bd3f45361539ac06bead98b365a72046cffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "recovery-keys-wrong-label",
+      "description": "Verified under arg/S1/sig/session-auth",
+      "inputs": {
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "message": "00010002b6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e2993da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000000000000000000000000000000000000000000000000000000",
+        "signature": "5c609a0ab939652a68a033bc2fdc700bd3f45361539ac06bead98b365a72046c5b3d9bb11c365eb99951f676be633fba914d4ad6d4c7ede772177bebb96a7c8f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "recovery-keys-message-bit",
+      "description": "Last bit of the message flipped",
+      "inputs": {
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "message": "00010002b6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e2993da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000000000000000000000000000000000000000000000000000001",
+        "signature": "5c609a0ab939652a68a033bc2fdc700bd3f45361539ac06bead98b365a72046c5b3d9bb11c365eb99951f676be633fba914d4ad6d4c7ede772177bebb96a7c8f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    }
+  ]
+}

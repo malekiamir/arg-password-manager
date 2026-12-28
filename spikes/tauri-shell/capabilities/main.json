@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Everything the Arg UI window may call: two app commands, from bundled local assets only. No core:* permission, no plugin permission, no remote origin.",
+  "local": true,
+  "windows": ["main"],
+  "permissions": ["allow-vault-status", "allow-unlock-stub"]
+}

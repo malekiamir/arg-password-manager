@@ -1,0 +1,150 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "05-vault.md",
+  "section": "2.6",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "70d3696f758fca45a23f418fef6534f4f4520054"
+  },
+  "vectors": [
+    {
+      "id": "vault-metadata-001",
+      "description": "Metadata \"Personal\", padded to 512 and sealed under VK_1",
+      "inputs": {
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "metadata_version": 1,
+        "vk_version": 1,
+        "metadata": "000100000008506572736f6e616c00000000"
+      },
+      "randomness": [
+        "65a59bdff2852c4d2f6695c2163a2b0cdb68d0742e4243d3"
+      ],
+      "intermediates": {
+        "aad": "0001b6714564d42e6382bae9ab95fca3adc6e0fa6bc5eea85668c9953e4b0c82354d0000000100000001"
+      },
+      "outputs": {
+        "nonce": "65a59bdff2852c4d2f6695c2163a2b0cdb68d0742e4243d3",
+        "ciphertext": "566b2283845674389664835bc7a7fdb5e6283b0df39b09a336c60d67b6a9190e1aa8f1d8fa484e067a16377370cc448cad21a7fbc8aa712c7f3924c255c7b48dcbafa75273e8b5648bc12404c723f8090d54a194704a3ba9a1aaea428dae87da9fdf746433eb10c5aa606fdb58e5c23c9a431f9d4bd1de132c6f44be33bf08f4c416c3c42b458daa4d23e067fc3aa45ef95cafea66acbeee987068d0781900969124d96cbb4f8881d288665101757f0aace57207d3bd3bda78f6dfe095eca4b207088f4c685fe7eb58e947c6cc390deedfb58d39919ccb2295c13a4a0802541bb9c18f117184025b8b3c914a78cbafde8e7d4eaf64e87406c5b858ea96bc1a6d792b1dd61d0ee40586a2e4418c45671907c05eee6392e8405568c02bcfffdf75e049ace1f34016fd779c8061265b729f118f56e908cd2d37f2a052809edc16b1d17540bb1668fa9b28f4f97017cd09fb53b08dedb30e99e9929ffd7f7aece87f3bb44acfee66b8bc0d9ce46a1b3779d4d1ad0371427248014573f2758931c07235e0c4c7b76ec18b1c23d9d97825515bb9519f3d93d6493d4864f6aae364d57aa2da9039fc1a6d4b1448384d340dd2ea7e0ad9b330367493d3517168359a0c0a01426eafd7fb5b9f56cb8318a1db113eaa6d3861f0e8541ca89b6f21c09dc61a71096e28a7c06f2fd19fc8fc67dd46860016acc061858f4d3128ddc63d03cf1033d2f50c715a5ba415b2987e1ebeab91"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "vault-metadata-002",
+      "description": "Opened with owner_id = id(\"other\")",
+      "inputs": {
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "metadata_version": 1,
+        "vk_version": 1,
+        "change": "owner_id = id(\"other\")",
+        "nonce": "65a59bdff2852c4d2f6695c2163a2b0cdb68d0742e4243d3",
+        "ciphertext": "566b2283845674389664835bc7a7fdb5e6283b0df39b09a336c60d67b6a9190e1aa8f1d8fa484e067a16377370cc448cad21a7fbc8aa712c7f3924c255c7b48dcbafa75273e8b5648bc12404c723f8090d54a194704a3ba9a1aaea428dae87da9fdf746433eb10c5aa606fdb58e5c23c9a431f9d4bd1de132c6f44be33bf08f4c416c3c42b458daa4d23e067fc3aa45ef95cafea66acbeee987068d0781900969124d96cbb4f8881d288665101757f0aace57207d3bd3bda78f6dfe095eca4b207088f4c685fe7eb58e947c6cc390deedfb58d39919ccb2295c13a4a0802541bb9c18f117184025b8b3c914a78cbafde8e7d4eaf64e87406c5b858ea96bc1a6d792b1dd61d0ee40586a2e4418c45671907c05eee6392e8405568c02bcfffdf75e049ace1f34016fd779c8061265b729f118f56e908cd2d37f2a052809edc16b1d17540bb1668fa9b28f4f97017cd09fb53b08dedb30e99e9929ffd7f7aece87f3bb44acfee66b8bc0d9ce46a1b3779d4d1ad0371427248014573f2758931c07235e0c4c7b76ec18b1c23d9d97825515bb9519f3d93d6493d4864f6aae364d57aa2da9039fc1a6d4b1448384d340dd2ea7e0ad9b330367493d3517168359a0c0a01426eafd7fb5b9f56cb8318a1db113eaa6d3861f0e8541ca89b6f21c09dc61a71096e28a7c06f2fd19fc8fc67dd46860016acc061858f4d3128ddc63d03cf1033d2f50c715a5ba415b2987e1ebeab91"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "vault-metadata-003",
+      "description": "Opened with vault_id = id(\"other\")",
+      "inputs": {
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "metadata_version": 1,
+        "vk_version": 1,
+        "change": "vault_id = id(\"other\")",
+        "nonce": "65a59bdff2852c4d2f6695c2163a2b0cdb68d0742e4243d3",
+        "ciphertext": "566b2283845674389664835bc7a7fdb5e6283b0df39b09a336c60d67b6a9190e1aa8f1d8fa484e067a16377370cc448cad21a7fbc8aa712c7f3924c255c7b48dcbafa75273e8b5648bc12404c723f8090d54a194704a3ba9a1aaea428dae87da9fdf746433eb10c5aa606fdb58e5c23c9a431f9d4bd1de132c6f44be33bf08f4c416c3c42b458daa4d23e067fc3aa45ef95cafea66acbeee987068d0781900969124d96cbb4f8881d288665101757f0aace57207d3bd3bda78f6dfe095eca4b207088f4c685fe7eb58e947c6cc390deedfb58d39919ccb2295c13a4a0802541bb9c18f117184025b8b3c914a78cbafde8e7d4eaf64e87406c5b858ea96bc1a6d792b1dd61d0ee40586a2e4418c45671907c05eee6392e8405568c02bcfffdf75e049ace1f34016fd779c8061265b729f118f56e908cd2d37f2a052809edc16b1d17540bb1668fa9b28f4f97017cd09fb53b08dedb30e99e9929ffd7f7aece87f3bb44acfee66b8bc0d9ce46a1b3779d4d1ad0371427248014573f2758931c07235e0c4c7b76ec18b1c23d9d97825515bb9519f3d93d6493d4864f6aae364d57aa2da9039fc1a6d4b1448384d340dd2ea7e0ad9b330367493d3517168359a0c0a01426eafd7fb5b9f56cb8318a1db113eaa6d3861f0e8541ca89b6f21c09dc61a71096e28a7c06f2fd19fc8fc67dd46860016acc061858f4d3128ddc63d03cf1033d2f50c715a5ba415b2987e1ebeab91"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "vault-metadata-004",
+      "description": "Opened with metadata_version = 2",
+      "inputs": {
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "metadata_version": 1,
+        "vk_version": 1,
+        "change": "metadata_version = 2",
+        "nonce": "65a59bdff2852c4d2f6695c2163a2b0cdb68d0742e4243d3",
+        "ciphertext": "566b2283845674389664835bc7a7fdb5e6283b0df39b09a336c60d67b6a9190e1aa8f1d8fa484e067a16377370cc448cad21a7fbc8aa712c7f3924c255c7b48dcbafa75273e8b5648bc12404c723f8090d54a194704a3ba9a1aaea428dae87da9fdf746433eb10c5aa606fdb58e5c23c9a431f9d4bd1de132c6f44be33bf08f4c416c3c42b458daa4d23e067fc3aa45ef95cafea66acbeee987068d0781900969124d96cbb4f8881d288665101757f0aace57207d3bd3bda78f6dfe095eca4b207088f4c685fe7eb58e947c6cc390deedfb58d39919ccb2295c13a4a0802541bb9c18f117184025b8b3c914a78cbafde8e7d4eaf64e87406c5b858ea96bc1a6d792b1dd61d0ee40586a2e4418c45671907c05eee6392e8405568c02bcfffdf75e049ace1f34016fd779c8061265b729f118f56e908cd2d37f2a052809edc16b1d17540bb1668fa9b28f4f97017cd09fb53b08dedb30e99e9929ffd7f7aece87f3bb44acfee66b8bc0d9ce46a1b3779d4d1ad0371427248014573f2758931c07235e0c4c7b76ec18b1c23d9d97825515bb9519f3d93d6493d4864f6aae364d57aa2da9039fc1a6d4b1448384d340dd2ea7e0ad9b330367493d3517168359a0c0a01426eafd7fb5b9f56cb8318a1db113eaa6d3861f0e8541ca89b6f21c09dc61a71096e28a7c06f2fd19fc8fc67dd46860016acc061858f4d3128ddc63d03cf1033d2f50c715a5ba415b2987e1ebeab91"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "vault-metadata-005",
+      "description": "Opened with vk_version = 2",
+      "inputs": {
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "metadata_version": 1,
+        "vk_version": 1,
+        "change": "vk_version = 2",
+        "nonce": "65a59bdff2852c4d2f6695c2163a2b0cdb68d0742e4243d3",
+        "ciphertext": "566b2283845674389664835bc7a7fdb5e6283b0df39b09a336c60d67b6a9190e1aa8f1d8fa484e067a16377370cc448cad21a7fbc8aa712c7f3924c255c7b48dcbafa75273e8b5648bc12404c723f8090d54a194704a3ba9a1aaea428dae87da9fdf746433eb10c5aa606fdb58e5c23c9a431f9d4bd1de132c6f44be33bf08f4c416c3c42b458daa4d23e067fc3aa45ef95cafea66acbeee987068d0781900969124d96cbb4f8881d288665101757f0aace57207d3bd3bda78f6dfe095eca4b207088f4c685fe7eb58e947c6cc390deedfb58d39919ccb2295c13a4a0802541bb9c18f117184025b8b3c914a78cbafde8e7d4eaf64e87406c5b858ea96bc1a6d792b1dd61d0ee40586a2e4418c45671907c05eee6392e8405568c02bcfffdf75e049ace1f34016fd779c8061265b729f118f56e908cd2d37f2a052809edc16b1d17540bb1668fa9b28f4f97017cd09fb53b08dedb30e99e9929ffd7f7aece87f3bb44acfee66b8bc0d9ce46a1b3779d4d1ad0371427248014573f2758931c07235e0c4c7b76ec18b1c23d9d97825515bb9519f3d93d6493d4864f6aae364d57aa2da9039fc1a6d4b1448384d340dd2ea7e0ad9b330367493d3517168359a0c0a01426eafd7fb5b9f56cb8318a1db113eaa6d3861f0e8541ca89b6f21c09dc61a71096e28a7c06f2fd19fc8fc67dd46860016acc061858f4d3128ddc63d03cf1033d2f50c715a5ba415b2987e1ebeab91"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "vault-metadata-006",
+      "description": "Opened under the item label",
+      "inputs": {
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "metadata_version": 1,
+        "vk_version": 1,
+        "nonce": "65a59bdff2852c4d2f6695c2163a2b0cdb68d0742e4243d3",
+        "ciphertext": "566b2283845674389664835bc7a7fdb5e6283b0df39b09a336c60d67b6a9190e1aa8f1d8fa484e067a16377370cc448cad21a7fbc8aa712c7f3924c255c7b48dcbafa75273e8b5648bc12404c723f8090d54a194704a3ba9a1aaea428dae87da9fdf746433eb10c5aa606fdb58e5c23c9a431f9d4bd1de132c6f44be33bf08f4c416c3c42b458daa4d23e067fc3aa45ef95cafea66acbeee987068d0781900969124d96cbb4f8881d288665101757f0aace57207d3bd3bda78f6dfe095eca4b207088f4c685fe7eb58e947c6cc390deedfb58d39919ccb2295c13a4a0802541bb9c18f117184025b8b3c914a78cbafde8e7d4eaf64e87406c5b858ea96bc1a6d792b1dd61d0ee40586a2e4418c45671907c05eee6392e8405568c02bcfffdf75e049ace1f34016fd779c8061265b729f118f56e908cd2d37f2a052809edc16b1d17540bb1668fa9b28f4f97017cd09fb53b08dedb30e99e9929ffd7f7aece87f3bb44acfee66b8bc0d9ce46a1b3779d4d1ad0371427248014573f2758931c07235e0c4c7b76ec18b1c23d9d97825515bb9519f3d93d6493d4864f6aae364d57aa2da9039fc1a6d4b1448384d340dd2ea7e0ad9b330367493d3517168359a0c0a01426eafd7fb5b9f56cb8318a1db113eaa6d3861f0e8541ca89b6f21c09dc61a71096e28a7c06f2fd19fc8fc67dd46860016acc061858f4d3128ddc63d03cf1033d2f50c715a5ba415b2987e1ebeab91"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "vault-metadata-007",
+      "description": "Metadata with schema 0x0002, sealed correctly",
+      "inputs": {
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "metadata_version": 1,
+        "vk_version": 1,
+        "nonce": "8742b84b24c91ddcf3c514ed535455b28dd447b62979de60",
+        "ciphertext": "26f7fd124b86c1616b295e4eb393490917426b72f37e928b1f8cefb06a5e57dfa240ec6a7459574953139acb1726089a372b4ee6a309de7623143c94579230c9eb0d716c611a56ae1e539b31f74d2c285b4246fc454f31af307ce30f71ad7b28c2d178b785346a81bbfdd1747d4ee2b3efa1ad8fb5f7d7559d34a0e2ece8131c8511b2a216f6e82cd6fc8a60ba9767b340fa77f228b9758f43c9033fc013d0cf719b5a90ca12659365a688a84220378527273cbfcf51f782617d9c7d4f04f0e82985ac860007c72f593ea3cf4418880f649614fbcedc9dc2ffbe544ea738f2262b3ea2daa0282d5e8f5095a2372827520acfc95b96a5e5acdaf5521e99a1d06ce52c0e7a3803015cf184e353c5d1363a9bf02cbf24f2b975bf3e10a78f5f985a62a44c833933f5cef9cbe6236fe9792f209b99044247c6886e7feea387a641e4b8072fc74b2a4ca58266e7cbecf0791e239f93f953f4dcb38df31c958d1a6960ac44b78cb89232f712afffb3aa4e3313460f33de050f3529f2c396cd4d60c3e7ef00fbf4a9e7e85202b2939e8f96405a00f4b5fcc38b1cb2390beb488089fd36461fb00f5c2398bb9e7948adb9ba658f8b51c25f7d339ea4cf65c5bef0cf5c13504bdd6462d38369841d43b75705cd9e00e8b18516e7e90bafb721d7cb04c8e9e1de69fd42141f51b3e5e75c222f32122f11b2071979830e2d2f3caaa15e95961635575115748266f712bf958475745f"
+      },
+      "randomness": [
+        "8742b84b24c91ddcf3c514ed535455b28dd447b62979de60"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "UnsupportedSchema"
+    }
+  ]
+}

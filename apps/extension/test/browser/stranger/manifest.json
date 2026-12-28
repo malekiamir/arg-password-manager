@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Another extension",
+  "version": "1.0",
+  "permissions": ["nativeMessaging", "tabs", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "browser_specific_settings": { "gecko": { "id": "stranger@example.org" } }
+}

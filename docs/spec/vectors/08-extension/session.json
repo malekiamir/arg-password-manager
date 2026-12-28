@@ -1,0 +1,801 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "08-extension.md",
+  "section": "3.5",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7fe0a789c380914f3e17233b170682c312438318"
+  },
+  "vectors": [
+    {
+      "id": "session-001",
+      "description": "A session with two requests. The extension and the app send frames in turn",
+      "inputs": {
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87",
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {
+        "context": "0001000000206162636465666768696a6b6c6d6e6f706162636465666768696a6b6c6d6e6f70582ac33864278fc8d7309ba49bef070e",
+        "prologue": "000000146172672f53312f6e6f6973652f73657373696f6e0001000000206162636465666768696a6b6c6d6e6f706162636465666768696a6b6c6d6e6f70582ac33864278fc8d7309ba49bef070e",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "handshake_hash": "99e91bdaed60640aa4ac248d3c4997ca1ff59c8b4986d05e32158692121b06b8"
+      },
+      "outputs": {
+        "frames": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369c10048f413dd8005d34977cdd96de3d",
+          "0001000300000030375628c9b2e551891a816a45cf7df9dd24961b0da636f7ecf5080ea364cf853eb91f217c64d4c1a83d1e35a58ffb490d",
+          "000100030000002c24e08f39d97f78c1d8bf3685016849dbba52e0b51776798f5144f7580a782807ea22e085847a6a0971ee3aad",
+          "0001000300000066c598aac14241bb65c08e675e7b4a9a70bb3bd428aeb428a5b0681abd251e7d3660c428937dcd9254b826f07e53136f8ac7acb995b82f12e789d5cba17a78fd343f0d5777c70d85b31940ec15bdc1d1d6f39b557820e634df463154d24c3c311110f77230d2f8",
+          "0001000300000054e89ad5ed20975a3777f6020feba047ca13f2dd3a939b036cf95540d56fd0776cedf854d695b20a11edbc07e06a7c538348cfa56d10098ebdcfbab6f9241be804f9a8bab2265a124034f353734c5eb8e2b97d6ecd",
+          "00010003000000558933f83c64b8786555ecac8debfcb598ad7b8ccb0a57e5f9d2f7411bd3a674e74383770b1693c749334d7ceade0ed0583431a5e3bec5d5c8153672c277e11126b6dc208349f65ca1683bea3f1681019c54a4ac78e5"
+        ]
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "session-app-other-extension-key",
+      "description": "The app has another key for the extension",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "49d81e65ddddf9cee182c99de3c6660838c63ca54346df31b3a3896c91386705",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369c10048f413dd8005d34977cdd96de3d"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "session-app-other-app-key",
+      "description": "The extension has another key for the app",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375366da86273ae24bf00736b62e998a0e1ac"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "session-app-other-pairing",
+      "description": "Frame 1 names another pairing than its message",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "98ae46105e7249fd92ccf8096334e507",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "0001000298ae46105e7249fd92ccf8096334e507176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369c10048f413dd8005d34977cdd96de3d"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "session-app-other-extension-id",
+      "description": "The message is bound to another extension than the one that the helper names",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a337536de7518d0de146329cee8dc363c14583e"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "session-app-other-version",
+      "description": "The message is bound to version 2 of the context",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369d89c60aaf2af83f934cdbd0733b6574"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "session-app-other-label",
+      "description": "The message is bound to the pairing's label",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a337536c86dbad0f620d924d3116faeb4982a76"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "session-app-message-1-key",
+      "description": "A bit of the one-time key in message 1 changed",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e166f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369c10048f413dd8005d34977cdd96de3d"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "session-app-message-1-tag",
+      "description": "A bit of message 1's tag changed",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369c10048f413dd8005d34977cdd96de3c"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "session-app-request-bit",
+      "description": "A bit of the first request changed",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369c10048f413dd8005d34977cdd96de3d",
+          "000100030000002c25e08f39d97f78c1d8bf3685016849dbba52e0b51776798f5144f7580a782807ea22e085847a6a0971ee3aad"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-app-request-tag",
+      "description": "A bit of its tag changed",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369c10048f413dd8005d34977cdd96de3d",
+          "000100030000002c24e08f39d97f78c1d8bf3685016849dbba52e0b51776798f5144f7580a782807ea22e085847a6a0971ee3aac"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-app-request-short",
+      "description": "Its last byte is missing",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369c10048f413dd8005d34977cdd96de3d",
+          "000100030000002b24e08f39d97f78c1d8bf3685016849dbba52e0b51776798f5144f7580a782807ea22e085847a6a0971ee3a"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-app-request-replayed",
+      "description": "The first request a second time",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369c10048f413dd8005d34977cdd96de3d",
+          "000100030000002c24e08f39d97f78c1d8bf3685016849dbba52e0b51776798f5144f7580a782807ea22e085847a6a0971ee3aad",
+          "000100030000002c24e08f39d97f78c1d8bf3685016849dbba52e0b51776798f5144f7580a782807ea22e085847a6a0971ee3aad"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-app-request-reordered",
+      "description": "The second request without the first",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369c10048f413dd8005d34977cdd96de3d",
+          "0001000300000054e89ad5ed20975a3777f6020feba047ca13f2dd3a939b036cf95540d56fd0776cedf854d695b20a11edbc07e06a7c538348cfa56d10098ebdcfbab6f9241be804f9a8bab2265a124034f353734c5eb8e2b97d6ecd"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-app-request-other-session",
+      "description": "The first request of another session of the same pairing",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369c10048f413dd8005d34977cdd96de3d",
+          "000100030000002cff4ecfe15b15ed2e8855f645ed30bac6bfb36354aa57237d55c0455a88a51407a85bf42efed3c4bda157896a"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-app-request-reflected",
+      "description": "The app's own answer sent back to it",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369c10048f413dd8005d34977cdd96de3d",
+          "000100030000002c24e08f39d97f78c1d8bf3685016849dbba52e0b51776798f5144f7580a782807ea22e085847a6a0971ee3aad",
+          "0001000300000066c598aac14241bb65c08e675e7b4a9a70bb3bd428aeb428a5b0681abd251e7d3660c428937dcd9254b826f07e53136f8ac7acb995b82f12e789d5cba17a78fd343f0d5777c70d85b31940ec15bdc1d1d6f39b557820e634df463154d24c3c311110f77230d2f8"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-app-request-pair",
+      "description": "An authentic message that is not a request",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "app_private": "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "answers": [
+          "00020001000000483565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000000000",
+          "000300010000003d000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000001c636f727265637420686f727365206261747465727920737461706c65"
+        ],
+        "received": [
+          "00010002582ac33864278fc8d7309ba49bef070e176f354969b02582548dfef8b843c7926c1cdd8e4b454ca7259e864b1a3375369c10048f413dd8005d34977cdd96de3d",
+          "000100030000001224e373da7e896d5a22862dab0adb54eb8ff9"
+        ]
+      },
+      "randomness": [
+        "e0a1a9eddb96fad73609a2019f619537b7a331e6b7ff43377e8c399bf7676d25"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "session-extension-message-2-key",
+      "description": "A bit of the one-time key in message 2 changed",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "received": [
+          "0001000300000030365628c9b2e551891a816a45cf7df9dd24961b0da636f7ecf5080ea364cf853eb91f217c64d4c1a83d1e35a58ffb490d"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "session-extension-message-2-tag",
+      "description": "A bit of message 2's tag changed",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "received": [
+          "0001000300000030375628c9b2e551891a816a45cf7df9dd24961b0da636f7ecf5080ea364cf853eb91f217c64d4c1a83d1e35a58ffb490c"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "session-extension-message-2-other-session",
+      "description": "Message 2 of another session of the same pairing",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "received": [
+          "0001000300000030aabe763c5c7fa0e2ad720202b019c05ce0e592543f081ce1f03599562dc977027e33d47db2fd389dbf9458ebf12f79f6"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "session-extension-answer-bit",
+      "description": "A bit of the first answer changed",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "received": [
+          "0001000300000030375628c9b2e551891a816a45cf7df9dd24961b0da636f7ecf5080ea364cf853eb91f217c64d4c1a83d1e35a58ffb490d",
+          "0001000300000066c498aac14241bb65c08e675e7b4a9a70bb3bd428aeb428a5b0681abd251e7d3660c428937dcd9254b826f07e53136f8ac7acb995b82f12e789d5cba17a78fd343f0d5777c70d85b31940ec15bdc1d1d6f39b557820e634df463154d24c3c311110f77230d2f8"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-extension-answer-tag",
+      "description": "A bit of its tag changed",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "received": [
+          "0001000300000030375628c9b2e551891a816a45cf7df9dd24961b0da636f7ecf5080ea364cf853eb91f217c64d4c1a83d1e35a58ffb490d",
+          "0001000300000066c598aac14241bb65c08e675e7b4a9a70bb3bd428aeb428a5b0681abd251e7d3660c428937dcd9254b826f07e53136f8ac7acb995b82f12e789d5cba17a78fd343f0d5777c70d85b31940ec15bdc1d1d6f39b557820e634df463154d24c3c311110f77230d2f9"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-extension-answer-short",
+      "description": "Its last byte is missing",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "received": [
+          "0001000300000030375628c9b2e551891a816a45cf7df9dd24961b0da636f7ecf5080ea364cf853eb91f217c64d4c1a83d1e35a58ffb490d",
+          "0001000300000065c598aac14241bb65c08e675e7b4a9a70bb3bd428aeb428a5b0681abd251e7d3660c428937dcd9254b826f07e53136f8ac7acb995b82f12e789d5cba17a78fd343f0d5777c70d85b31940ec15bdc1d1d6f39b557820e634df463154d24c3c311110f77230d2"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-extension-answer-replayed",
+      "description": "The first answer also for the second request",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "received": [
+          "0001000300000030375628c9b2e551891a816a45cf7df9dd24961b0da636f7ecf5080ea364cf853eb91f217c64d4c1a83d1e35a58ffb490d",
+          "0001000300000066c598aac14241bb65c08e675e7b4a9a70bb3bd428aeb428a5b0681abd251e7d3660c428937dcd9254b826f07e53136f8ac7acb995b82f12e789d5cba17a78fd343f0d5777c70d85b31940ec15bdc1d1d6f39b557820e634df463154d24c3c311110f77230d2f8",
+          "0001000300000066c598aac14241bb65c08e675e7b4a9a70bb3bd428aeb428a5b0681abd251e7d3660c428937dcd9254b826f07e53136f8ac7acb995b82f12e789d5cba17a78fd343f0d5777c70d85b31940ec15bdc1d1d6f39b557820e634df463154d24c3c311110f77230d2f8"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-extension-answer-reordered",
+      "description": "The second answer for the first request",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "received": [
+          "0001000300000030375628c9b2e551891a816a45cf7df9dd24961b0da636f7ecf5080ea364cf853eb91f217c64d4c1a83d1e35a58ffb490d",
+          "00010003000000558933f83c64b8786555ecac8debfcb598ad7b8ccb0a57e5f9d2f7411bd3a674e74383770b1693c749334d7ceade0ed0583431a5e3bec5d5c8153672c277e11126b6dc208349f65ca1683bea3f1681019c54a4ac78e5"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-extension-answer-other-session",
+      "description": "The first answer of another session of the same pairing",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "received": [
+          "0001000300000030375628c9b2e551891a816a45cf7df9dd24961b0da636f7ecf5080ea364cf853eb91f217c64d4c1a83d1e35a58ffb490d",
+          "00010003000000660e3e4d543adbce821634dc8fdeb997f920b49066d0227ab876b6b0e911c65ef02eb86082be4673ba87710d733bc6beae8d32358fcfde021c03552704c872a52dc5f0a873ffaf7adbb9a77118ef7429eeb486a34a09be818628cb91dbd1731de59be6e9572fec"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-extension-answer-reflected",
+      "description": "The extension's own request sent back to it",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "received": [
+          "0001000300000030375628c9b2e551891a816a45cf7df9dd24961b0da636f7ecf5080ea364cf853eb91f217c64d4c1a83d1e35a58ffb490d",
+          "000100030000002c24e08f39d97f78c1d8bf3685016849dbba52e0b51776798f5144f7580a782807ea22e085847a6a0971ee3aad"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "session-extension-answer-type",
+      "description": "An authentic answer to another request",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "received": [
+          "0001000300000030375628c9b2e551891a816a45cf7df9dd24961b0da636f7ecf5080ea364cf853eb91f217c64d4c1a83d1e35a58ffb490d",
+          "0001000300000055c599aac14241bb10f5ea963ef7621cda18db05e7ed1d23cc3e29852d31dd4071b8ad862d0580205aa4459f0b640e6d9397a8b3e7cb4a27f687ccdaab66649d2b240b4e758c6b8a1422c89a663c252df4923e421a40"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "session-extension-answer-fields-order",
+      "description": "An authentic answer with the fields in another order",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "received": [
+          "0001000300000030375628c9b2e551891a816a45cf7df9dd24961b0da636f7ecf5080ea364cf853eb91f217c64d4c1a83d1e35a58ffb490d",
+          "0001000300000066c598aac14241bb65c08e675e7b4a9a70bb3bd428aeb428a5b0681abd251e7d3660c428937dcd9254b826f07e53136f8ac7acb995b82f12e789d5cba17a78fd343f0d5777c70d85b31940ec15bdc1d1d6f39b557820e634df463154d24c3c311110f77230d2f8",
+          "00010003000000558933f83c64b8786555efac8debf5a598b26c86c61b37e1f9c7ed4a15d4bf61fe569d6b2b67e7a639434b1399ac6bb3396736a7f4a2ce90ea182d61ce6bb6542da3d0208349954616dc9d06df3478f910e858593384"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "session-extension-answer-fields-fewer",
+      "description": "An authentic answer without a field that was asked for",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "pairing_id": "582ac33864278fc8d7309ba49bef070e",
+        "extension_private": "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "requests": [
+          "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500",
+          "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010002"
+        ],
+        "received": [
+          "0001000300000030375628c9b2e551891a816a45cf7df9dd24961b0da636f7ecf5080ea364cf853eb91f217c64d4c1a83d1e35a58ffb490d",
+          "0001000300000066c598aac14241bb65c08e675e7b4a9a70bb3bd428aeb428a5b0681abd251e7d3660c428937dcd9254b826f07e53136f8ac7acb995b82f12e789d5cba17a78fd343f0d5777c70d85b31940ec15bdc1d1d6f39b557820e634df463154d24c3c311110f77230d2f8",
+          "000100030000003a8933f83c64b8787a55efac8debf5a598b26c86c61b37e1f9c7ed4a15d4bf61fe569d6b2b67e7a639434b1424ebdc076d5376619dd53a036baea1"
+        ]
+      },
+      "randomness": [
+        "a31124d16b9bcca370f7c6c7d62b0be96eec3930dbcdb9ac545537f378001d87"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}

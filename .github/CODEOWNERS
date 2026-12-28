@@ -1,0 +1,23 @@
+# Who must approve changes to the supply-chain policy and to CI (docs/m0/ci.md, section 4 step 7
+# and section 9; plan section 7, "protected branches with two-person review").
+#
+# NOT IN FORCE. Every rule below is commented out, on purpose:
+# - The GitHub repository (docs/DECISIONS.md M2-25) has one maintainer and no branch protection,
+#   so nothing can enforce it.
+# - Owners must be real GitHub accounts or teams with write access. Only you can name them; a
+#   made-up name would be reported as an error and would enforce nothing.
+# - A CODEOWNERS file does nothing until the branch protection of `main` turns on "Require
+#   review from Code Owners" (docs/m0/ci.md section 9 lists the settings).
+#
+# When there is a second maintainer: replace OWNER-1 and OWNER-2 with two maintainers' handles
+# (each written with a leading at-sign), remove the leading "# " from each rule, and apply the
+# branch protection. With two owners, the author of a change cannot approve it alone: the other
+# owner must, which is the two-person review.
+#
+# /.github/                        OWNER-1 OWNER-2
+# /deny.toml                       OWNER-1 OWNER-2
+# /supply-chain/                   OWNER-1 OWNER-2
+# /scripts/ci/                     OWNER-1 OWNER-2
+# /rust-toolchain.toml             OWNER-1 OWNER-2
+# /Cargo.lock                      OWNER-1 OWNER-2
+# /spikes/tauri-shell/Cargo.lock   OWNER-1 OWNER-2

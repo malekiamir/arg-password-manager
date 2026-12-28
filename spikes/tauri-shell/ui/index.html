@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arg Tauri shell spike</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Arg shell spike</h1>
+    <p id="status">Vault: unknown</p>
+    <form id="unlock-form" autocomplete="off">
+      <label for="password">Master password (stub: any non-empty value unlocks)</label>
+      <input id="password" type="password" autocomplete="off" spellcheck="false">
+      <button type="submit">Unlock</button>
+    </form>
+    <pre id="log"></pre>
+  </main>
+</body>
+</html>

@@ -1,0 +1,1608 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "08-extension.md",
+  "section": "3.6",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "8e6f037a1d7c7477115e5ea731a5635e51e1eedf"
+  },
+  "vectors": [
+    {
+      "id": "address-list",
+      "description": "The Public Suffix List that the registrable domains of this file come from",
+      "inputs": {
+        "file": "crates/arg-core/data/public_suffix_list.dat"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "sha256": "4d0a367574d89792bf8f3ec4b6b7cc5676fb8f4af21e796bb391a00bcbcdc503"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-host",
+      "description": "A host",
+      "inputs": {
+        "page": "https://login.bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "login.bank.example",
+          "port": 443,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-port",
+      "description": "Another port",
+      "inputs": {
+        "page": "https://bank.example:8443"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.example",
+          "port": 8443,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-idn",
+      "description": "A host that is not ASCII, in ASCII form",
+      "inputs": {
+        "page": "https://xn--bcher-kva.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "xn--bcher-kva.example",
+          "port": 443,
+          "registrable_domain": "xn--bcher-kva.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-final-dot",
+      "description": "A final dot: no registrable domain",
+      "inputs": {
+        "page": "https://bank.example."
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.example.",
+          "port": 443,
+          "registrable_domain": null
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-ipv4",
+      "description": "An IPv4 address",
+      "inputs": {
+        "page": "https://192.0.2.7"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "192.0.2.7",
+          "port": 443,
+          "registrable_domain": null
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-ipv6",
+      "description": "An IPv6 address and a port",
+      "inputs": {
+        "page": "https://[2001:db8::1]:8443"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "[2001:db8::1]",
+          "port": 8443,
+          "registrable_domain": null
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-one-label",
+      "description": "A host of one label",
+      "inputs": {
+        "page": "https://localhost"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "localhost",
+          "port": 443,
+          "registrable_domain": null
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-underscore",
+      "description": "An underscore, which the parser allows",
+      "inputs": {
+        "page": "https://a_b.bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "a_b.bank.example",
+          "port": 443,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-suffix-two",
+      "description": "Below a suffix of two labels",
+      "inputs": {
+        "page": "https://www.bank.co.uk"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "www.bank.co.uk",
+          "port": 443,
+          "registrable_domain": "bank.co.uk"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-suffix-private",
+      "description": "Below a suffix of the list's private section",
+      "inputs": {
+        "page": "https://a.b.github.io"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "a.b.github.io",
+          "port": 443,
+          "registrable_domain": "b.github.io"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-suffix-itself",
+      "description": "A public suffix",
+      "inputs": {
+        "page": "https://github.io"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "github.io",
+          "port": 443,
+          "registrable_domain": null
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-suffix-wildcard",
+      "description": "Rule *.ck: a suffix by the wildcard",
+      "inputs": {
+        "page": "https://bank.ck"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.ck",
+          "port": 443,
+          "registrable_domain": null
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-suffix-below-wildcard",
+      "description": "Rule *.ck: a name below it",
+      "inputs": {
+        "page": "https://www.bank.co.ck"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "www.bank.co.ck",
+          "port": 443,
+          "registrable_domain": "bank.co.ck"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-suffix-exception",
+      "description": "Rule !www.ck",
+      "inputs": {
+        "page": "https://a.www.ck"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "a.www.ck",
+          "port": 443,
+          "registrable_domain": "www.ck"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-suffix-exception-deep",
+      "description": "Rules *.kobe.jp and !city.kobe.jp",
+      "inputs": {
+        "page": "https://www.city.kobe.jp"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "www.city.kobe.jp",
+          "port": 443,
+          "registrable_domain": "city.kobe.jp"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-suffix-idn",
+      "description": "The list writes this suffix in Chinese letters",
+      "inputs": {
+        "page": "https://www.bank.xn--55qx5d.cn"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "www.bank.xn--55qx5d.cn",
+          "port": 443,
+          "registrable_domain": "bank.xn--55qx5d.cn"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-suffix-unlisted",
+      "description": "No rule: the last label is the suffix",
+      "inputs": {
+        "page": "https://a.b.unlisted"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "a.b.unlisted",
+          "port": 443,
+          "registrable_domain": "b.unlisted"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "page-empty",
+      "description": "Nothing",
+      "inputs": {
+        "page": ""
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-null",
+      "description": "An opaque origin",
+      "inputs": {
+        "page": "null"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-no-scheme",
+      "description": "No scheme",
+      "inputs": {
+        "page": "bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-http",
+      "description": "Not https",
+      "inputs": {
+        "page": "http://bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-extension",
+      "description": "Another scheme",
+      "inputs": {
+        "page": "chrome-extension://abcdefghijklmnopabcdefghijklmnop"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-no-host",
+      "description": "No host",
+      "inputs": {
+        "page": "https://"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-slash",
+      "description": "A final slash",
+      "inputs": {
+        "page": "https://bank.example/"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-path",
+      "description": "A path",
+      "inputs": {
+        "page": "https://bank.example/login"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-query",
+      "description": "A query",
+      "inputs": {
+        "page": "https://bank.example?a=b"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-fragment",
+      "description": "A fragment",
+      "inputs": {
+        "page": "https://bank.example#a"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-default-port",
+      "description": "The default port",
+      "inputs": {
+        "page": "https://bank.example:443"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-port-zeros",
+      "description": "A port with a leading zero",
+      "inputs": {
+        "page": "https://bank.example:08443"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-port-empty",
+      "description": "An empty port",
+      "inputs": {
+        "page": "https://bank.example:"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-port-large",
+      "description": "Port 65,536",
+      "inputs": {
+        "page": "https://bank.example:65536"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-user",
+      "description": "A user name",
+      "inputs": {
+        "page": "https://user@bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-user-empty",
+      "description": "An empty user name",
+      "inputs": {
+        "page": "https://@bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-upper-host",
+      "description": "An upper-case letter in the host",
+      "inputs": {
+        "page": "https://Bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-upper-scheme",
+      "description": "An upper-case scheme",
+      "inputs": {
+        "page": "HTTPS://bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-one-slash",
+      "description": "One slash, which the parser accepts",
+      "inputs": {
+        "page": "https:/bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-backslash",
+      "description": "Backslashes, which the parser accepts",
+      "inputs": {
+        "page": "https:\\\\bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-space",
+      "description": "A space in front",
+      "inputs": {
+        "page": " https://bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-line-break",
+      "description": "A line break at the end",
+      "inputs": {
+        "page": "https://bank.example\n"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-tab",
+      "description": "A tab, which the parser removes",
+      "inputs": {
+        "page": "https://ba\tnk.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-percent",
+      "description": "A percent-encoded letter",
+      "inputs": {
+        "page": "https://b%61nk.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-unicode",
+      "description": "A letter that is not ASCII",
+      "inputs": {
+        "page": "https://bücher.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-fullwidth-dot",
+      "description": "A dot of another alphabet",
+      "inputs": {
+        "page": "https://bank。example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-bad-punycode",
+      "description": "xn-- without a valid rest",
+      "inputs": {
+        "page": "https://xn--a"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-ipv4-short",
+      "description": "An IPv4 address in short form",
+      "inputs": {
+        "page": "https://192.0.519"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-ipv4-hex",
+      "description": "An IPv4 address in hexadecimal",
+      "inputs": {
+        "page": "https://0xc0000207"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "page-ipv6-long",
+      "description": "An IPv6 address that is not shortened",
+      "inputs": {
+        "page": "https://[2001:db8:0::1]"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressRejected"
+    },
+    {
+      "id": "saved-https",
+      "description": "An address",
+      "inputs": {
+        "url": "https://bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.example",
+          "port": 443,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-no-scheme",
+      "description": "Without a scheme",
+      "inputs": {
+        "url": "bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.example",
+          "port": 443,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-page",
+      "description": "A page's address: path, query and fragment do not count",
+      "inputs": {
+        "url": "https://login.bank.example/a/b?c=d#e"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "login.bank.example",
+          "port": 443,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-around",
+      "description": "Spaces, a tab and a line break around it",
+      "inputs": {
+        "url": " \tBank.Example \r\n"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.example",
+          "port": 443,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-http",
+      "description": "http is read as https",
+      "inputs": {
+        "url": "http://bank.example/login"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.example",
+          "port": 443,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-http-80",
+      "description": "The default port of http becomes that of https",
+      "inputs": {
+        "url": "http://bank.example:80"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.example",
+          "port": 443,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-http-443",
+      "description": "http with port 443",
+      "inputs": {
+        "url": "http://bank.example:443"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.example",
+          "port": 443,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-http-port",
+      "description": "http with another port keeps it",
+      "inputs": {
+        "url": "http://bank.example:8080"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.example",
+          "port": 8080,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-port-only",
+      "description": "A host and a port",
+      "inputs": {
+        "url": "bank.example:8443"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.example",
+          "port": 8443,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-local",
+      "description": "A name without a dot",
+      "inputs": {
+        "url": "localhost:3000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "localhost",
+          "port": 3000,
+          "registrable_domain": null
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-ipv4",
+      "description": "An IPv4 address",
+      "inputs": {
+        "url": "192.0.2.7"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "192.0.2.7",
+          "port": 443,
+          "registrable_domain": null
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-ipv6",
+      "description": "An IPv6 address",
+      "inputs": {
+        "url": "https://[2001:DB8:0::1]/"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "[2001:db8::1]",
+          "port": 443,
+          "registrable_domain": null
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-idn",
+      "description": "Letters that are not ASCII",
+      "inputs": {
+        "url": "https://bücher.example/"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "xn--bcher-kva.example",
+          "port": 443,
+          "registrable_domain": "xn--bcher-kva.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-final-dot",
+      "description": "A final dot stays",
+      "inputs": {
+        "url": "https://bank.example./"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.example.",
+          "port": 443,
+          "registrable_domain": null
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-user-empty",
+      "description": "An empty user name",
+      "inputs": {
+        "url": "https://@bank.example/"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.example",
+          "port": 443,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-backslash",
+      "description": "A backslash ends the host, as in browsers",
+      "inputs": {
+        "url": "https://bank.example\\@other.example/"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": {
+          "host": "bank.example",
+          "port": 443,
+          "registrable_domain": "bank.example"
+        }
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-empty",
+      "description": "Nothing",
+      "inputs": {
+        "url": ""
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": null
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-user",
+      "description": "A user name that looks like the address",
+      "inputs": {
+        "url": "https://bank.example@other.example/"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": null
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-password",
+      "description": "A user name and a password",
+      "inputs": {
+        "url": "https://user:password@bank.example/"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": null
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-password-only",
+      "description": "A password without a user name",
+      "inputs": {
+        "url": "https://:password@bank.example/"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": null
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-mail",
+      "description": "An email address",
+      "inputs": {
+        "url": "user@bank.example"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": null
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-ftp",
+      "description": "Another scheme",
+      "inputs": {
+        "url": "ftp://bank.example/"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": null
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-app",
+      "description": "An app's address",
+      "inputs": {
+        "url": "androidapp://com.example.bank"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": null
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-words",
+      "description": "Words",
+      "inputs": {
+        "url": "My bank"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": null
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-port-large",
+      "description": "Port 99,999",
+      "inputs": {
+        "url": "https://bank.example:99999/"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": null
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "saved-bad-punycode",
+      "description": "xn-- without a valid rest",
+      "inputs": {
+        "url": "https://xn--a/"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "address": null
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "match-exact",
+      "description": "Exact origin",
+      "inputs": {
+        "page": "https://login.bank.example",
+        "rules": [
+          {
+            "url": "https://login.bank.example/a",
+            "match_mode": 1
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "match": "exact"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "match-exact-http",
+      "description": "Saved with http",
+      "inputs": {
+        "page": "https://bank.example",
+        "rules": [
+          {
+            "url": "http://bank.example",
+            "match_mode": 1
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "match": "exact"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "match-exact-second",
+      "description": "The second rule matches",
+      "inputs": {
+        "page": "https://bank.example",
+        "rules": [
+          {
+            "url": "https://a.example",
+            "match_mode": 1
+          },
+          {
+            "url": "bank.example",
+            "match_mode": 1
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "match": "exact"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "match-exact-dot",
+      "description": "A final dot on both sides",
+      "inputs": {
+        "page": "https://bank.example.",
+        "rules": [
+          {
+            "url": "https://bank.example.",
+            "match_mode": 1
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "match": "exact"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "match-domain-same-host",
+      "description": "Registrable domain, the same host: counts as exact",
+      "inputs": {
+        "page": "https://login.bank.example",
+        "rules": [
+          {
+            "url": "https://login.bank.example",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "match": "exact"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "match-domain-parent",
+      "description": "Registrable domain, a parent",
+      "inputs": {
+        "page": "https://bank.example",
+        "rules": [
+          {
+            "url": "https://login.bank.example",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "match": "registrable_domain"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "match-domain-sibling",
+      "description": "Registrable domain, another host below it",
+      "inputs": {
+        "page": "https://a.www.bank.example",
+        "rules": [
+          {
+            "url": "https://login.bank.example",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "match": "registrable_domain"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "match-domain-port",
+      "description": "Registrable domain, the same other port",
+      "inputs": {
+        "page": "https://www.bank.example:8443",
+        "rules": [
+          {
+            "url": "https://bank.example:8443",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "match": "registrable_domain"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "match-domain-ipv4",
+      "description": "An IP address has no registrable domain, but is equal to itself",
+      "inputs": {
+        "page": "https://192.0.2.7",
+        "rules": [
+          {
+            "url": "https://192.0.2.7",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "match": "exact"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "match-domain-suffix-itself",
+      "description": "A public suffix is equal to itself",
+      "inputs": {
+        "page": "https://github.io",
+        "rules": [
+          {
+            "url": "https://github.io",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "match": "exact"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "match-never-elsewhere",
+      "description": "Never fill on another host",
+      "inputs": {
+        "page": "https://www.bank.example",
+        "rules": [
+          {
+            "url": "bank.example",
+            "match_mode": 2
+          },
+          {
+            "url": "pay.bank.example",
+            "match_mode": 3
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "match": "registrable_domain"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "match-never-other-port",
+      "description": "Never fill on another port",
+      "inputs": {
+        "page": "https://bank.example",
+        "rules": [
+          {
+            "url": "bank.example",
+            "match_mode": 2
+          },
+          {
+            "url": "bank.example:8443",
+            "match_mode": 3
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "match": "exact"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "match-none",
+      "description": "No rules",
+      "inputs": {
+        "page": "https://bank.example",
+        "rules": []
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-exact-host",
+      "description": "Exact origin, a host below",
+      "inputs": {
+        "page": "https://www.bank.example",
+        "rules": [
+          {
+            "url": "https://bank.example",
+            "match_mode": 1
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-exact-parent",
+      "description": "Exact origin, a parent",
+      "inputs": {
+        "page": "https://bank.example",
+        "rules": [
+          {
+            "url": "https://www.bank.example",
+            "match_mode": 1
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-exact-port",
+      "description": "Exact origin, another port",
+      "inputs": {
+        "page": "https://bank.example:8443",
+        "rules": [
+          {
+            "url": "https://bank.example",
+            "match_mode": 1
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-exact-final-dot",
+      "description": "Exact origin, a final dot",
+      "inputs": {
+        "page": "https://bank.example.",
+        "rules": [
+          {
+            "url": "https://bank.example",
+            "match_mode": 1
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-domain-other-port",
+      "description": "Registrable domain, another port",
+      "inputs": {
+        "page": "https://bank.example:8443",
+        "rules": [
+          {
+            "url": "https://bank.example",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-domain-final-dot",
+      "description": "Registrable domain, a final dot",
+      "inputs": {
+        "page": "https://www.bank.example.",
+        "rules": [
+          {
+            "url": "https://bank.example",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-domain-prefix",
+      "description": "Another name that ends the same",
+      "inputs": {
+        "page": "https://mybank.example",
+        "rules": [
+          {
+            "url": "https://bank.example",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-domain-inside",
+      "description": "The saved domain inside another one",
+      "inputs": {
+        "page": "https://bank.example.login.test",
+        "rules": [
+          {
+            "url": "https://bank.example",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-domain-suffix",
+      "description": "Two names below a public suffix",
+      "inputs": {
+        "page": "https://b.co.uk",
+        "rules": [
+          {
+            "url": "https://a.co.uk",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-domain-suffix-private",
+      "description": "Two names below a private suffix",
+      "inputs": {
+        "page": "https://b.github.io",
+        "rules": [
+          {
+            "url": "https://a.github.io",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-domain-suffix-below",
+      "description": "A name below a saved public suffix",
+      "inputs": {
+        "page": "https://a.github.io",
+        "rules": [
+          {
+            "url": "https://github.io",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-domain-ipv4-other",
+      "description": "Two IP addresses",
+      "inputs": {
+        "page": "https://192.0.2.8",
+        "rules": [
+          {
+            "url": "https://192.0.2.7",
+            "match_mode": 2
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-never",
+      "description": "Never fill wins",
+      "inputs": {
+        "page": "https://pay.bank.example",
+        "rules": [
+          {
+            "url": "bank.example",
+            "match_mode": 2
+          },
+          {
+            "url": "http://pay.bank.example/a",
+            "match_mode": 3
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-never-same",
+      "description": "Never fill wins over the same address",
+      "inputs": {
+        "page": "https://bank.example",
+        "rules": [
+          {
+            "url": "bank.example",
+            "match_mode": 1
+          },
+          {
+            "url": "bank.example",
+            "match_mode": 3
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    },
+    {
+      "id": "match-unreadable",
+      "description": "A rule that matches nothing",
+      "inputs": {
+        "page": "https://other.example",
+        "rules": [
+          {
+            "url": "https://bank.example@other.example/",
+            "match_mode": 1
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "AddressMismatch"
+    }
+  ]
+}

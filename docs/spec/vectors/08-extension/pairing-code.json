@@ -1,0 +1,193 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "08-extension.md",
+  "section": "2.1",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7fe0a789c380914f3e17233b170682c312438318"
+  },
+  "vectors": [
+    {
+      "id": "pairing-code-001",
+      "description": "Checksum and text of a code",
+      "inputs": {},
+      "randomness": [
+        "ef1874079dfe98e0dca4e8660e9d01c6"
+      ],
+      "intermediates": {
+        "labelled_hash": "fa1f945e976110a601515be4389a45255506a254dc6dd3b0dc0f863f96be3fa6",
+        "code_bits_and_four_zero_bits": "ef1874079dfe98e0dca4e8660e9d01c6fa10"
+      },
+      "outputs": {
+        "text": "XWC7-81WX-ZTCE-1Q54-X1K0-X781-RVX1"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "pairing-code-drawn-again",
+      "description": "The first draw's text would start with ARGK1, like a Recovery Kit",
+      "inputs": {},
+      "randomness": [
+        "56213080000000000000000000000000",
+        "ef1874079dfe98e0dca4e8660e9d01c6"
+      ],
+      "intermediates": {},
+      "outputs": {
+        "text": "XWC7-81WX-ZTCE-1Q54-X1K0-X781-RVX1"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "pairing-code-lower-case",
+      "description": "Lower case",
+      "inputs": {
+        "text": "xwc7-81wx-ztce-1q54-x1k0-x781-rvx1"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "secret": "ef1874079dfe98e0dca4e8660e9d01c6"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "pairing-code-no-hyphens",
+      "description": "Without hyphens",
+      "inputs": {
+        "text": "XWC781WXZTCE1Q54X1K0X781RVX1"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "secret": "ef1874079dfe98e0dca4e8660e9d01c6"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "pairing-code-spaces",
+      "description": "Spaces instead of hyphens, and around the code",
+      "inputs": {
+        "text": "  XWC7 81WX ZTCE 1Q54 X1K0 X781 RVX1 "
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "secret": "ef1874079dfe98e0dca4e8660e9d01c6"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "pairing-code-ilo",
+      "description": "1 typed as i or L, 0 typed as o",
+      "inputs": {
+        "text": "XWC7-8iWX-ZTCE-LQ54-XLKo-X78L-RVXL"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "secret": "ef1874079dfe98e0dca4e8660e9d01c6"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "pairing-code-first-symbol",
+      "description": "First symbol changed",
+      "inputs": {
+        "text": "AWC781WXZTCE1Q54X1K0X781RVX1"
+      },
+      "randomness": [],
+      "intermediates": {
+        "looks_like_recovery_kit": false
+      },
+      "outputs": {},
+      "expect": "reject",
+      "error": "CodeChecksumFailed"
+    },
+    {
+      "id": "pairing-code-last-symbol",
+      "description": "Last symbol changed",
+      "inputs": {
+        "text": "XWC781WXZTCE1Q54X1K0X781RVXA"
+      },
+      "randomness": [],
+      "intermediates": {
+        "looks_like_recovery_kit": false
+      },
+      "outputs": {},
+      "expect": "reject",
+      "error": "CodeChecksumFailed"
+    },
+    {
+      "id": "pairing-code-27-symbols",
+      "description": "One symbol missing",
+      "inputs": {
+        "text": "XWC781WXZTCE1Q54X1K0X781RVX"
+      },
+      "randomness": [],
+      "intermediates": {
+        "looks_like_recovery_kit": false
+      },
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "pairing-code-29-symbols",
+      "description": "One symbol too many",
+      "inputs": {
+        "text": "XWC781WXZTCE1Q54X1K0X781RVX10"
+      },
+      "randomness": [],
+      "intermediates": {
+        "looks_like_recovery_kit": false
+      },
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "pairing-code-u",
+      "description": "U is not a Crockford symbol",
+      "inputs": {
+        "text": "UWC781WXZTCE1Q54X1K0X781RVX1"
+      },
+      "randomness": [],
+      "intermediates": {
+        "looks_like_recovery_kit": false
+      },
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "pairing-code-empty",
+      "description": "Nothing",
+      "inputs": {
+        "text": ""
+      },
+      "randomness": [],
+      "intermediates": {
+        "looks_like_recovery_kit": false
+      },
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "pairing-code-recovery-kit",
+      "description": "Text that starts like a Recovery Kit: the extension keeps nothing of it and warns",
+      "inputs": {
+        "text": "ARGK1-0000-4000-9000-J000-B000-6000-3G00-2"
+      },
+      "randomness": [],
+      "intermediates": {
+        "looks_like_recovery_kit": true
+      },
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "05-vault.md",
+  "section": "3.17",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "b8ec2ac90c6632b43199e5e319ac2b5148711f6f"
+  },
+  "vectors": [
+    {
+      "id": "export-001",
+      "description": "A login (URL rule, TOTP, tag, hidden field), a TOTP item and a note, owned by the exporter: every field is present, items sorted by title",
+      "inputs": {
+        "exported_at": "1798761600000",
+        "items": [
+          {
+            "id": "c0805fbd7f9bbf6fa390b21bcd211219",
+            "record": "00010001000000074578616d706c6500000011616c696365406578616d706c652e636f6d0000001c636f727265637420686f727365206261747465727920737461706c65000000190000001368747470733a2f2f6578616d706c652e636f6d000101000000145fc3c7c8291ae62fe564348e3fe3aeae22ebad750001060000001e000000074578616d706c6500000011616c696365406578616d706c652e636f6d000000000000000800000004776f726b000000110000000350494e0002000000043132333400"
+          },
+          {
+            "id": "63795bcf7170054d6165c9d889797186",
+            "record": "000100020000000b4578616d706c6520324641000000145fc3c7c8291ae62fe564348e3fe3aeae22ebad750001060000001e000000074578616d706c6500000011616c696365406578616d706c652e636f6d00000000000000000000000000"
+          },
+          {
+            "id": "1fb9469702b43516abe551e1f1247e3b",
+            "record": "000100030000000557692d466900000021546865206775657374206e6574776f726b20697320226172672d6775657374222e000000000000000000"
+          }
+        ]
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "text": "{\"encrypted\":false,\"arg\":{\"format\":\"arg-export\",\"version\":1,\"exported_at\":1798761600000},\n\"folders\":[{\"id\":\"tag-1\",\"name\":\"work\"}],\n\"items\":[\n{\"id\":\"c0805fbd7f9bbf6fa390b21bcd211219\",\"type\":1,\"name\":\"Example\",\"notes\":null,\"favorite\":false,\"reprompt\":0,\"folderId\":\"tag-1\",\"fields\":[{\"name\":\"PIN\",\"value\":\"1234\",\"type\":1,\"linkedId\":null}],\"login\":{\"username\":\"alice@example.com\",\"password\":\"correct horse battery staple\",\"totp\":\"otpauth://totp/Example:alice%40example.com?secret=L7B4PSBJDLTC7ZLEGSHD7Y5OVYROXLLV&issuer=Example&algorithm=SHA1&digits=6&period=30\",\"uris\":[{\"uri\":\"https://example.com\",\"match\":1}]},\"arg\":{\"kind\":\"login\",\"tags\":[\"work\"],\"url_match\":[\"origin\"],\"field_kinds\":[\"hidden\"]}},\n{\"id\":\"63795bcf7170054d6165c9d889797186\",\"type\":1,\"name\":\"Example 2FA\",\"notes\":null,\"favorite\":false,\"reprompt\":0,\"folderId\":null,\"fields\":[],\"login\":{\"username\":null,\"password\":null,\"totp\":\"otpauth://totp/Example:alice%40example.com?secret=L7B4PSBJDLTC7ZLEGSHD7Y5OVYROXLLV&issuer=Example&algorithm=SHA1&digits=6&period=30\",\"uris\":[]},\"arg\":{\"kind\":\"totp\",\"tags\":[],\"url_match\":[],\"field_kinds\":[]}},\n{\"id\":\"1fb9469702b43516abe551e1f1247e3b\",\"type\":2,\"name\":\"Wi-Fi\",\"notes\":\"The guest network is \\\"arg-guest\\\".\",\"favorite\":false,\"reprompt\":0,\"folderId\":null,\"fields\":[],\"secureNote\":{\"type\":0},\"arg\":{\"kind\":\"note\",\"tags\":[],\"url_match\":[],\"field_kinds\":[]}}\n]}\n"
+      },
+      "expect": "accept"
+    }
+  ]
+}

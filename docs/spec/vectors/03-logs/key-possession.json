@@ -1,0 +1,328 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "03-logs.md",
+  "section": "2.1",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7a9195183922fbedbfbe9fe85f7d5e48b115516b"
+  },
+  "vectors": [
+    {
+      "id": "key-possession-device",
+      "description": "The first device's possession signature (genesis: prev zero, introducer its own key hash)",
+      "inputs": {
+        "purpose": 1,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "slot_id": "6602d43a7985604c626aac3d8375dded",
+        "sig_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "enc_pk": "04ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "signing_sk": "66e9aeffd6d17d2be63f87459421ed753487de1af5208c8109284872f1baddcd"
+      },
+      "randomness": [],
+      "intermediates": {
+        "tbs": "00010001b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f363da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "outputs": {
+        "possession": "c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "key-possession-kit",
+      "description": "The first kit's possession signature, by RK_sig",
+      "inputs": {
+        "purpose": 2,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "slot_id": "25e1a140a50a65a336894c1bd18cd117",
+        "sig_pk": "047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b",
+        "enc_pk": "0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e299",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "signing_sk": "5bd4c4adce02b76d048b815480131ce21c3f44268db654fb505ee9414066173d"
+      },
+      "randomness": [],
+      "intermediates": {
+        "tbs": "00010002b6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e2993da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "outputs": {
+        "possession": "5c609a0ab939652a68a033bc2fdc700bd3f45361539ac06bead98b365a72046c5b3d9bb11c365eb99951f676be633fba914d4ad6d4c7ede772177bebb96a7c8f"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "key-possession-lifted",
+      "description": "The device's record lifted into another user's list",
+      "inputs": {
+        "purpose": 1,
+        "user_id": "b2f83bbb61ba9288ffcebe313a531689",
+        "slot_id": "6602d43a7985604c626aac3d8375dded",
+        "sig_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "enc_pk": "04ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "possession": "c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadPossession"
+    },
+    {
+      "id": "key-possession-slot",
+      "description": "slot_id changed",
+      "inputs": {
+        "purpose": 1,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "slot_id": "fc5f5d4b8985eec0fe26089f1878750f",
+        "sig_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "enc_pk": "04ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "possession": "c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadPossession"
+    },
+    {
+      "id": "key-possession-enc-key",
+      "description": "enc_pk replaced by another key",
+      "inputs": {
+        "purpose": 1,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "slot_id": "6602d43a7985604c626aac3d8375dded",
+        "sig_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "enc_pk": "04e7691ba6c932863f76f3a1b381771c194c6a697864255654ae15e916759977e71a349c8c3aa184943b13c33e5774290533b7eafd80fac531d4ebea005e076841",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "possession": "c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadPossession"
+    },
+    {
+      "id": "key-possession-introducer",
+      "description": "introducer changed",
+      "inputs": {
+        "purpose": 1,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "slot_id": "6602d43a7985604c626aac3d8375dded",
+        "sig_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "enc_pk": "04ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36",
+        "introducer": "89e789ff63fa39858af5ff8534b8a8e9ce9ae50cd0ce42020d41426572dc3989",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "possession": "c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadPossession"
+    },
+    {
+      "id": "key-possession-prev",
+      "description": "prev changed",
+      "inputs": {
+        "purpose": 1,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "slot_id": "6602d43a7985604c626aac3d8375dded",
+        "sig_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "enc_pk": "04ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "7297d0a171593511018f1a3ec47e618a9d5b19f736392de499e7680be3c22a95",
+        "possession": "c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadPossession"
+    },
+    {
+      "id": "key-possession-purpose",
+      "description": "purpose changed to recovery_kit",
+      "inputs": {
+        "purpose": 2,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "slot_id": "6602d43a7985604c626aac3d8375dded",
+        "sig_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "enc_pk": "04ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "possession": "c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadPossession"
+    },
+    {
+      "id": "key-possession-kit-lifted",
+      "description": "The kit's record lifted into another user's list",
+      "inputs": {
+        "purpose": 2,
+        "user_id": "b2f83bbb61ba9288ffcebe313a531689",
+        "slot_id": "25e1a140a50a65a336894c1bd18cd117",
+        "sig_pk": "047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b",
+        "enc_pk": "0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e299",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "possession": "5c609a0ab939652a68a033bc2fdc700bd3f45361539ac06bead98b365a72046c5b3d9bb11c365eb99951f676be633fba914d4ad6d4c7ede772177bebb96a7c8f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadPossession"
+    },
+    {
+      "id": "key-possession-wrong-label",
+      "description": "Signed under arg/S1/sig/session-auth",
+      "inputs": {
+        "purpose": 1,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "slot_id": "6602d43a7985604c626aac3d8375dded",
+        "sig_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "enc_pk": "04ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "possession": "cda8004adc0e8715a8712b2e9d4b8bdf36889a690879fa2af7c761ace9df0718201550dafbb6f5e291b20d06b2f02ab494de78b27b671975db5d7e8baf9cc130"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadPossession"
+    },
+    {
+      "id": "key-possession-high-s",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "purpose": 1,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "slot_id": "6602d43a7985604c626aac3d8375dded",
+        "sig_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "enc_pk": "04ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "possession": "c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e08708d3bd19366163441b12fb16315d60e32d6156e80c64991f94cb769e22188c"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "key-possession-r-zero",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "purpose": 1,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "slot_id": "6602d43a7985604c626aac3d8375dded",
+        "sig_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "enc_pk": "04ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "possession": "000000000000000000000000000000000000000000000000000000000000000078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "key-possession-s-zero",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "purpose": 1,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "slot_id": "6602d43a7985604c626aac3d8375dded",
+        "sig_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "enc_pk": "04ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "possession": "c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e00000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "key-possession-r-n",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "purpose": 1,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "slot_id": "6602d43a7985604c626aac3d8375dded",
+        "sig_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "enc_pk": "04ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "possession": "ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc63255178f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "key-possession-s-n",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "purpose": 1,
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "slot_id": "6602d43a7985604c626aac3d8375dded",
+        "sig_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "enc_pk": "04ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36",
+        "introducer": "3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "possession": "c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e0ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "key-possession-compressed-key",
+      "description": "DeviceRecord whose sig_pk has first byte 0x02",
+      "inputs": {
+        "device_record": "6602d43a7985604c626aac3d8375dded023d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36000400000000c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "key-possession-unlisted-purpose",
+      "description": "purpose 0x0009 is unlisted",
+      "inputs": {
+        "tbs": "00010009b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f363da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}

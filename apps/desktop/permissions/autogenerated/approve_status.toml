@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-approve-status"
+description = "Enables the approve_status command without any pre-configured scope."
+commands.allow = ["approve_status"]
+
+[[permission]]
+identifier = "deny-approve-status"
+description = "Denies the approve_status command without any pre-configured scope."
+commands.deny = ["approve_status"]

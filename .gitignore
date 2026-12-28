@@ -1,0 +1,13 @@
+target/
+**/target/
+.DS_Store
+# Spike outputs that may contain machine-specific key blobs
+spikes/**/out/
+# Desktop app: UI dependencies and build output
+apps/desktop/ui/node_modules/
+apps/desktop/ui/dist/
+# Browser extension: tools (its build output is in target/)
+apps/extension/node_modules/
+# Deployment secrets (deploy/README.md)
+deploy/arg-server.env
+deploy/tls/

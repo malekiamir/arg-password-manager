@@ -1,0 +1,4 @@
+# Share the root workspace's target directory, so arg-core and its dependencies are not built twice
+# (disk is scarce on the build machine, docs/DECISIONS.md E-06).
+[build]
+target-dir = "../../target"

@@ -1,0 +1,44 @@
+[package]
+name = "arg-spike-windows-pcp"
+version = "0.0.0"
+description = "M0 spike: one-shot probe of the Windows TPM through CNG's Platform Crypto Provider and TPM Base Services"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "arg-windows-pcp-probe"
+path = "src/main.rs"
+
+# Every version is pinned exactly. README.md, section "Dependencies", says why each one is here.
+# The Windows code is behind cfg(windows); on other systems the binary only prints that it runs
+# on Windows, and the pure modules (TPM command encoding, byte-order checks, blob parsing) build
+# and are unit-tested everywhere.
+[dependencies]
+# ARG-S1 HPKE seal (software sender), the external-Z open path, public-key validation and the
+# ECDSA low-S helpers. Reused, not copied.
+arg-spike-hpke-core = { path = "../hpke-core" }
+# The JSON report. Same version as hpke-core (=1.0.157: 1.0.154 has RUSTSEC-2026-0649, -0650, -0659).
+serde_json = { version = "=1.0.157", default-features = false, features = ["std"] }
+# SHA-256 of the message for NCryptSignHash, which signs a digest. Same version as hpke-core.
+sha2 = { version = "=0.11.1", default-features = false }
+# HKDF-Extract, to compute RFC 9180's eae_prk from software Z and compare it with the PCP's
+# BCRYPT_KDF_HMAC output (src/kdf.rs). Same version as hpke-core; already in the lockfile.
+hkdf = { version = "=0.13.0", default-features = false }
+# Random key-name suffixes, plaintexts and nonces. Same version as the macos-se spike.
+getrandom = { version = "=0.4.3", default-features = false }
+# Wipes ECDH secrets after use. Same version as hpke-core.
+zeroize = { version = "=1.9.1", default-features = false, features = ["alloc"] }
+
+[target.'cfg(windows)'.dependencies]
+# CNG (NCrypt*, BCrypt*, Cert*), TPM Base Services (Tbsi_*, Tbsip_*), the registry (OS version)
+# and the process token (elevation). Only the feature modules below are compiled.
+windows = { version = "=0.62.2", default-features = false, features = [
+    "std",
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_System_TpmBaseServices",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+] }

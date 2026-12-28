@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-signup-begin"
+description = "Enables the signup_begin command without any pre-configured scope."
+commands.allow = ["signup_begin"]
+
+[[permission]]
+identifier = "deny-signup-begin"
+description = "Denies the signup_begin command without any pre-configured scope."
+commands.deny = ["signup_begin"]

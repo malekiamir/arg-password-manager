@@ -1,0 +1,13 @@
+# Stub for "cargo check" / "cargo clippy" of spikes/linux-tpm on a non-Linux host ONLY.
+# It lets tss-esapi-sys's build script pass its pkg-config probe. It points at no real
+# library: linking against it fails, and nothing built with it may be run.
+# Version 4.0.1 matches Ubuntu 24.04's libtss2-dev (docs/research/platforms.md).
+prefix=/nonexistent/arg-ci-stub
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: tss2-sys
+Description: STUB for cross cargo check, not a real tss2-sys
+Version: 4.0.1
+Libs: -L${libdir} -ltss2-sys
+Cflags: -I${includedir}

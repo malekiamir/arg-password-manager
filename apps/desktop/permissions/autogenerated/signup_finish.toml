@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-signup-finish"
+description = "Enables the signup_finish command without any pre-configured scope."
+commands.allow = ["signup_finish"]
+
+[[permission]]
+identifier = "deny-signup-finish"
+description = "Denies the signup_finish command without any pre-configured scope."
+commands.deny = ["signup_finish"]

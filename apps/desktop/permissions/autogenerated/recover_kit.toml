@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recover-kit"
+description = "Enables the recover_kit command without any pre-configured scope."
+commands.allow = ["recover_kit"]
+
+[[permission]]
+identifier = "deny-recover-kit"
+description = "Denies the recover_kit command without any pre-configured scope."
+commands.deny = ["recover_kit"]

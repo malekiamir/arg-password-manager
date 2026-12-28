@@ -1,0 +1,143 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "01-keys.md",
+  "section": "3.7",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7a9195183922fbedbfbe9fe85f7d5e48b115516b"
+  },
+  "vectors": [
+    {
+      "id": "ak-to-recovery-kit-001",
+      "description": "AK_1 sealed to RK_enc, and opened with the kit",
+      "inputs": {
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "generation": 1,
+        "slot_id": "25e1a140a50a65a336894c1bd18cd117",
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "rk_enc_pk": "0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e299"
+      },
+      "randomness": [
+        "0feb3edef6de58099d2909d941ad7b4ccff7e65ee851929aa82c2d40b441912d"
+      ],
+      "intermediates": {
+        "context": "00040001b6714564d42e6382bae9ab95fca3adc6000000010004b6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117f813e6e3a9f5a88e6374322057ac1123435939ad3c738d0cc639b943c54d2814"
+      },
+      "outputs": {
+        "recovery_wrap": "04f9cf49680c0d678ec495f31e212a801f0b3f0ec92a1fed6d086137223406b65a618a147a56b5f2fb4fd98ef3ba6499be260a0e069e7b3a0c87e6f022af34ba33000000302a56674925a6e3f6acf902a61cd2ab3b2c09930a4d75f9fa0fc91dcc5023f02f112792e1995cf069847b89dd6f052662"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "ak-to-recovery-kit-other-slot",
+      "description": "Opened as another slot_id",
+      "inputs": {
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "generation": 1,
+        "slot_id": "25e1a140a50a65a336894c1bd18cd117",
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "rk_enc_pk": "0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e299",
+        "recovery_wrap": "04f9cf49680c0d678ec495f31e212a801f0b3f0ec92a1fed6d086137223406b65a618a147a56b5f2fb4fd98ef3ba6499be260a0e069e7b3a0c87e6f022af34ba33000000302a56674925a6e3f6acf902a61cd2ab3b2c09930a4d75f9fa0fc91dcc5023f02f112792e1995cf069847b89dd6f052662"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "ak-to-recovery-kit-other-generation",
+      "description": "Opened as generation 2",
+      "inputs": {
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "generation": 1,
+        "slot_id": "25e1a140a50a65a336894c1bd18cd117",
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "rk_enc_pk": "0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e299",
+        "recovery_wrap": "04f9cf49680c0d678ec495f31e212a801f0b3f0ec92a1fed6d086137223406b65a618a147a56b5f2fb4fd98ef3ba6499be260a0e069e7b3a0c87e6f022af34ba33000000302a56674925a6e3f6acf902a61cd2ab3b2c09930a4d75f9fa0fc91dcc5023f02f112792e1995cf069847b89dd6f052662"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "ak-to-recovery-kit-other-kit",
+      "description": "Opened with another kit's RK_enc",
+      "inputs": {
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "generation": 1,
+        "slot_id": "25e1a140a50a65a336894c1bd18cd117",
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "rk_enc_pk": "0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e299",
+        "recovery_wrap": "04f9cf49680c0d678ec495f31e212a801f0b3f0ec92a1fed6d086137223406b65a618a147a56b5f2fb4fd98ef3ba6499be260a0e069e7b3a0c87e6f022af34ba33000000302a56674925a6e3f6acf902a61cd2ab3b2c09930a4d75f9fa0fc91dcc5023f02f112792e1995cf069847b89dd6f052662"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "ak-to-recovery-kit-ct-bit",
+      "description": "First ciphertext bit flipped",
+      "inputs": {
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "generation": 1,
+        "slot_id": "25e1a140a50a65a336894c1bd18cd117",
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "rk_enc_pk": "0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e299",
+        "recovery_wrap": "04f9cf49680c0d678ec495f31e212a801f0b3f0ec92a1fed6d086137223406b65a618a147a56b5f2fb4fd98ef3ba6499be260a0e069e7b3a0c87e6f022af34ba33000000302b56674925a6e3f6acf902a61cd2ab3b2c09930a4d75f9fa0fc91dcc5023f02f112792e1995cf069847b89dd6f052662"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "ak-to-recovery-kit-label",
+      "description": "Sealed under arg/S1/hpke/ak-to-device",
+      "inputs": {
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "generation": 1,
+        "slot_id": "25e1a140a50a65a336894c1bd18cd117",
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "rk_enc_pk": "0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e299",
+        "recovery_wrap": "04f9cf49680c0d678ec495f31e212a801f0b3f0ec92a1fed6d086137223406b65a618a147a56b5f2fb4fd98ef3ba6499be260a0e069e7b3a0c87e6f022af34ba3300000030a91fc601f4eafdb5b5f23695cebe2f02741d30a461c50bf0305e5d3ad9e5a46b83f71eb4127bfe431f79a6b08b50a7fb"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "ak-to-recovery-kit-enc-compressed",
+      "description": "enc with first byte 0x03",
+      "inputs": {
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "generation": 1,
+        "slot_id": "25e1a140a50a65a336894c1bd18cd117",
+        "rks": "4150d889d0d98fd015d85d3653631bc4083011ec14af05dbb10ca063d9124c57",
+        "rk_enc_pk": "0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e299",
+        "recovery_wrap": "03f9cf49680c0d678ec495f31e212a801f0b3f0ec92a1fed6d086137223406b65a618a147a56b5f2fb4fd98ef3ba6499be260a0e069e7b3a0c87e6f022af34ba33000000302a56674925a6e3f6acf902a61cd2ab3b2c09930a4d75f9fa0fc91dcc5023f02f112792e1995cf069847b89dd6f052662"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}

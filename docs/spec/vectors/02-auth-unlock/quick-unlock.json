@@ -1,0 +1,85 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "02-auth-unlock.md",
+  "section": "3.10",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "11a5d7c6349d187ba639612ae8aeef0a5d309837"
+  },
+  "vectors": [
+    {
+      "id": "quick-unlock-001",
+      "description": "The box to BK_pub with a fixed ikmE",
+      "inputs": {
+        "bk_private": "eb6ddb97007713fe9a8df88226078ee8869b557d7a5b867142985c333a2b1568",
+        "bk_pub": "048505d2b084640a53c1f679032f801606a55bfdf6b7d11b8472d73d283dd2e6ad03fdd48ca90a4baa854d7a20a054b20d45f077fbb22584b70ab640a43177da53",
+        "context": "b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded00000002000001a2ce8bd400000001a2cec2c280",
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "ikm_e": "b65be6268c103a312efdcbb77a8d3533a7e513651f3ba01a36d4b99f671d7dbe"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "box": "0444ab34769867c740c5de91623a168a8d27d2c6cebde020b0ad4f17f82277bb44b8a394e8fdda6f3723c933984aa78fbcd2f3a5aa1045c441096d8a645d4335f70000003072fe115895ab6d097c696bedd778631f95dcf6da52d0f037af6afb44e0505d1184e6780c90550d41e3138f45b7fe3644"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "quick-unlock-002",
+      "description": "Opened under a context with another expires_at",
+      "inputs": {
+        "context": "b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded00000002000001a2ce8bd400000001a2cec2c281",
+        "box": "0444ab34769867c740c5de91623a168a8d27d2c6cebde020b0ad4f17f82277bb44b8a394e8fdda6f3723c933984aa78fbcd2f3a5aa1045c441096d8a645d4335f70000003072fe115895ab6d097c696bedd778631f95dcf6da52d0f037af6afb44e0505d1184e6780c90550d41e3138f45b7fe3644"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "quick-unlock-003",
+      "description": "now = expires_at",
+      "inputs": {
+        "context": "b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded00000002000001a2ce8bd400000001a2cec2c280",
+        "current_generation": 2,
+        "now": "1798765200000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "QuickUnlockUnavailable"
+    },
+    {
+      "id": "quick-unlock-004",
+      "description": "A newer generation is current",
+      "inputs": {
+        "context": "b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded00000002000001a2ce8bd400000001a2cec2c280",
+        "current_generation": 3,
+        "now": "1798761660000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "QuickUnlockUnavailable"
+    },
+    {
+      "id": "quick-unlock-005",
+      "description": "now + T_skew before created_at",
+      "inputs": {
+        "context": "b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded00000002000001a2ce8bd400000001a2cec2c280",
+        "current_generation": 2,
+        "now": "1798761299999"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "QuickUnlockUnavailable"
+    }
+  ]
+}

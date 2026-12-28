@@ -1,0 +1,4 @@
+# Check every file out byte for byte. Without this, Git for Windows (and GitHub's Windows runners)
+# turns LF into CRLF: that breaks the shell scripts, and it changes test vectors, fuzz corpora and
+# the word list that is compiled into the product.
+* -text

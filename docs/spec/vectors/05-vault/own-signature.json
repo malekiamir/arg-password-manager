@@ -1,0 +1,73 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "05-vault.md",
+  "section": "3.13",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "70d3696f758fca45a23f418fef6534f4f4520054"
+  },
+  "vectors": [
+    {
+      "id": "own-signature-001",
+      "description": "A committed statement under this device's key, found in its own-signature record",
+      "inputs": {
+        "statement_hash": "de460957faef00e7f65aa8946f9ba1777a593acbf0b132c5b323036d4d8cf8be",
+        "recorded": "de460957faef00e7f65aa8946f9ba1777a593acbf0b132c5b323036d4d8cf8be",
+        "rebuilt": false
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "alert": false
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "own-signature-002",
+      "description": "One the record lacks: another copy of this device signed it (alert)",
+      "inputs": {
+        "statement_hash": "de460957faef00e7f65aa8946f9ba1777a593acbf0b132c5b323036d4d8cf8be",
+        "recorded": null,
+        "rebuilt": false
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "alert": true
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "own-signature-003",
+      "description": "One whose counter the record holds for a different statement (alert)",
+      "inputs": {
+        "statement_hash": "de460957faef00e7f65aa8946f9ba1777a593acbf0b132c5b323036d4d8cf8be",
+        "recorded": "bbc7396fb0b541c71817dde67c7778974a48e66735416dbdca8162d58863af1e",
+        "rebuilt": false
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "alert": true
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "own-signature-004",
+      "description": "One the record lacks, fetched by a rebuild of the cache: no alert",
+      "inputs": {
+        "statement_hash": "de460957faef00e7f65aa8946f9ba1777a593acbf0b132c5b323036d4d8cf8be",
+        "recorded": null,
+        "rebuilt": true
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "alert": false
+      },
+      "expect": "accept"
+    }
+  ]
+}

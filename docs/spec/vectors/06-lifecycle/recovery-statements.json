@@ -1,0 +1,185 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "06-lifecycle.md",
+  "section": "2.7",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "3be5021378caa0cc682b01f19747347e6eb77243"
+  },
+  "vectors": [
+    {
+      "id": "recovery-statements-001",
+      "description": "Kit open naming N's request, after a device removal",
+      "inputs": {
+        "device_list": "00010001b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000001000001a2ce8bd401010001b6714564d42e6382bae9ab95fca3adc600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000028900016602d43a7985604c626aac3d8375dded043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36000400000000c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc525e1a140a50a65a336894c1bd18cd117047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b0494cd97c9aff816ad4978dbc88b3ba0d5161a1ce167371c9039fc89909e33f1cd45542a0992de7e96ee62aed5f74e8c86a687ef4b54078a22e9e12718cbb4e2995c609a0ab939652a68a033bc2fdc700bd3f45361539ac06bead98b365a72046c5b3d9bb11c365eb99951f676be633fba914d4ad6d4c7ede772177bebb96a7c8f00000001042b3f7c1d0e37d01e7e3e4279e934169dd0f9c385bd3904db9f269a6c340c0e506db40f2b060056e65d3a5b1c03a7eb9465935d2f34238308c56740e0d37041e2000100f813e6e3a9f5a88e6374322057ac1123435939ad3c738d0cc639b943c54d281404f9cf49680c0d678ec495f31e212a801f0b3f0ec92a1fed6d086137223406b65a618a147a56b5f2fb4fd98ef3ba6499be260a0e069e7b3a0c87e6f022af34ba33000000302a56674925a6e3f6acf902a61cd2ab3b2c09930a4d75f9fa0fc91dcc5023f02f112792e1995cf069847b89dd6f0526622bf7ffe2b3e45d30054ae81c2cf2dcc67d50a4a0b2a8fec08d17a0091d1472d31949fe0d36f7d29256fc1c532854ef4476fecb7dc1dd56c21c90b6662e3524a800010001b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000002000001a2ce8bd402010001b6714564d42e6382bae9ab95fca3adc60000000000000001dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be00000000000000da000241287d8a64f58ea600a7ca94fec7daf704570fbd0db057def81da2ce7d84e5d6c3a07de3ac3c056096ecb9c7b46bdcad6d97389ee79056473a8bc72e28dc3ca364f46a448222ba365e3fef717632476338048e788f6995ed6fd40b9ff462fbba6b836266d1f1e696e58f89c0daa10d1faa942fa4993ab65513f75986d5afc7508fca9239027fe0d356f98ddfb524e1614be0000400000000568d3b3d1dd857f48ef399436829036c9d43ae688618b13f1ffc710d02b2b648778a8a82b46f2a267c5eee20bb61da9e8f2de1278f3276dcb41137bdbbe95a203a60ff3718e648fd1a9a88011f2b058664c80453cadecbaed5a1311d18a0f859195fb12d3de33180e058275b1d6e1802cbc5390adc96b35c3363cb4c4dba681100010001b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000003000001a2ce8bd403010001b6714564d42e6382bae9ab95fca3adc6000000000000000225a966199693091ea30a96dca2b402c223e864f8b8da90a547143d57dac0825a0000000000000014000341287d8a64f58ea600a7ca94fec7daf7000276faaa098a623dc80550722944797b803560b57658ce0c73fff2741f325196851fb01ef0e717f53701ce51178225edd6020e2d0f0546a309ce48635225de7567",
+        "request": "000100020003b6714564d42e6382bae9ab95fca3adc6ab09c6faafcc6b2bc479f13e0ffa7e4ba9b2fc9321050a33c8f8ec1bf83d9f2d041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b82040c2e541f5db4c7c68e713cc71ebae6939a01ee705d257a2d97a13e5db817c2415133f6bd926fa494fef0db32991203ea5fdba9205d6bbd6b4062167e9e8aba7b000400000000",
+        "subject_anchor": "dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "payload": "0001f462fc33bfb8003ccaa11edce14db447b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be000101c415701d5ac2a3b7cdaae72bb81a6c7aaf2b93dde7b5f37fc293008b73b4c3b500",
+        "statement": "0001000ab6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0b000001a2ce8bd464000001a2ce8bd464000000003a0001b6714564d42e6382bae9ab95fca3adc60000000000000002b1459af1e5f97459f78407b7af29b9b24be3aaf56b2cf001b2031af2447c2a59000000660001f462fc33bfb8003ccaa11edce14db447b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be000101c415701d5ac2a3b7cdaae72bb81a6c7aaf2b93dde7b5f37fc293008b73b4c3b5008eb65bfc6ca72eb4b930ba1d45690888af3ecd3a33475de1197274cfbda1ba4879a0c197d83765024ebe895cf086090e27b0b90eba8c35eaa5ce5dd12edc093e",
+        "open_hash": "fa8fa0849781c69d58e7e51674283cbc212bf5301c5334c8078545d0f937763b"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "recovery-statements-002",
+      "description": "Cancel by an active device of U (accepted in that device's full session)",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "payload": "0002fa8fa0849781c69d58e7e51674283cbc212bf5301c5334c8078545d0f937763b0001",
+        "statement": "0001000ab6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000004000001a2ce8bd404000000003a0001b6714564d42e6382bae9ab95fca3adc60000000000000002b1459af1e5f97459f78407b7af29b9b24be3aaf56b2cf001b2031af2447c2a59000000240002fa8fa0849781c69d58e7e51674283cbc212bf5301c5334c8078545d0f937763b00011691b5b357fdc522510b92764b9e7610bd236663c779ca06439eef053126512e222ed44a5a37152098e41df7aebaf38c8be76a7e3c7001367f6b55a9c843df3e"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "recovery-statements-003",
+      "description": "Cancel by the kit",
+      "inputs": {
+        "signer_counter": "1798761600101"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "payload": "0002fa8fa0849781c69d58e7e51674283cbc212bf5301c5334c8078545d0f937763b0002",
+        "statement": "0001000ab6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0b000001a2ce8bd465000001a2ce8bd465000000003a0001b6714564d42e6382bae9ab95fca3adc60000000000000002b1459af1e5f97459f78407b7af29b9b24be3aaf56b2cf001b2031af2447c2a59000000240002fa8fa0849781c69d58e7e51674283cbc212bf5301c5334c8078545d0f937763b0002690ab92d1e789e0cb1065dde4f0ccef57aa60e076d17c5a61d0783ee5a03dacf616f68653b66eb53607ac0cffecc25abc30ca516f8462c87921ca1c91e1eac6a"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "recovery-statements-004",
+      "description": "No kit statement yet: created_at",
+      "inputs": {
+        "c_list": null,
+        "c_seen": null,
+        "created_at": "1798761600000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "signer_counter": "1798761600000"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "recovery-statements-005",
+      "description": "The list's highest counter dominates",
+      "inputs": {
+        "c_list": "1798761600050",
+        "c_seen": "1798761600007",
+        "created_at": "1798761600000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "signer_counter": "1798761600051"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "recovery-statements-006",
+      "description": "The highest listed recovery statement dominates",
+      "inputs": {
+        "c_list": "5",
+        "c_seen": "1798761600200",
+        "created_at": "1798761600000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "signer_counter": "1798761600201"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "recovery-statements-007",
+      "description": "Kit-path open signed by a device",
+      "inputs": {
+        "statement": "0001000ab6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b150000000000000005000001a2ce8bd405000000003a0001b6714564d42e6382bae9ab95fca3adc60000000000000002b1459af1e5f97459f78407b7af29b9b24be3aaf56b2cf001b2031af2447c2a59000000660001f462fc33bfb8003ccaa11edce14db447b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be000101c415701d5ac2a3b7cdaae72bb81a6c7aaf2b93dde7b5f37fc293008b73b4c3b500c757ec69b666a6299a928d4fe68db5f49ff3d3cd8781c40a1f73b9bf6eeef12e0f3a433aa51329b3acf719f3e4a8cef89e5b3778071a1195cc63fe109937a90f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Unauthorized"
+    },
+    {
+      "id": "recovery-statements-008",
+      "description": "Cancel by a removed device naming the head before its removal",
+      "inputs": {
+        "statement": "0001000ab6714564d42e6382bae9ab95fca3adc641287d8a64f58ea600a7ca94fec7daf72e687799303a4ad1b271d3d29aa621b7db06d8a41a2c3eaeed26d2e1608f770c0000000000000006000001a2ce8bd406000000003a0001b6714564d42e6382bae9ab95fca3adc6000000000000000125a966199693091ea30a96dca2b402c223e864f8b8da90a547143d57dac0825a000000240002fa8fa0849781c69d58e7e51674283cbc212bf5301c5334c8078545d0f937763b00012a06280847eb9d68b6d1fc055d03a05a620833555f2ca4e04b288729e14d74052442ed90460cd17cff62daefdf14088ebb6d8f45f76f7dec0e30f5010c73eb88"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Unauthorized"
+    },
+    {
+      "id": "recovery-statements-009",
+      "description": "Open naming another subject_anchor",
+      "inputs": {
+        "statement": "0001000ab6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0b000001a2ce8bd466000001a2ce8bd466000000003a0001b6714564d42e6382bae9ab95fca3adc60000000000000002b1459af1e5f97459f78407b7af29b9b24be3aaf56b2cf001b2031af2447c2a59000000660001f462fc33bfb8003ccaa11edce14db447b6714564d42e6382bae9ab95fca3adc6fe4f36617c883267bfb06c5067e78e5e6fa64a258956768909205d1fdae7e885000101c415701d5ac2a3b7cdaae72bb81a6c7aaf2b93dde7b5f37fc293008b73b4c3b500e263ff44934fc39becebed07239061f3f242927d231238e6336726821a9bb4405a39bf51b7e3334573c438822d21c03082c8f937640c64ff976244eb333103e6"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "EnrollmentMismatch"
+    },
+    {
+      "id": "recovery-statements-010",
+      "description": "Open naming another subject_user_id",
+      "inputs": {
+        "statement": "0001000ab6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0b000001a2ce8bd467000001a2ce8bd467000000003a0001b6714564d42e6382bae9ab95fca3adc60000000000000002b1459af1e5f97459f78407b7af29b9b24be3aaf56b2cf001b2031af2447c2a59000000660001f462fc33bfb8003ccaa11edce14db447fc810f5166cba8392ae371deaac5bde1dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be000101c415701d5ac2a3b7cdaae72bb81a6c7aaf2b93dde7b5f37fc293008b73b4c3b5005ee3ebac30cf1956fd0676b0004a963652c5ae1c272163b872d2232e4ecf154b719d7c3ba1a7f6e2b562803153c6c40275ab1060af672614bd2766dbd442f81c"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "EnrollmentMismatch"
+    },
+    {
+      "id": "recovery-statements-011",
+      "description": "Kit-path open carrying an org",
+      "inputs": {
+        "statement": "0001000ab6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0b000001a2ce8bd468000001a2ce8bd468000000003a0001b6714564d42e6382bae9ab95fca3adc60000000000000002b1459af1e5f97459f78407b7af29b9b24be3aaf56b2cf001b2031af2447c2a59000000d00001f462fc33bfb8003ccaa11edce14db447b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be000101c415701d5ac2a3b7cdaae72bb81a6c7aaf2b93dde7b5f37fc293008b73b4c3b501e1d92ce484fcc8c352a6fd5b2dc7ca8aaa73eac8bf76294d42466608862dd63817a47ec69bf38613b91c177ad755680c0002e1d92ce484fcc8c352a6fd5b2dc7ca8a0000000000000003560e4cdc3eb6bba8dca5b4f9260521ba8a1648ac5bd450a2e1c9b1c3d8d8b7399c2ffc855b8f2c4a148b2b4f2a73382c0fa43b3d908be7debcd75ad83fc2e967045dc066c6a2cfb80f5d1b228b178579b6750e4bf190b983d3dc5c3eb46c4abe"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "recovery-statements-012",
+      "description": "Unlisted RecoveryOpen.path 0x0004",
+      "inputs": {
+        "payload": "0001f462fc33bfb8003ccaa11edce14db447b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be000401c415701d5ac2a3b7cdaae72bb81a6c7aaf2b93dde7b5f37fc293008b73b4c3b500"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "recovery-statements-013",
+      "description": "Unlisted RecoveryCancel.reason 0x0004",
+      "inputs": {
+        "payload": "0002fa8fa0849781c69d58e7e51674283cbc212bf5301c5334c8078545d0f937763b0004"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}

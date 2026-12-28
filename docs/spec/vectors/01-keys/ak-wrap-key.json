@@ -1,0 +1,67 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "01-keys.md",
+  "section": "2.2",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7a9195183922fbedbfbe9fe85f7d5e48b115516b"
+  },
+  "vectors": [
+    {
+      "id": "ak-wrap-key-001",
+      "description": "KD-2, generation 1",
+      "inputs": {
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "generation": 1
+      },
+      "randomness": [],
+      "intermediates": {
+        "prk": "b082c3b0625e137f4140e49e150c6843e44239380f769e30feb73635de769f8d",
+        "info": "000000126172672f53312f6b64662f616b2d77726170b6714564d42e6382bae9ab95fca3adc600000001"
+      },
+      "outputs": {
+        "awk": "3220e8c6d8898530fc9ebb49f3614b087c5be59d5ab84df3c2bdae199a769ac2"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "ak-wrap-key-002",
+      "description": "KD-2, same AK bytes as generation 2: a different key",
+      "inputs": {
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "generation": 2
+      },
+      "randomness": [],
+      "intermediates": {
+        "prk": "b082c3b0625e137f4140e49e150c6843e44239380f769e30feb73635de769f8d",
+        "info": "000000126172672f53312f6b64662f616b2d77726170b6714564d42e6382bae9ab95fca3adc600000002"
+      },
+      "outputs": {
+        "awk": "db01e56da33b43e780db6c8741125b5128de215ee275cc229eb101b2535790cd"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "ak-wrap-key-003",
+      "description": "KD-2 for another user",
+      "inputs": {
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "user_id": "b2f83bbb61ba9288ffcebe313a531689",
+        "generation": 1
+      },
+      "randomness": [],
+      "intermediates": {
+        "prk": "b082c3b0625e137f4140e49e150c6843e44239380f769e30feb73635de769f8d",
+        "info": "000000126172672f53312f6b64662f616b2d77726170b2f83bbb61ba9288ffcebe313a53168900000001"
+      },
+      "outputs": {
+        "awk": "a5dc002e68d312fca69e5264e549e679cfcc0ec7462439e12c0ffff477bb5493"
+      },
+      "expect": "accept"
+    }
+  ]
+}

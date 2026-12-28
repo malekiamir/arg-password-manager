@@ -1,0 +1,129 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "06-lifecycle.md",
+  "section": "2.2",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "9298f5426de7a668817c9d9b09b25e8d29f51f37"
+  },
+  "vectors": [
+    {
+      "id": "enrollment-request-001",
+      "description": "SAS-mode request: encoding and request_hash",
+      "inputs": {
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "request_id": "6853787db46923e95cbed6b2af10455d",
+        "device_id": "2e7ab885a27eee203ceeca714cac71a0",
+        "sig_pk": "044f3429e516e7f5f45abd05339652d73009500ccb9090481ed91136d9e71f5b4c46c5d574c6ae650d28b31c4e9f45fd136591150ae42f9071d485f9311ecc79d1",
+        "enc_pk": "0486f72a1ea16d629aa0cf38a5c81d17c026239cd146e596a7f1b466c410931170fba7a745357518109bea7d2faadb8560d99551df00d70c5b2d783ca76f80b0f8",
+        "key_storage": "4"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000100010002b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455d2e7ab885a27eee203ceeca714cac71a0044f3429e516e7f5f45abd05339652d73009500ccb9090481ed91136d9e71f5b4c46c5d574c6ae650d28b31c4e9f45fd136591150ae42f9071d485f9311ecc79d10486f72a1ea16d629aa0cf38a5c81d17c026239cd146e596a7f1b466c410931170fba7a745357518109bea7d2faadb8560d99551df00d70c5b2d783ca76f80b0f8000400000000",
+        "request_hash": "97688ec6b719cd53ebd8dde0592300b64474529da30cbde577b81b56175b400e"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "enrollment-request-002",
+      "description": "QR-mode request: only mode differs, and the hash",
+      "inputs": {
+        "encoding": "000100010001b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455d2e7ab885a27eee203ceeca714cac71a0044f3429e516e7f5f45abd05339652d73009500ccb9090481ed91136d9e71f5b4c46c5d574c6ae650d28b31c4e9f45fd136591150ae42f9071d485f9311ecc79d10486f72a1ea16d629aa0cf38a5c81d17c026239cd146e596a7f1b466c410931170fba7a745357518109bea7d2faadb8560d99551df00d70c5b2d783ca76f80b0f8000400000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "request_hash": "e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "enrollment-request-003",
+      "description": "Unlisted purpose 0x0003",
+      "inputs": {
+        "encoding": "000100030002b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455d2e7ab885a27eee203ceeca714cac71a0044f3429e516e7f5f45abd05339652d73009500ccb9090481ed91136d9e71f5b4c46c5d574c6ae650d28b31c4e9f45fd136591150ae42f9071d485f9311ecc79d10486f72a1ea16d629aa0cf38a5c81d17c026239cd146e596a7f1b466c410931170fba7a745357518109bea7d2faadb8560d99551df00d70c5b2d783ca76f80b0f8000400000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "enrollment-request-004",
+      "description": "Unlisted purpose 0x0000",
+      "inputs": {
+        "encoding": "000100000002b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455d2e7ab885a27eee203ceeca714cac71a0044f3429e516e7f5f45abd05339652d73009500ccb9090481ed91136d9e71f5b4c46c5d574c6ae650d28b31c4e9f45fd136591150ae42f9071d485f9311ecc79d10486f72a1ea16d629aa0cf38a5c81d17c026239cd146e596a7f1b466c410931170fba7a745357518109bea7d2faadb8560d99551df00d70c5b2d783ca76f80b0f8000400000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "enrollment-request-005",
+      "description": "Unlisted mode 0x0004",
+      "inputs": {
+        "encoding": "000100010004b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455d2e7ab885a27eee203ceeca714cac71a0044f3429e516e7f5f45abd05339652d73009500ccb9090481ed91136d9e71f5b4c46c5d574c6ae650d28b31c4e9f45fd136591150ae42f9071d485f9311ecc79d10486f72a1ea16d629aa0cf38a5c81d17c026239cd146e596a7f1b466c410931170fba7a745357518109bea7d2faadb8560d99551df00d70c5b2d783ca76f80b0f8000400000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "enrollment-request-006",
+      "description": "Unlisted mode 0x0000",
+      "inputs": {
+        "encoding": "000100010000b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455d2e7ab885a27eee203ceeca714cac71a0044f3429e516e7f5f45abd05339652d73009500ccb9090481ed91136d9e71f5b4c46c5d574c6ae650d28b31c4e9f45fd136591150ae42f9071d485f9311ecc79d10486f72a1ea16d629aa0cf38a5c81d17c026239cd146e596a7f1b466c410931170fba7a745357518109bea7d2faadb8560d99551df00d70c5b2d783ca76f80b0f8000400000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "enrollment-request-007",
+      "description": "Version 2",
+      "inputs": {
+        "encoding": "000200010002b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455d2e7ab885a27eee203ceeca714cac71a0044f3429e516e7f5f45abd05339652d73009500ccb9090481ed91136d9e71f5b4c46c5d574c6ae650d28b31c4e9f45fd136591150ae42f9071d485f9311ecc79d10486f72a1ea16d629aa0cf38a5c81d17c026239cd146e596a7f1b466c410931170fba7a745357518109bea7d2faadb8560d99551df00d70c5b2d783ca76f80b0f8000400000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "enrollment-request-008",
+      "description": "device_id already in the list (the approver's check, 3.4.2 step 4)",
+      "inputs": {
+        "encoding": "000100010002b6714564d42e6382bae9ab95fca3adc66853787db46923e95cbed6b2af10455d6602d43a7985604c626aac3d8375dded044f3429e516e7f5f45abd05339652d73009500ccb9090481ed91136d9e71f5b4c46c5d574c6ae650d28b31c4e9f45fd136591150ae42f9071d485f9311ecc79d10486f72a1ea16d629aa0cf38a5c81d17c026239cd146e596a7f1b466c410931170fba7a745357518109bea7d2faadb8560d99551df00d70c5b2d783ca76f80b0f8000400000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Duplicate"
+    },
+    {
+      "id": "enrollment-request-009",
+      "description": "user_id of another account",
+      "inputs": {
+        "encoding": "000100010002fc810f5166cba8392ae371deaac5bde16853787db46923e95cbed6b2af10455d2e7ab885a27eee203ceeca714cac71a0044f3429e516e7f5f45abd05339652d73009500ccb9090481ed91136d9e71f5b4c46c5d574c6ae650d28b31c4e9f45fd136591150ae42f9071d485f9311ecc79d10486f72a1ea16d629aa0cf38a5c81d17c026239cd146e596a7f1b466c410931170fba7a745357518109bea7d2faadb8560d99551df00d70c5b2d783ca76f80b0f8000400000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "EnrollmentMismatch"
+    }
+  ]
+}

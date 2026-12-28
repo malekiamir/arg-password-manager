@@ -1,0 +1,60 @@
+# arg-server and PostgreSQL on one host. See deploy/README.md for the steps.
+#   cp deploy/arg-server.env.example deploy/arg-server.env     (and edit it)
+#   deploy/dev-ca.sh deploy/tls <this host's IP>
+#   docker compose -f deploy/compose.yaml --env-file deploy/arg-server.env up --build
+name: arg
+
+services:
+  db:
+    image: docker.io/library/postgres:17-trixie@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+    environment:
+      POSTGRES_USER: arg
+      POSTGRES_DB: arg
+      POSTGRES_PASSWORD: ${ARG_DB_PASSWORD:?set it in arg-server.env}
+    volumes: ["db:/var/lib/postgresql/data"]
+    # Reachable from arg-server only; the connection is not encrypted.
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "arg", "-d", "arg"]
+      interval: 5s
+      retries: 12
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  server:
+    build:
+      context: ..
+      dockerfile: deploy/Containerfile
+    image: arg-server
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ARG_DATABASE_URL: postgres://arg:${ARG_DB_PASSWORD}@db/arg
+      ARG_LISTEN: 0.0.0.0:8443
+      ARG_TLS_CERT: /run/secrets/tls_cert
+      ARG_TLS_KEY: /run/secrets/tls_key
+      ARG_KEY_FILE: /var/lib/arg/arg-server.key
+      ARG_DEPLOYMENT_ID: ${ARG_DEPLOYMENT_ID:-arg-dev-m1}
+      ARG_METRICS_LISTEN: 127.0.0.1:9464
+      ARG_DEV_MAIL_FILE: /var/lib/arg/mail.log
+    secrets: [tls_cert, tls_key]
+    volumes: ["state:/var/lib/arg"]
+    networks: [data, public]
+    ports: ["${ARG_PUBLISH:-127.0.0.1:8443}:8443"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 10s
+    restart: unless-stopped
+
+networks:
+  data: { internal: true }
+  public: {}
+
+volumes:
+  db: {}
+  state: {}
+
+secrets:
+  tls_cert: { file: "${ARG_TLS_DIR:-./tls}/server.pem" }
+  tls_key: { file: "${ARG_TLS_DIR:-./tls}/server.key" }

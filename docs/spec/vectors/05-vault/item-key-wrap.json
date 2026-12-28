@@ -1,0 +1,164 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "05-vault.md",
+  "section": "2.5",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "70d3696f758fca45a23f418fef6534f4f4520054"
+  },
+  "vectors": [
+    {
+      "id": "item-key-wrap-001",
+      "description": "IK under VK_1 (kind 0x0008), with ik_commit",
+      "inputs": {
+        "ik": "05656363d5607a730f148dea67de9df0141fb9d1ef8b25774f7887e5a755d7e9",
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "item_id": "4b25d1ed4bfdbfe96fe45d8be2b0455b",
+        "ik_serial": 1,
+        "vk_version": 1
+      },
+      "randomness": [
+        "76d5ede8666713d5a472945db6c7841661eb030df85fe7d2"
+      ],
+      "intermediates": {
+        "context": "000800200001b6714564d42e6382bae9ab95fca3adc6e0fa6bc5eea85668c9953e4b0c82354d4b25d1ed4bfdbfe96fe45d8be2b0455b000000010006e0fa6bc5eea85668c9953e4b0c82354d00000001"
+      },
+      "outputs": {
+        "nonce": "76d5ede8666713d5a472945db6c7841661eb030df85fe7d2",
+        "ciphertext": "0d719718a83f1be812ad61e1dbb2819f84443afcb2d4f897e3e4267074b1fdb017ef3dfbedfa7d30ccf2e2549ad9550f",
+        "ik_commit": "99325bc7e7f6f0b5349697917f1cba6802a02d2495d0b0038f685429207ad278"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "item-key-wrap-002",
+      "description": "Opened with owner_id = id(\"other\")",
+      "inputs": {
+        "ik": "05656363d5607a730f148dea67de9df0141fb9d1ef8b25774f7887e5a755d7e9",
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "item_id": "4b25d1ed4bfdbfe96fe45d8be2b0455b",
+        "ik_serial": 1,
+        "vk_version": 1,
+        "change": "owner_id = id(\"other\")",
+        "nonce": "76d5ede8666713d5a472945db6c7841661eb030df85fe7d2",
+        "ciphertext": "0d719718a83f1be812ad61e1dbb2819f84443afcb2d4f897e3e4267074b1fdb017ef3dfbedfa7d30ccf2e2549ad9550f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "item-key-wrap-003",
+      "description": "Opened with vault_id = id(\"other\") in the item-key ref",
+      "inputs": {
+        "ik": "05656363d5607a730f148dea67de9df0141fb9d1ef8b25774f7887e5a755d7e9",
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "item_id": "4b25d1ed4bfdbfe96fe45d8be2b0455b",
+        "ik_serial": 1,
+        "vk_version": 1,
+        "change": "vault_id = id(\"other\") in the item-key ref",
+        "nonce": "76d5ede8666713d5a472945db6c7841661eb030df85fe7d2",
+        "ciphertext": "0d719718a83f1be812ad61e1dbb2819f84443afcb2d4f897e3e4267074b1fdb017ef3dfbedfa7d30ccf2e2549ad9550f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "item-key-wrap-004",
+      "description": "Opened with item_id = id(\"other\")",
+      "inputs": {
+        "ik": "05656363d5607a730f148dea67de9df0141fb9d1ef8b25774f7887e5a755d7e9",
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "item_id": "4b25d1ed4bfdbfe96fe45d8be2b0455b",
+        "ik_serial": 1,
+        "vk_version": 1,
+        "change": "item_id = id(\"other\")",
+        "nonce": "76d5ede8666713d5a472945db6c7841661eb030df85fe7d2",
+        "ciphertext": "0d719718a83f1be812ad61e1dbb2819f84443afcb2d4f897e3e4267074b1fdb017ef3dfbedfa7d30ccf2e2549ad9550f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "item-key-wrap-005",
+      "description": "Opened with ik_serial = 2",
+      "inputs": {
+        "ik": "05656363d5607a730f148dea67de9df0141fb9d1ef8b25774f7887e5a755d7e9",
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "item_id": "4b25d1ed4bfdbfe96fe45d8be2b0455b",
+        "ik_serial": 1,
+        "vk_version": 1,
+        "change": "ik_serial = 2",
+        "nonce": "76d5ede8666713d5a472945db6c7841661eb030df85fe7d2",
+        "ciphertext": "0d719718a83f1be812ad61e1dbb2819f84443afcb2d4f897e3e4267074b1fdb017ef3dfbedfa7d30ccf2e2549ad9550f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "item-key-wrap-006",
+      "description": "Opened with the wrapping VK version = 2",
+      "inputs": {
+        "ik": "05656363d5607a730f148dea67de9df0141fb9d1ef8b25774f7887e5a755d7e9",
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "item_id": "4b25d1ed4bfdbfe96fe45d8be2b0455b",
+        "ik_serial": 1,
+        "vk_version": 1,
+        "change": "the wrapping VK version = 2",
+        "nonce": "76d5ede8666713d5a472945db6c7841661eb030df85fe7d2",
+        "ciphertext": "0d719718a83f1be812ad61e1dbb2819f84443afcb2d4f897e3e4267074b1fdb017ef3dfbedfa7d30ccf2e2549ad9550f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "item-key-wrap-007",
+      "description": "Opened with the vault-key-chain label",
+      "inputs": {
+        "ik": "05656363d5607a730f148dea67de9df0141fb9d1ef8b25774f7887e5a755d7e9",
+        "vk": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "owner_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "item_id": "4b25d1ed4bfdbfe96fe45d8be2b0455b",
+        "ik_serial": 1,
+        "vk_version": 1,
+        "change": "the vault-key-chain label",
+        "nonce": "76d5ede8666713d5a472945db6c7841661eb030df85fe7d2",
+        "ciphertext": "0d719718a83f1be812ad61e1dbb2819f84443afcb2d4f897e3e4267074b1fdb017ef3dfbedfa7d30ccf2e2549ad9550f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    }
+  ]
+}

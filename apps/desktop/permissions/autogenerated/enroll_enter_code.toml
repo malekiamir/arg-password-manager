@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-enroll-enter-code"
+description = "Enables the enroll_enter_code command without any pre-configured scope."
+commands.allow = ["enroll_enter_code"]
+
+[[permission]]
+identifier = "deny-enroll-enter-code"
+description = "Denies the enroll_enter_code command without any pre-configured scope."
+commands.deny = ["enroll_enter_code"]

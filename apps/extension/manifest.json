@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Arg (development)",
+  "version": "0.1.0",
+  "description": "Fills logins from the Arg app on this computer, when you press its button.",
+  "permissions": ["activeTab", "scripting", "nativeMessaging"],
+  "optional_host_permissions": ["https://*/*"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "Arg",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "options_ui": { "page": "connect.html", "open_in_tab": true },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Ctrl+Shift+X" } },
+    "fill": {
+      "suggested_key": { "default": "Ctrl+Shift+Y" },
+      "description": "Fill the login if exactly one matches the page"
+    }
+  }
+}

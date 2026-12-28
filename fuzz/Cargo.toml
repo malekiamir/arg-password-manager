@@ -1,0 +1,97 @@
+# libFuzzer targets (docs/m1/DESIGN.md section 8.4). Their bodies are in crates/arg-fuzz, whose
+# tests replay corpus/ on stable. This workspace needs nightly (sanitizer flags) and is run by
+# scripts/ci/fuzz.sh. Never shipped.
+[package]
+name = "arg-fuzz-targets"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+resolver = "3"
+
+# cargo vet's store for this workspace (scripts/ci/supply-chain.sh passes it too).
+[workspace.metadata.vet]
+store = { path = "../supply-chain/fuzz" }
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+arg-fuzz = { path = "../crates/arg-fuzz" }
+
+[profile.release]
+debug = 1
+debug-assertions = true
+overflow-checks = true
+
+[[bin]]
+name = "proto"
+path = "fuzz_targets/proto.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "vault_log"
+path = "fuzz_targets/vault_log.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import"
+path = "fuzz_targets/import.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "otpauth"
+path = "fuzz_targets/otpauth.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "server_request"
+path = "fuzz_targets/server_request.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "lifecycle"
+path = "fuzz_targets/lifecycle.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "local_unlock"
+path = "fuzz_targets/local_unlock.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "push"
+path = "fuzz_targets/push.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "channel"
+path = "fuzz_targets/channel.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "address"
+path = "fuzz_targets/address.rs"
+test = false
+doc = false
+bench = false

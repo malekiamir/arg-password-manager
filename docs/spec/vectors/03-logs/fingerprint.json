@@ -1,0 +1,177 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "03-logs.md",
+  "section": "2.7",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "d7f794828d9b640a16fef48382a7896b9f1b4558"
+  },
+  "vectors": [
+    {
+      "id": "fingerprint-user",
+      "description": "A user's identity: the anchor of the device list",
+      "inputs": {
+        "kind": 1,
+        "log_kind": 1,
+        "log_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "seq": "0",
+        "entry_hash": "4dd8981ce9d8a713db4b0613708c669e0da860113661152b4344a17fb08a171e"
+      },
+      "randomness": [],
+      "intermediates": {
+        "encoding": "00010001b6714564d42e6382bae9ab95fca3adc600000000000000004dd8981ce9d8a713db4b0613708c669e0da860113661152b4344a17fb08a171e"
+      },
+      "outputs": {
+        "fingerprint": "58428c06c4e6a4ff92b450d4278ad373f1e33d6e29884cb255e7e8bc862fd129",
+        "shown": "5842 8c06 c4e6 a4ff 92b4 50d4 278a d373 f1e3 3d6e 2988 4cb2 55e7 e8bc 862f d129"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "fingerprint-organization",
+      "description": "An organization's identity: the anchor of the roster",
+      "inputs": {
+        "kind": 2,
+        "log_kind": 2,
+        "log_id": "e1d92ce484fcc8c352a6fd5b2dc7ca8a",
+        "seq": "0",
+        "entry_hash": "142182e22d2c0c99708bd2868af07b3714d87804fbf0c9cebc4c0d714bc330a4"
+      },
+      "randomness": [],
+      "intermediates": {
+        "encoding": "00020002e1d92ce484fcc8c352a6fd5b2dc7ca8a0000000000000000142182e22d2c0c99708bd2868af07b3714d87804fbf0c9cebc4c0d714bc330a4"
+      },
+      "outputs": {
+        "fingerprint": "744d44accf9502e8c5c8099aa21792d232a91e00b72aeb3f0dd0d4dbe8acbaeb",
+        "shown": "744d 44ac cf95 02e8 c5c8 099a a217 92d2 32a9 1e00 b72a eb3f 0dd0 d4db e8ac baeb"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "fingerprint-device-list-state",
+      "description": "The state of a device list at seq 7",
+      "inputs": {
+        "kind": 3,
+        "log_kind": 1,
+        "log_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "seq": "7",
+        "entry_hash": "4581a119d718f060e8fd4b485e892fe1208444732ae27694785a766e6c3d243a"
+      },
+      "randomness": [],
+      "intermediates": {
+        "encoding": "00030001b6714564d42e6382bae9ab95fca3adc600000000000000074581a119d718f060e8fd4b485e892fe1208444732ae27694785a766e6c3d243a"
+      },
+      "outputs": {
+        "fingerprint": "2137da6eb84d800d94385aaa5d3296879e84513bb6d0b8a1027a33d3dd9a261e",
+        "shown": "2137 da6e b84d 800d 9438 5aaa 5d32 9687 9e84 513b b6d0 b8a1 027a 33d3 dd9a 261e"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "fingerprint-vault-state",
+      "description": "The state of a vault log at seq 0: kind 3 takes any head",
+      "inputs": {
+        "kind": 3,
+        "log_kind": 3,
+        "log_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "seq": "0",
+        "entry_hash": "f4d133d48a7272ed2c5e685007101b9a435e532e08f87293617666432454f3f5"
+      },
+      "randomness": [],
+      "intermediates": {
+        "encoding": "00030003e0fa6bc5eea85668c9953e4b0c82354d0000000000000000f4d133d48a7272ed2c5e685007101b9a435e532e08f87293617666432454f3f5"
+      },
+      "outputs": {
+        "fingerprint": "bbf7daf112e5d5b14bae982bb32250c731427189545337ff22261ac1030b6d8f",
+        "shown": "bbf7 daf1 12e5 d5b1 4bae 982b b322 50c7 3142 7189 5453 37ff 2226 1ac1 030b 6d8f"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "fingerprint-user-later-head",
+      "description": "Kind 1 over a head that is not an anchor",
+      "inputs": {
+        "kind": 1,
+        "log_kind": 1,
+        "log_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "seq": "1",
+        "entry_hash": "90a4cb1ef6a598bcf7e06b21792bb8437dde58ca552f0668d167807a2c0f5630"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "fingerprint-user-roster",
+      "description": "Kind 1 over a roster's anchor",
+      "inputs": {
+        "kind": 1,
+        "log_kind": 2,
+        "log_id": "e1d92ce484fcc8c352a6fd5b2dc7ca8a",
+        "seq": "0",
+        "entry_hash": "142182e22d2c0c99708bd2868af07b3714d87804fbf0c9cebc4c0d714bc330a4"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "fingerprint-organization-device-list",
+      "description": "Kind 2 over a device list's anchor",
+      "inputs": {
+        "kind": 2,
+        "log_kind": 1,
+        "log_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "seq": "0",
+        "entry_hash": "4dd8981ce9d8a713db4b0613708c669e0da860113661152b4344a17fb08a171e"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "fingerprint-unlisted-kind",
+      "description": "kind 0x0004 is unlisted",
+      "inputs": {
+        "encoding": "00040001b6714564d42e6382bae9ab95fca3adc600000000000000004dd8981ce9d8a713db4b0613708c669e0da860113661152b4344a17fb08a171e"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "fingerprint-unlisted-log-kind",
+      "description": "log_kind 0x0004 is unregistered",
+      "inputs": {
+        "encoding": "00010004b6714564d42e6382bae9ab95fca3adc600000000000000004dd8981ce9d8a713db4b0613708c669e0da860113661152b4344a17fb08a171e"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "UnknownType"
+    },
+    {
+      "id": "fingerprint-trailing",
+      "description": "One byte after the input",
+      "inputs": {
+        "encoding": "00010001b6714564d42e6382bae9ab95fca3adc600000000000000004dd8981ce9d8a713db4b0613708c669e0da860113661152b4344a17fb08a171e00"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}

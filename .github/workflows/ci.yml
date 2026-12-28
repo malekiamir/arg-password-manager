@@ -1,0 +1,707 @@
+# Arg CI for milestone M0. docs/m0/ci.md explains every job, what hosted runners cannot test
+# (no TPM, no Secure Enclave), the dependency policy, and how to add a dependency.
+#
+# Rules this file follows (plan section 7, "Supply chain"):
+# - Least privilege: the token can only read the repository. No job needs more.
+# - Every third-party action is pinned by full commit SHA, with its tag in a comment. Resolved on
+#   2026-12-08 with `git ls-remote https://github.com/<owner>/<repo> 'refs/tags/<tag>*'`; both
+#   tags below are lightweight (no `^{}` line), so the SHA shown is the commit itself.
+# - Checkouts do not keep the token in .git/config (persist-credentials: false).
+# - No caches: a poisoned cache would reach every later build. Builds are slower instead.
+# - Tools are not installed through marketplace actions: scripts/ci/install-tools.sh downloads
+#   release archives and checks a SHA-256 written in the script.
+# - Every cargo command uses --locked, so CI never changes a lockfile.
+# - Runner labels fix the OS release, not the image: preinstalled tools change with each image
+#   update, and apt packages come from the archive at run time. Rust is pinned
+#   (rust-toolchain.toml), the macOS legs pin Xcode through DEVELOPER_DIR, and the Linux legs
+#   print the package versions they got.
+#
+# Cost (docs/DECISIONS.md M2-33, M3-69): CI must cost nothing. The repository is public, and there
+# GitHub's standard runners are free, macOS included. Larger runners always cost money, so no job
+# may use one (docs/m0/ci.md, section 1.1).
+#
+# First run: 2026-12-24, in the private repository that came before this one (docs/m0/ci.md,
+# section 7.1).
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Daily, the supply-chain job only: new RustSec advisories appear without any change here
+    # (serde_json, 2026-12-06).
+    - cron: "17 5 * * *"
+    # Mondays, the fuzz job only: its long session (docs/m1/DESIGN.md section 8.4).
+    - cron: "47 5 * * 1"
+
+permissions:
+  contents: read
+
+# Only a newer push to the same pull request cancels the older run. Every other run (push to
+# main, schedule, manual) gets a group of its own, so none of them cancels or replaces another:
+# the daily run must not cancel a push run on main, and every commit on main gets a full run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    # Git Bash on Windows, so the same scripts run on all three systems.
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: "1"
+  # ARG_TEST_SE and ARG_TEST_TPM are deliberately not set: hosted runners are virtual machines
+  # without a Secure Enclave or a TPM, so the chip tests print "skipped" and pass. Only the swtpm
+  # job sets ARG_TEST_TPM, for its two test steps.
+
+jobs:
+  # (a) Formatting and lints for the root workspace (hpke-core, macos-se, windows-pcp, linux-tpm).
+  lint:
+    name: fmt and clippy (${{ matrix.os }})
+    if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain pinned in rust-toolchain.toml
+        run: |
+          rustup toolchain install --no-self-update
+          rustc --version --verbose
+      - name: Xcode 26.2, not the image default (spikes/macos-se compiles Swift; docs/m0/ci.md)
+        if: runner.os == 'macOS'
+        run: |
+          dev=/Applications/Xcode_26.2.app/Contents/Developer
+          test -d "$dev" || { echo "$dev is not on this image; see docs/m0/ci.md section 2" >&2; exit 1; }
+          echo "DEVELOPER_DIR=$dev" >> "$GITHUB_ENV"
+          DEVELOPER_DIR=$dev xcrun swiftc --version
+          DEVELOPER_DIR=$dev xcrun --sdk macosx --show-sdk-path
+      - name: tpm2-tss development files (spikes/linux-tpm links libtss2)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libtss2-dev pkg-config
+          dpkg-query -W libtss2-dev pkg-config
+      - name: NASM for aws-lc-sys (rustls; arg-server's TLS)
+        # As in the desktop job.
+        if: runner.os == 'Windows'
+        run: |
+          choco install nasm -y --no-progress
+          echo "C:\\Program Files\\NASM" >> "$GITHUB_PATH"
+      - name: cargo fmt
+        run: cargo fmt --all --check
+      - name: cargo clippy (warnings are errors)
+        run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+
+  # (b) Tests for the root workspace. Secure Enclave and TPM tests are skipped (see env above).
+  test:
+    name: tests (${{ matrix.os }})
+    if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain pinned in rust-toolchain.toml
+        run: |
+          rustup toolchain install --no-self-update
+          rustc --version --verbose
+      - name: Xcode 26.2, not the image default (spikes/macos-se compiles Swift; docs/m0/ci.md)
+        if: runner.os == 'macOS'
+        run: |
+          dev=/Applications/Xcode_26.2.app/Contents/Developer
+          test -d "$dev" || { echo "$dev is not on this image; see docs/m0/ci.md section 2" >&2; exit 1; }
+          echo "DEVELOPER_DIR=$dev" >> "$GITHUB_ENV"
+          DEVELOPER_DIR=$dev xcrun swiftc --version
+          DEVELOPER_DIR=$dev xcrun --sdk macosx --show-sdk-path
+      - name: tpm2-tss development files (spikes/linux-tpm links libtss2)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libtss2-dev pkg-config
+          dpkg-query -W libtss2-dev pkg-config
+      - name: NASM for aws-lc-sys (rustls; arg-server's TLS)
+        # As in the desktop job.
+        if: runner.os == 'Windows'
+        run: |
+          choco install nasm -y --no-progress
+          echo "C:\\Program Files\\NASM" >> "$GITHUB_PATH"
+      - name: cargo test (chip tests skipped)
+        run: |
+          if [ -n "${ARG_TEST_SE:-}${ARG_TEST_TPM:-}" ]; then
+            echo "ARG_TEST_SE or ARG_TEST_TPM is set, but hosted runners have no Secure Enclave or TPM" >&2
+            exit 1
+          fi
+          cargo test --locked --workspace --all-features --no-fail-fast
+
+  # (c) The Linux TPM code against swtpm, a software TPM 2.0: manual test L1 of
+  # docs/m0/manual-tests.md, automated, the crate's gated integration test, arg-platform's
+  # backend, and arg-core's recovery drill with its keys in the TPM.
+  linux-tpm-swtpm:
+    name: Linux TPM spike against swtpm
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain pinned in rust-toolchain.toml
+        run: |
+          rustup toolchain install --no-self-update
+          rustc --version --verbose
+      - name: tpm2-tss and swtpm
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libtss2-dev pkg-config swtpm swtpm-tools jq
+          dpkg-query -W libtss2-dev swtpm swtpm-tools
+      - name: Build the probe and the gated test
+        run: |
+          cargo build --locked -p arg-spike-linux-tpm --bin arg-linux-tpm-probe
+          cargo test --locked -p arg-spike-linux-tpm --test tpm_probe --no-run
+      - name: Gated integration test (ARG_TEST_TPM=1) against a throwaway swtpm
+        env:
+          ARG_TEST_TPM: "1"
+        run: scripts/ci/with-swtpm.sh -- cargo test --locked -p arg-spike-linux-tpm --test tpm_probe -- --nocapture
+      - name: arg-platform ESAPI backend (ARG_TEST_TPM=1, feature swtpm-tests) against a throwaway swtpm
+        # The feature lets the test binary take its TCTI from $TCTI, which with-swtpm.sh sets; release
+        # builds have no such override (crates/arg-platform/Cargo.toml). Built first, so swtpm
+        # does not idle through the compile.
+        env:
+          ARG_TEST_TPM: "1"
+        run: |
+          cargo test --locked -p arg-platform --features swtpm-tests --test linux --no-run
+          scripts/ci/with-swtpm.sh -- cargo test --locked -p arg-platform --features swtpm-tests --test linux -- --nocapture
+      - name: PostgreSQL binaries from the image
+        run: |
+          bin=$(printf '%s\n' /usr/lib/postgresql/*/bin | sort -V | tail -n 1)
+          test -x "$bin/initdb" || { echo "no PostgreSQL binaries on this image" >&2; exit 1; }
+          "$bin/initdb" --version
+          echo "PG_BIN=$bin" >> "$GITHUB_ENV"
+      - name: arg-core recovery, enrollment and removal with the device keys in a throwaway swtpm
+        # M2's exit criterion "a recovery drill succeeds on each OS", for Linux (docs/m2/DESIGN.md
+        # sections 1 and 8.3). One test at a time: swtpm takes one connection.
+        env:
+          ARG_TEST_CHIP: tpm
+        run: |
+          tests=(--features arg-platform/swtpm-tests --test recover --test enroll --test revoke)
+          cargo test --locked -p arg-core "${tests[@]}" --no-run
+          scripts/ci/with-swtpm.sh -- scripts/ci/with-postgres.sh \
+            cargo test --locked -p arg-core "${tests[@]}" --no-fail-fast -- --test-threads=1 --nocapture
+      - name: Probe, reboot and copy test (spikes/linux-tpm/run-with-swtpm.sh)
+        run: |
+          spikes/linux-tpm/run-with-swtpm.sh --probe target/debug/arg-linux-tpm-probe \
+            --out-dir "$RUNNER_TEMP/swtpm-reports"
+      - name: Check the reports against the pass criteria of manual test L1
+        run: python3 -I scripts/ci/check-probe-reports.py linux-swtpm "$RUNNER_TEMP/swtpm-reports"
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-tpm-swtpm-reports
+          path: ${{ runner.temp }}/swtpm-reports
+          if-no-files-found: warn
+          retention-days: 30
+
+  # (c2) arg-server's integration tests against a throwaway PostgreSQL cluster, the WP3 exit
+  # criterion, and arg-core's sign-up and unlock against that server, WP4's (docs/m1/DESIGN.md
+  # sections 6 and 9). scripts/ci/with-postgres.sh runs the image's
+  # own PostgreSQL binaries in a temporary directory, as on the development Mac, so no container
+  # image needs pinning. ARG_REQUIRE_DB=1 turns a skipped test into a failure.
+  server-postgres:
+    name: arg-server and arg-core against PostgreSQL
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain pinned in rust-toolchain.toml
+        run: |
+          rustup toolchain install --no-self-update
+          rustc --version --verbose
+      - name: PostgreSQL binaries from the image
+        run: |
+          bin=$(printf '%s\n' /usr/lib/postgresql/*/bin | sort -V | tail -n 1)
+          test -x "$bin/initdb" || { echo "no PostgreSQL binaries on this image" >&2; exit 1; }
+          "$bin/initdb" --version
+          echo "PG_BIN=$bin" >> "$GITHUB_ENV"
+      - name: tpm2-tss development files (arg-platform links libtss2)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libtss2-dev pkg-config
+          dpkg-query -W libtss2-dev pkg-config
+      - name: Build the tests
+        run: cargo test --locked -p arg-server -p arg-core -p arg-host --no-run
+      - name: Integration tests
+        run: scripts/ci/with-postgres.sh cargo test --locked -p arg-server -p arg-core -p arg-host --no-fail-fast
+      - name: Lock scans (docs/m1/DESIGN.md section 8.4; tests/lock_scan.rs of arg-core and arg-host)
+        run: |
+          scripts/ci/with-postgres.sh cargo test --locked -p arg-core -p arg-host \
+            --features arg-core/lock-scan,arg-host/lock-scan --test lock_scan -- --nocapture
+
+  # The container image of deploy/Containerfile and deploy/compose.yaml (docs/m2/DESIGN.md section
+  # 6): builds, starts next to PostgreSQL, answers over TLS, logs JSON, and stops cleanly on
+  # SIGTERM. The development Mac has no container tool, so only this job builds it.
+  container:
+    name: arg-server container
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      ARG_DB_PASSWORD: ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Development certificate
+        run: |
+          deploy/dev-ca.sh deploy/tls 127.0.0.1
+          # The image's user must read the key (deploy/README.md).
+          sudo chown 65532 deploy/tls/server.key
+      - name: Build
+        run: docker compose -f deploy/compose.yaml build server
+      - name: Start, and ask over TLS
+        run: |
+          docker compose -f deploy/compose.yaml up --detach
+          curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors \
+            --tlsv1.3 --cacert deploy/tls/ca.pem https://127.0.0.1:8443/readyz
+      - name: Stop on SIGTERM
+        run: |
+          docker compose -f deploy/compose.yaml stop server
+          code=$(docker inspect --format '{{.State.ExitCode}}' "$(docker compose -f deploy/compose.yaml ps --all --quiet server)")
+          test "$code" = 0 || { echo "exit code $code" >&2; exit 1; }
+          docker compose -f deploy/compose.yaml logs --no-log-prefix server | tee /tmp/server.log
+          grep -q '"event":"stop"' /tmp/server.log
+
+  # The no-plaintext drill (docs/m1/DESIGN.md section 8.5) on Windows, with software keys and a
+  # throwaway PostgreSQL cluster on loopback TCP (docs/DECISIONS.md M-11). The image
+  # sets PGBIN to its PostgreSQL binaries.
+  drill-windows:
+    name: No-plaintext drill on Windows
+    if: github.event_name != 'schedule'
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain pinned in rust-toolchain.toml
+        run: |
+          rustup toolchain install --no-self-update
+          rustc --version --verbose
+      - name: PostgreSQL binaries from the image
+        run: |
+          test -n "${PGBIN:-}" || { echo "PGBIN is not set on this image" >&2; exit 1; }
+          bin=$(cygpath -u "$PGBIN")
+          test -x "$bin/initdb.exe" || { echo "no initdb in $bin" >&2; exit 1; }
+          "$bin/initdb" --version
+          echo "PG_BIN=$bin" >> "$GITHUB_ENV"
+      - name: Build the tests
+        run: cargo test --locked -p arg-core --no-run
+      - name: Drill and the other arg-core tests
+        run: scripts/ci/with-postgres.sh cargo test --locked -p arg-core --no-fail-fast
+
+  # (d) The Windows TPM probe, built and run. Hosted runners have no TPM, so the expected result
+  # is a "no TPM" report; that passes. Only a broken probe fails the job.
+  windows-pcp-probe:
+    name: Windows TPM probe (no TPM expected)
+    if: github.event_name != 'schedule'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain pinned in rust-toolchain.toml
+        run: |
+          rustup toolchain install --no-self-update
+          rustc --version --verbose
+      - name: Build the probe
+        run: cargo build --locked --release -p arg-spike-windows-pcp --bin arg-windows-pcp-probe
+      - name: Run the probe and check the report
+        run: |
+          mkdir -p "$RUNNER_TEMP/windows-pcp"
+          set +e
+          ./target/release/arg-windows-pcp-probe.exe --out "$RUNNER_TEMP/windows-pcp/probe.json" \
+            > "$RUNNER_TEMP/windows-pcp/stdout.json"
+          code=$?
+          set -e
+          python -I scripts/ci/check-probe-reports.py windows "$RUNNER_TEMP/windows-pcp/probe.json" \
+            --exit-code "$code"
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-pcp-probe-report
+          path: ${{ runner.temp }}/windows-pcp
+          if-no-files-found: warn
+          retention-days: 30
+
+  # (e) Dependency policy (cargo-deny, cargo-vet, cargo-audit) and CycloneDX SBOMs for both
+  # workspaces.
+  supply-chain:
+    name: supply chain (deny, vet, audit, SBOM)
+    if: github.event_name != 'schedule' || github.event.schedule == '17 5 * * *'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain pinned in rust-toolchain.toml
+        run: |
+          rustup toolchain install --no-self-update
+          rustc --version --verbose
+      - name: cargo-deny, cargo-vet, cargo-audit, cargo-cyclonedx and actionlint (pinned, SHA-256 checked)
+        run: |
+          scripts/ci/install-tools.sh --bin-dir "$RUNNER_TEMP/tools"
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - name: Lint the workflows and the shell scripts CI runs
+        run: |
+          actionlint -color -config-file scripts/ci/actionlint.yaml .github/workflows/*.yml
+          shellcheck --severity=warning scripts/ci/*.sh spikes/linux-tpm/run-with-swtpm.sh
+      - name: cargo deny, cargo vet and cargo audit, all five workspaces
+        run: scripts/ci/supply-chain.sh
+      - name: CycloneDX SBOMs, all three workspaces
+        run: |
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH
+          scripts/ci/sbom.sh "$RUNNER_TEMP/sbom"
+      - name: Nothing above changed or added a file in the lockfiles, deny.toml or the vet stores
+        # git status, not git diff: a new untracked file under supply-chain/ must fail too.
+        run: |
+          changed=$(git status --porcelain --untracked-files=all -- \
+            Cargo.lock spikes/tauri-shell/Cargo.lock apps/desktop/Cargo.lock \
+            fuzz/Cargo.lock tests/differential/Cargo.lock supply-chain deny.toml)
+          if [ -n "$changed" ]; then
+            echo "$changed"
+            exit 1
+          fi
+      - name: Upload the SBOMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: ${{ runner.temp }}/sbom
+          if-no-files-found: error
+          retention-days: 90
+
+  # (f) The Tauri spike, its own workspace (docs/DECISIONS.md E-01), on all three systems. Both
+  # current Ubuntu LTS releases run because spikes/tauri-shell/README.md section 8.3 (condition 1)
+  # requires the self-test on each. Today both ship WebKitGTK 2.52.6; they differ in the base
+  # system (GTK, GLib, libsoup, Xvfb), and their WebKitGTK can diverge. The job prints the versions.
+  # The self-test runs on a debug and on a release build (README F-4 and F-8).
+  tauri-shell:
+    name: Tauri spike (${{ matrix.os }})
+    if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    # Was 45 minutes for the debug builds alone. The release builds were added without a timing
+    # from a hosted runner; check this on the first run (docs/m0/ci.md, F-10).
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: spikes/tauri-shell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain pinned in rust-toolchain.toml
+        run: |
+          rustup toolchain install --no-self-update
+          rustc --version --verbose
+      - name: Xcode 26.2, not the image default (same SDK as jobs a and b; docs/m0/ci.md)
+        if: runner.os == 'macOS'
+        run: |
+          dev=/Applications/Xcode_26.2.app/Contents/Developer
+          test -d "$dev" || { echo "$dev is not on this image; see docs/m0/ci.md section 2" >&2; exit 1; }
+          echo "DEVELOPER_DIR=$dev" >> "$GITHUB_ENV"
+          DEVELOPER_DIR=$dev xcrun --sdk macosx --show-sdk-path
+      - name: WebKitGTK development files and a virtual display
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev pkg-config xvfb
+          dpkg-query -W libwebkit2gtk-4.1-dev xvfb
+          pkg-config --modversion webkit2gtk-4.1 gtk+-3.0 libsoup-3.0
+      - name: cargo fmt
+        run: cargo fmt --all --check
+      - name: cargo clippy (warnings are errors)
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
+      - name: cargo test
+        run: cargo test --locked
+      - name: tauri's devtools feature is off (README F-8)
+        # Written to a file first: with `cargo tree | grep -q`, an early grep exit could make
+        # cargo tree fail with a broken pipe and turn a match into a pass under pipefail.
+        run: |
+          cargo tree --locked --target all -e features -i tauri > "$RUNNER_TEMP/tauri-features.txt"
+          cat "$RUNNER_TEMP/tauri-features.txt"
+          if grep -q 'tauri feature "devtools"' "$RUNNER_TEMP/tauri-features.txt"; then
+            echo "tauri's devtools feature is on; builds that ship must not have it" >&2
+            exit 1
+          fi
+      - name: cargo build (debug)
+        run: cargo build --locked
+      - name: In-webview self-test and negative control (debug build)
+        run: |
+          ../../scripts/ci/tauri-selftest.sh --bin-dir target/debug \
+            --out-dir "$RUNNER_TEMP/tauri-selftest/debug"
+      - name: cargo build --release, TAURI_CONFIG unset
+        # TAURI_CONFIG is merged over tauri.conf.json at build time and can loosen the CSP
+        # (README F-4). A platform file (tauri.linux.conf.json, ...) is the other route; the
+        # cargo test step above fails if one exists.
+        run: |
+          if [ -n "${TAURI_CONFIG+x}" ]; then
+            echo "TAURI_CONFIG is set; builds that ship must not see it (README F-4)" >&2
+            exit 1
+          fi
+          cargo build --locked --release
+      - name: In-webview self-test and negative control (release build)
+        # Still not the artifact users would get: the spike keeps dynamic-acl and runtime
+        # grants (README section 5.1). On Windows the release build uses the GUI subsystem;
+        # the script reads its output from redirected stdout.
+        run: |
+          ../../scripts/ci/tauri-selftest.sh --bin-dir target/release \
+            --out-dir "$RUNNER_TEMP/tauri-selftest/release"
+      - name: Upload the self-test logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tauri-selftest-${{ matrix.os }}
+          path: ${{ runner.temp }}/tauri-selftest
+          if-no-files-found: warn
+          retention-days: 30
+
+  # (g) The desktop app (apps/desktop, docs/m1/DESIGN.md WP6), its own workspace, on all three
+  # systems: the UI build (npm from the lockfile, install scripts off), lint, tests, and the
+  # shipped self-test (DECISIONS.md M-03) on a debug and a release build. The release binary
+  # refuses the development deployment, but --self-test needs none.
+  desktop:
+    name: desktop app (${{ matrix.os }})
+    if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain pinned in rust-toolchain.toml
+        run: |
+          rustup toolchain install --no-self-update
+          rustc --version --verbose
+      - name: Xcode 26.2, not the image default (same SDK as jobs a and b; docs/m0/ci.md)
+        if: runner.os == 'macOS'
+        run: |
+          dev=/Applications/Xcode_26.2.app/Contents/Developer
+          test -d "$dev" || { echo "$dev is not on this image; see docs/m0/ci.md section 2" >&2; exit 1; }
+          echo "DEVELOPER_DIR=$dev" >> "$GITHUB_ENV"
+          DEVELOPER_DIR=$dev xcrun --sdk macosx --show-sdk-path
+      - name: WebKitGTK and tpm2-tss development files, and a virtual display
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libtss2-dev pkg-config xvfb
+          dpkg-query -W libwebkit2gtk-4.1-dev libtss2-dev xvfb
+          pkg-config --modversion webkit2gtk-4.1 gtk+-3.0 libsoup-3.0
+      - name: NASM for aws-lc-sys (rustls; the breach check's TLS)
+        # Without NASM, aws-lc-sys would need its prebuilt objects, which this job does not
+        # allow.
+        if: runner.os == 'Windows'
+        run: |
+          choco install nasm -y --no-progress
+          echo "C:\\Program Files\\NASM" >> "$GITHUB_PATH"
+      - name: UI (npm ci from package-lock.json, type check, build)
+        working-directory: apps/desktop/ui
+        run: |
+          node --version
+          npm ci --ignore-scripts
+          npm run check
+          npm run build
+      - name: cargo fmt
+        run: cargo fmt --all --check
+      - name: cargo clippy (warnings are errors)
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: cargo test
+        run: cargo test --locked
+      - name: tauri's devtools feature is off (spike README F-8)
+        run: |
+          cargo tree --locked --target all -e features -i tauri > "$RUNNER_TEMP/tauri-features.txt"
+          if grep -q 'tauri feature "devtools"' "$RUNNER_TEMP/tauri-features.txt"; then
+            echo "tauri's devtools feature is on; builds that ship must not have it" >&2
+            exit 1
+          fi
+      - name: cargo build (debug)
+        run: cargo build --locked
+      - name: Self-test and negative control (debug build)
+        run: |
+          ../../scripts/ci/tauri-selftest.sh --product desktop --bin-dir ../../target/debug \
+            --out-dir "$RUNNER_TEMP/desktop-selftest/debug"
+      - name: cargo build --release, TAURI_CONFIG unset (spike README F-4)
+        run: |
+          if [ -n "${TAURI_CONFIG+x}" ]; then
+            echo "TAURI_CONFIG is set; builds that ship must not see it (README F-4)" >&2
+            exit 1
+          fi
+          for f in tauri.*.conf.json; do
+            [ ! -e "$f" ] || { echo "$f: a platform configuration file can loosen the CSP (README F-4)" >&2; exit 1; }
+          done
+          cargo build --locked --release
+      - name: Self-test and negative control (release build)
+        run: |
+          ../../scripts/ci/tauri-selftest.sh --product desktop --bin-dir ../../target/release \
+            --out-dir "$RUNNER_TEMP/desktop-selftest/release"
+      - name: Upload the self-test logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-selftest-${{ matrix.os }}
+          path: ${{ runner.temp }}/desktop-selftest
+          if-no-files-found: warn
+          retention-days: 30
+
+  # (h) Fuzzing (docs/m1/DESIGN.md section 8.4): every libFuzzer target in fuzz/ (ten), built with
+  # AddressSanitizer on the nightly pinned in scripts/ci/fuzz.sh. The weekly and manual runs give
+  # each target 8 minutes; pushes and pull requests give each 24 seconds, which catches a
+  # broken harness. Each run starts from the committed corpus (no caches, see the top of this
+  # file); crashes and the grown corpus are uploaded. Every `cargo test` on stable replays the
+  # committed corpus (crates/arg-fuzz/tests/corpora.rs), so a crash copied into fuzz/corpus/
+  # becomes a regression test.
+  fuzz:
+    name: fuzzing
+    if: github.event_name != 'schedule' || github.event.schedule == '47 5 * * 1'
+    runs-on: ubuntu-24.04
+    # Ten targets at 8 minutes each, and the build.
+    timeout-minutes: 105
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Nightly toolchain pinned in scripts/ci/fuzz.sh
+        run: |
+          # shellcheck disable=SC2016 # the script's own text, not a variable
+          toolchain=$(sed -n 's/^toolchain=\${ARG_FUZZ_TOOLCHAIN:-\(.*\)}$/\1/p' scripts/ci/fuzz.sh)
+          test -n "$toolchain"
+          rustup toolchain install "$toolchain" --profile minimal --no-self-update
+          rustc "+$toolchain" --version --verbose
+      - name: tpm2-tss development files (arg-platform links libtss2)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libtss2-dev pkg-config
+          dpkg-query -W libtss2-dev pkg-config
+      - name: Fuzz each target
+        env:
+          FUZZ_SECONDS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '480' || '24' }}
+        run: scripts/ci/fuzz.sh --time "$FUZZ_SECONDS" --out "$RUNNER_TEMP/fuzz"
+      - name: Upload crashes, logs and the grown corpus
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-${{ github.run_id }}
+          path: ${{ runner.temp }}/fuzz
+          if-no-files-found: warn
+          retention-days: 30
+
+  # (i) Differential tests (docs/m1/DESIGN.md section 8.6): ECDH, ECDSA and HKDF through
+  # arg-crypto (RustCrypto) against aws-lc-rs. Their own workspace, so aws-lc-rs stays out of
+  # the root lockfile and out of anything that ships.
+  differential:
+    name: differential tests (RustCrypto against aws-lc-rs)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: tests/differential
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain pinned in rust-toolchain.toml
+        run: |
+          rustup toolchain install --no-self-update
+          rustc --version --verbose
+      - name: cargo fmt
+        run: cargo fmt --all --check
+      - name: cargo clippy (warnings are errors)
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: cargo test
+        run: cargo test --locked
+
+  # (j) The system clipboard (docs/m1/DESIGN.md sections 4.7 and 8.4), on each system's real
+  # clipboard: concealed markers, holds until someone else copies, clear empties it, another
+  # program's copy is left alone. Linux runs under Xvfb (X11; Wayland is not tested here). The
+  # timer itself is tested with a fake clipboard in the test job (arg-core tests/vault.rs).
+  clipboard:
+    name: clipboard (${{ matrix.os }})
+    if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain pinned in rust-toolchain.toml
+        run: |
+          rustup toolchain install --no-self-update
+          rustc --version --verbose
+      - name: Xcode 26.2, not the image default (arg-platform compiles Swift; docs/m0/ci.md)
+        if: runner.os == 'macOS'
+        run: |
+          dev=/Applications/Xcode_26.2.app/Contents/Developer
+          test -d "$dev" || { echo "$dev is not on this image; see docs/m0/ci.md section 2" >&2; exit 1; }
+          echo "DEVELOPER_DIR=$dev" >> "$GITHUB_ENV"
+          DEVELOPER_DIR=$dev xcrun --sdk macosx --show-sdk-path
+      - name: tpm2-tss development files, Xvfb and xclip
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libtss2-dev pkg-config xvfb xclip
+          dpkg-query -W libtss2-dev xvfb xclip
+      - name: Build the test
+        run: cargo test --locked -p arg-platform --test clipboard --no-run
+      - name: Clipboard test
+        env:
+          ARG_TEST_CLIPBOARD: "1"
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a cargo test --locked -p arg-platform --test clipboard -- --nocapture
+          else
+            cargo test --locked -p arg-platform --test clipboard -- --nocapture
+          fi

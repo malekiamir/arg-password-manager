@@ -1,0 +1,26 @@
+# arg-server as a container image (docs/m2/DESIGN.md section 6). Build from the repository root:
+#   docker build -f deploy/Containerfile -t arg-server .      (or podman build)
+# .dockerignore lets in only the Cargo workspace.
+#
+# Both images are pinned by the digest of their multi-architecture index, read from the
+# registries on 2026-12-24. The final image has no shell and no package manager, and runs as an
+# unprivileged user.
+
+FROM docker.io/library/rust:1.100.0-slim-trixie@sha256:24516ae4487ab804e3db145c93f7240e58e225587ab9b7c62ea31a218727bf67 AS build
+# The image's own toolchain, without the extra components rust-toolchain.toml asks for.
+ENV RUSTUP_TOOLCHAIN=1.100.0 CARGO_INCREMENTAL=0
+WORKDIR /src
+COPY . .
+RUN cargo build --locked --release -p arg-server \
+    && install -D target/release/arg-server /out/arg-server \
+    && mkdir /out/state
+
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
+COPY --from=build /out/arg-server /usr/local/bin/arg-server
+# The key file and the development mail file; mount a volume here.
+COPY --from=build --chown=65532:65532 /out/state /var/lib/arg
+WORKDIR /var/lib/arg
+USER 65532:65532
+EXPOSE 8443
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["/usr/local/bin/arg-server"]

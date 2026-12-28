@@ -1,0 +1,9 @@
+https://bank.example
+e
+dhttps://bank.example@other.example/
+nhttps://user:password@bank.example/
+ehttps://:password@bank.example/
+duser@bank.example
+nftp://bank.example/
+eandroidapp://com.example.bank
+dMy bank

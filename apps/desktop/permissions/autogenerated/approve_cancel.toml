@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-approve-cancel"
+description = "Enables the approve_cancel command without any pre-configured scope."
+commands.allow = ["approve_cancel"]
+
+[[permission]]
+identifier = "deny-approve-cancel"
+description = "Denies the approve_cancel command without any pre-configured scope."
+commands.deny = ["approve_cancel"]

@@ -1,0 +1,3 @@
+Title,Url,Username,Password,OTPAuth,Favorite,Archived,Tags,Notes,PIN
+Bank,https://bank.example/login,ann,s3cret,otpauth://totp/Bank:ann?secret=JBSWY3DPEHPK3PXP,false,false,money,hello,1234
+,,,,,,,,,

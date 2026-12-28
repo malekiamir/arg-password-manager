@@ -1,0 +1,156 @@
+# cargo-deny policy for every Cargo workspace in this repository: the root workspace and the
+# separate Tauri spike workspace (spikes/tauri-shell, docs/DECISIONS.md E-01). One file for both.
+# From the repository root (`--config` is a global option, so it comes before `check`):
+#
+#   cargo deny --locked --workspace check                                          # root
+#   cargo deny --locked --manifest-path spikes/tauri-shell/Cargo.toml --workspace \
+#              --config deny.toml check                                            # Tauri spike
+#
+# scripts/ci/supply-chain.sh runs both. docs/m0/ci.md explains the policy and how to add a
+# dependency. Written for cargo-deny 0.22.3; configuration reference read 2026-12-07 and
+# 2026-12-08 at https://embarkstudios.github.io/cargo-deny/checks/cfg.html.
+
+[graph]
+# The triples Arg ships for (plan "Assumptions" item 2; DECISIONS D-11). Crates that only build
+# for other targets (Android, iOS, Redox) are pruned from the checks. The SBOM
+# (scripts/ci/sbom.sh) is wider: it lists every target.
+targets = [
+    "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    # The browser extension's module (crates/arg-channel-wasm).
+    "wasm32-unknown-unknown",
+]
+# Check every optional feature, so that a feature turned on later cannot bring in an unchecked
+# crate (for example macos-se's `argon2-parallel`, which adds rayon).
+all-features = true
+
+[output]
+feature-depth = 1
+
+[advisories]
+# RustSec advisory database (the default), fetched fresh on every run.
+db-urls = ["https://github.com/rustsec/advisory-db"]
+# Vulnerability advisories always fail in cargo-deny 0.22 and cannot be configured away except by
+# an `ignore` entry. The three settings below make the remaining kinds fail too, for direct and
+# transitive dependencies alike.
+unmaintained = "all"
+unsound = "all"
+# Every version is pinned exactly, so a yanked pin is a decision someone must take, not a warning.
+yanked = "deny"
+# An ignore entry that no longer matches anything fails the run, so stale exceptions get removed.
+# Caveat: this file serves two workspaces. An ignore needed by only one of them must be allowed
+# in the other run with `-A advisory-not-detected` (docs/m0/ci.md, "Known exceptions").
+unused-ignored-advisory = "deny"
+# Every ignore needs a reason and an expiry date; after the date the advisory fails again.
+# Format: { id = "RUSTSEC-YYYY-NNNN", reason = "...", expiry = "YYYY-MM-DD" }
+#
+# Empty on 2026-12-08. A draft listed RUSTSEC-2024-0411 to -0420 (gtk-rs GTK 3 bindings
+# unmaintained; Tauri's Linux webview stack). advisory-db withdrew all ten on 2026-08-14 because
+# gtk-rs unarchived the bindings and resumed development (crates/gtk/RUSTSEC-2024-0415.md,
+# `withdrawn = "2026-08-14"`, advisory-db commit c12b32d9, read 2026-12-08). cargo-deny 0.22.3
+# reports nothing for a withdrawn advisory, so the entries were removed.
+ignore = []
+
+[licenses]
+# Licenses not listed here fail the check. The list is the smallest set of permissive licenses
+# through which every crate in the two dependency graphs passes, so any new license reaches a
+# reviewer: on 2026-12-08, removing any one entry failed at least one of the two workspaces.
+# Other licenses occur in the graphs only as OR-alternatives (`cargo deny list -l license`:
+# 0BSD, CC0-1.0, MIT-0, Unlicense; adler2, for example, is "0BSD OR MIT OR Apache-2.0").
+# Every listed license can be combined with whichever license the open-source core gets
+# (DECISIONS D-08; not chosen yet), whether permissive (MIT, Apache-2.0), weak copyleft
+# (MPL-2.0) or strong copyleft (GPL-3.0, AGPL-3.0). One caveat:
+# Apache-2.0 is incompatible with GPL-2.0-only (FSF license list), so that one outbound license
+# would need this list re-done. docs/m0/ci.md section 3.2 has the justification line by line.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "Zlib",
+    "Unicode-3.0",
+    # Added 2026-12-10 for the desktop app (WP6), docs/m0/ci.md section 3.2: ISC for rustls's
+    # webpki, untrusted and aws-lc (the breach check's TLS); BSL-1.0 for clipboard-win and
+    # error-code (arboard, Windows); CDLA-Permissive-2.0 for webpki-roots (Mozilla's root list).
+    "ISC",
+    "BSL-1.0",
+    "CDLA-Permissive-2.0",
+]
+# Copyleft is never allowed globally. MPL-2.0 (weak, file-level copyleft: changes to those files
+# must be published, the rest of the program is unaffected) is allowed for the named crates only,
+# all in the Tauri spike's graph and all shipped in its binary: the first four through dom_query
+# (HTML/CSS parsing, used by tauri-utils and wry), option-ext through dirs (used by tauri and wry).
+# GPL, LGPL and AGPL are not allowed anywhere. Crates offering them as one alternative
+# (r-efi: "MIT OR Apache-2.0 OR LGPL-2.1-or-later") pass through MIT.
+exceptions = [
+    { crate = "cssparser", allow = ["MPL-2.0"] },
+    { crate = "cssparser-macros", allow = ["MPL-2.0"] },
+    { crate = "selectors", allow = ["MPL-2.0"] },
+    { crate = "dtoa-short", allow = ["MPL-2.0"] },
+    { crate = "option-ext", allow = ["MPL-2.0"] },
+    # NCSA (University of Illinois/NCSA, permissive, BSD-style) covers the LLVM libFuzzer sources
+    # that libfuzzer-sys compiles. It is in the fuzz/ workspace only (WP7) and never shipped.
+    { crate = "libfuzzer-sys", allow = ["NCSA"] },
+]
+confidence-threshold = 0.93
+# One file serves five workspaces, so a license allowed for one may be unused in another.
+unused-allowed-license = "allow"
+# Build dependencies (build scripts, proc macros) are checked; dev-dependencies are not shipped
+# and are not checked (cargo-deny's defaults, kept explicit).
+include-build = true
+include-dev = false
+
+[licenses.private]
+# The spike crates are `publish = false` and carry no license yet: the open-source license is
+# not chosen. Skip them instead of inventing one. Remove this once the license is chosen.
+ignore = true
+registries = []
+
+[bans]
+# Duplicates are warnings: Tauri's tree has several (windows-sys, getrandom, ...), and forcing
+# one version is not in our hands. New duplicates in the core workspace deserve a look in review.
+multiple-versions = "warn"
+multiple-versions-include-dev = false
+# `*` requirements are refused. Path dependencies between our own unpublished crates are fine.
+wildcards = "deny"
+allow-wildcard-paths = true
+highlight = "all"
+workspace-default-features = "allow"
+external-default-features = "allow"
+deny = [
+    # Plan section 3.7: TLS is rustls with the AWS-LC provider. A second TLS and crypto stack
+    # through OpenSSL doubles what must be patched and audited.
+    { crate = "openssl", use-instead = "rustls" },
+    { crate = "openssl-sys", use-instead = "rustls" },
+    { crate = "native-tls", use-instead = "rustls" },
+]
+skip = []
+skip-tree = []
+
+# Tauri's `devtools` feature turns on the web inspector in release builds
+# (spikes/tauri-shell/README.md, F-8). Nothing that ships may enable it. Checked 2026-12-08:
+# both workspaces pass; a copy of the Tauri spike with "devtools" added to tauri's features fails
+# with `feature 'devtools' for crate 'tauri = 2.13.0' is explicitly denied`. The README asks to
+# add "dynamic-acl" here once the self-test no longer needs it (F-10).
+[[bans.features]]
+crate = "tauri"
+deny = ["devtools"]
+
+[sources]
+# Only crates.io. Any other registry, and any git dependency, fails: both bypass the
+# lockfile-checksum and audit trail that crates.io pins give (plan section 7, "Pinning").
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
+required-git-spec = "rev"
+unused-allowed-source = "allow"
+
+[sources.allow-org]
+github = []
+gitlab = []
+bitbucket = []

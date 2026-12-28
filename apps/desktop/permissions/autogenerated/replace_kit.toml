@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-replace-kit"
+description = "Enables the replace_kit command without any pre-configured scope."
+commands.allow = ["replace_kit"]
+
+[[permission]]
+identifier = "deny-replace-kit"
+description = "Denies the replace_kit command without any pre-configured scope."
+commands.deny = ["replace_kit"]

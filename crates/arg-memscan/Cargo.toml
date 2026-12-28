@@ -1,0 +1,17 @@
+[package]
+name = "arg-memscan"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Searches this process's writable memory for keys, for the lock scan (docs/m1/DESIGN.md section 8.4). Tests only."
+
+[lints.rust]
+# Reading this process's memory on macOS goes through the Mach VM calls, and an allocator is an
+# unsafe trait; that module and that implementation allow it, with SAFETY comments. Linux reads
+# /proc/self/mem without unsafe code.
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "warn"

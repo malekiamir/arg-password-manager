@@ -1,0 +1,56 @@
+[package]
+name = "arg-desktop"
+version = "0.1.0"
+description = "The Arg desktop app: the Tauri 2 shell around arg-core (docs/m1/DESIGN.md sections 5 and 9, WP6)"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+build = "build.rs"
+
+# Its own Cargo workspace (docs/DECISIONS.md E-01), so the Tauri tree stays out of the core
+# lockfile. Builds share the root target directory (.cargo/config.toml).
+[workspace]
+resolver = "3"
+
+# cargo vet's store for this workspace (scripts/ci/supply-chain.sh passes it too).
+[workspace.metadata.vet]
+store = { path = "../../supply-chain/desktop" }
+
+[dependencies]
+arg-connect = { path = "../../crates/arg-connect" }
+arg-core = { path = "../../crates/arg-core" }
+arg-host = { path = "../../crates/arg-host" }
+arg-platform = { path = "../../crates/arg-platform" }
+arg-proto = { path = "../../crates/arg-proto" }
+# The shell, as the M0 spike pinned and reviewed it (spikes/tauri-shell/README.md, "Dependencies").
+tauri = { version = "=2.13.0", default-features = false, features = ["wry", "custom-protocol", "dynamic-acl", "x11"] }
+# The native open-file dialog of `import` (DESIGN section 4.9); GTK 3 on Linux, as Tauri. Called from Rust only: no dialog
+# permission is granted to the window, and the self-test checks that `plugin:dialog|open` is refused.
+tauri-plugin-dialog = "=2.9.0"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+zeroize = { version = "=1.9.1", default-features = false, features = ["alloc"] }
+# TLS for the breach check (plan section 3.7: rustls with the AWS-LC provider). Arg's own server is
+# plain HTTP on loopback in M1 (DESIGN section 6 as built in WP3). TLS 1.3 only.
+rustls = { version = "=0.23.48", default-features = false, features = ["aws_lc_rs", "std", "prefer-post-quantum"] }
+# Mozilla's root certificates, compiled in, for the breach service only.
+webpki-roots = { version = "=1.0.12", default-features = false }
+
+[dev-dependencies]
+# The smoke test's browser (src/smoke.rs).
+arg-channel = { path = "../../crates/arg-channel" }
+arg-crypto = { path = "../../crates/arg-crypto" }
+
+[build-dependencies]
+# Reads tauri.conf.json and capabilities/, and puts the app's own commands under the ACL.
+tauri-build = { version = "=2.8.0", default-features = false, features = ["config-json"] }
+
+# Copied from the root Cargo.toml (docs/DECISIONS.md E-06): no debug info, optimized dependencies.
+[profile.dev]
+debug = 0
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[lints.rust]
+unsafe_code = "forbid"

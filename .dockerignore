@@ -1,0 +1,15 @@
+# The build context of deploy/Containerfile: the root Cargo workspace and nothing else, so no
+# key, database, log or build output can reach an image.
+*
+!Cargo.toml
+!Cargo.lock
+!rust-toolchain.toml
+!crates
+!xtask
+!spikes/hpke-core
+!spikes/macos-se
+!spikes/windows-pcp
+!spikes/linux-tpm
+**/target
+**/out
+**/.DS_Store

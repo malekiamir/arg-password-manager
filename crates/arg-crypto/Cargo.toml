@@ -1,0 +1,41 @@
+[package]
+name = "arg-crypto"
+version = "0.1.0"
+description = "Cipher suite ARG-S1 (docs/spec/00-overview.md section 3): labels, hashes, HKDF, MAC, AEAD, HPKE, ECDSA, OPAQUE and Argon2id"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Versions are pinned exactly (docs/DECISIONS.md E-07, E-08).
+[dependencies]
+hpke = { version = "=0.15.1", default-features = false, features = ["nistp", "chacha", "alloc", "getrandom"] }
+hkdf = { version = "=0.13.0", default-features = false }
+hmac = { version = "=0.13.0", default-features = false }
+sha2 = { version = "=0.11.1", default-features = false, features = ["zeroize"] }
+chacha20poly1305 = { version = "=0.11.0", default-features = false, features = ["alloc", "zeroize"] }
+p256 = { version = "=0.14.0", default-features = false, features = ["arithmetic", "ecdh", "ecdsa", "oprf"] }
+opaque-ke = { version = "=5.0.0-pre.0", default-features = false, features = ["argon2", "std"] }
+voprf = { version = "=0.6.0-pre.2", default-features = false }
+argon2 = { version = "=0.6.0", default-features = false, features = ["alloc", "zeroize"] }
+zeroize = { version = "=1.9.1", default-features = false, features = ["alloc"] }
+# Every `Secret` lives in locked memory (docs/m2/DESIGN.md section 4.9; DECISIONS M2-12).
+arg-secmem = { path = "../arg-secmem" }
+subtle = { version = "=2.6.1", default-features = false }
+getrandom = { version = "=0.4.3", default-features = false, features = ["sys_rng"] }
+rand_core = { version = "=0.10.1", default-features = false }
+
+[dev-dependencies]
+# Same versions as above; the tests name these crates directly.
+p256 = { version = "=0.14.0", default-features = false, features = ["arithmetic", "oprf"] }
+sha2 = { version = "=0.11.1", default-features = false }
+serde_json = { version = "=1.0.157", default-features = false, features = ["std"] }
+hpke = { version = "=0.15.1", default-features = false, features = ["aes"] }
+
+[features]
+# Test-only labels (`arg/S1/test/...`) and deterministic-randomness entry points for vectors.
+# Release builds of the apps never enable it (docs/spec/00-overview.md section 6.1, rule 7).
+test-vectors = []
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"

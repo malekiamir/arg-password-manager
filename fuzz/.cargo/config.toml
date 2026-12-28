@@ -1,0 +1,3 @@
+[build]
+# Its own target directory: sanitizer flags would invalidate the root build cache.
+target-dir = "../target/fuzz"

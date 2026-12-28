@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-signup-kit-challenge"
+description = "Enables the signup_kit_challenge command without any pre-configured scope."
+commands.allow = ["signup_kit_challenge"]
+
+[[permission]]
+identifier = "deny-signup-kit-challenge"
+description = "Denies the signup_kit_challenge command without any pre-configured scope."
+commands.deny = ["signup_kit_challenge"]

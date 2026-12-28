@@ -1,0 +1,3256 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "08-extension.md",
+  "section": "2.5",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "8b379297bb0b71b5e9e5b2d6bb483f2d42cdb83b"
+  },
+  "vectors": [
+    {
+      "id": "request-match",
+      "description": "`match`",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 2,
+          "address": {
+            "page": "https://login.example",
+            "frame": null
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00020000001568747470733a2f2f6c6f67696e2e6578616d706c6500"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-match-frame",
+      "description": "The form is in a frame of another origin",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 2,
+          "address": {
+            "page": "https://shop.example",
+            "frame": "https://login.example:8443"
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00020000001468747470733a2f2f73686f702e6578616d706c65010000001a68747470733a2f2f6c6f67696e2e6578616d706c653a38343433"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-fill",
+      "description": "`fill` for one field",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 3,
+          "address": {
+            "page": "https://login.example",
+            "frame": null
+          },
+          "login": {
+            "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+            "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+          },
+          "fields": [
+            2
+          ]
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000020002"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-fill-all",
+      "description": "`fill` for every field",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 3,
+          "address": {
+            "page": "https://shop.example",
+            "frame": "https://login.example:8443"
+          },
+          "login": {
+            "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+            "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+          },
+          "fields": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00030000001468747470733a2f2f73686f702e6578616d706c65010000001a68747470733a2f2f6c6f67696e2e6578616d706c653a383434333565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000006000100020003"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-copy",
+      "description": "`copy`",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 4,
+          "address": {
+            "page": "https://login.example",
+            "frame": null
+          },
+          "login": {
+            "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+            "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+          },
+          "field": 3
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00040000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0003"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-check",
+      "description": "`check` without a user name",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 5,
+          "address": {
+            "page": "https://login.example",
+            "frame": null
+          },
+          "username": "",
+          "password": "pässword 🔑"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00050000001568747470733a2f2f6c6f67696e2e6578616d706c6500000000000000000e70c3a47373776f726420f09f9491"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-save",
+      "description": "`save`",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 6,
+          "address": {
+            "page": "https://login.example",
+            "frame": null
+          },
+          "title": "",
+          "username": "someone@login.example",
+          "password": "pässword 🔑"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00060000001568747470733a2f2f6c6f67696e2e6578616d706c65000000000000000015736f6d656f6e65406c6f67696e2e6578616d706c650000000e70c3a47373776f726420f09f9491"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-save-longest",
+      "description": "Every field of `save` at its limit",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 6,
+          "address": {
+            "page": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "frame": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+          "username": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+          "password": "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00060000012c616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161010000012c626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262000004007474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747400000400757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575750000040070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-update",
+      "description": "`update`",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 7,
+          "address": {
+            "page": "https://login.example",
+            "frame": null
+          },
+          "login": {
+            "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+            "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+          },
+          "password": "pässword 🔑"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00070000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000e70c3a47373776f726420f09f9491"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-add-address",
+      "description": "`add_address`",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 8,
+          "address": {
+            "page": "https://login.example",
+            "frame": null
+          },
+          "login": {
+            "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+            "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00080000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-create",
+      "description": "`create` for a page without a length limit",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 9,
+          "address": {
+            "page": "https://login.example",
+            "frame": null
+          },
+          "title": "Example",
+          "username": "someone@login.example",
+          "max_length": 0
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00090000001568747470733a2f2f6c6f67696e2e6578616d706c6500000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c650000"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-renew",
+      "description": "`renew`",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 10,
+          "address": {
+            "page": "https://login.example",
+            "frame": null
+          },
+          "login": {
+            "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+            "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+          },
+          "max_length": 20
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000a0000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0014"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-disconnect",
+      "description": "`disconnect`",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 11
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000b"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-offer",
+      "description": "`offer` from a form that changes the password",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 12,
+          "address": {
+            "page": "https://login.example",
+            "frame": null
+          },
+          "username": "",
+          "old_password": "before",
+          "password": "pässword 🔑"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000c0000001568747470733a2f2f6c6f67696e2e6578616d706c650000000000000000066265666f72650000000e70c3a47373776f726420f09f9491"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-offers",
+      "description": "`offers`",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 13
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000d"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-settle-save",
+      "description": "`settle`: save it",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 14,
+          "offer_id": "f3f905494244006f718b907a7aa2441b",
+          "decision": 1,
+          "username": "someone@login.example"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000ef3f905494244006f718b907a7aa2441b000100000015736f6d656f6e65406c6f67696e2e6578616d706c65"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-settle-update",
+      "description": "`settle`: update the login",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 14,
+          "offer_id": "f3f905494244006f718b907a7aa2441b",
+          "decision": 2,
+          "username": ""
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000ef3f905494244006f718b907a7aa2441b000200000000"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-settle-drop",
+      "description": "`settle`: forget it",
+      "inputs": {
+        "structure": "Request",
+        "fields": {
+          "request_type": 14,
+          "offer_id": "f3f905494244006f718b907a7aa2441b",
+          "decision": 3,
+          "username": ""
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000ef3f905494244006f718b907a7aa2441b000300000000"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "request-pair",
+      "description": "`pair` is only an answer",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "0001"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-type-0",
+      "description": "Type 0",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "0000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-type-15",
+      "description": "Type 15",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "000f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-trailing",
+      "description": "A byte too many",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "000b00"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-frame-equals-page",
+      "description": "`frame` equals `page`",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00020000001168747470733a2f2f612e6578616d706c65010000001168747470733a2f2f612e6578616d706c65"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-optional-2",
+      "description": "An `optional` that starts with 2",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00020000001168747470733a2f2f612e6578616d706c6502"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-page-301",
+      "description": "A `page` of 301 bytes",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00020000012d7878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787800"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-frame-301",
+      "description": "A `frame` of 301 bytes",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00020000001168747470733a2f2f612e6578616d706c65010000012d78787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-page-nul",
+      "description": "U+0000 in a text",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00020000001268747470733a2f2f61002e6578616d706c6500"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-page-utf-8",
+      "description": "A text that is not UTF-8",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00020000001168747470733a2f2fff2e6578616d706c6500"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-zero-item-id",
+      "description": "An `item_id` of zeros",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00080000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e9670600000000000000000000000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-fill-none",
+      "description": "`fill` for no field",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-fill-order",
+      "description": "Fields out of order",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400020001"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-fill-twice",
+      "description": "A field twice",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000400010001"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-fill-field-4",
+      "description": "Field 4",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000020004"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-fill-four",
+      "description": "Four fields",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00030000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000080001000200030004"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-copy-field-0",
+      "description": "Field 0",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00040000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-check-empty",
+      "description": "An empty password in `check`",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00050000001568747470733a2f2f6c6f67696e2e6578616d706c6500000000017500000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-save-empty",
+      "description": "An empty password in `save`",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00060000001568747470733a2f2f6c6f67696e2e6578616d706c650000000000000000017500000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-update-empty",
+      "description": "An empty password in `update`",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00070000001568747470733a2f2f6c6f67696e2e6578616d706c65003565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-offer-empty",
+      "description": "An empty password in `offer`",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "000c0000001568747470733a2f2f6c6f67696e2e6578616d706c65000000000175000000066265666f726500000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-settle-decision-0",
+      "description": "Decision 0",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "000ef3f905494244006f718b907a7aa2441b000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-settle-decision-4",
+      "description": "Decision 4",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "000ef3f905494244006f718b907a7aa2441b000400000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-settle-update-username",
+      "description": "A user name for another decision than `save`",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "000ef3f905494244006f718b907a7aa2441b00020000000175"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-username-1025",
+      "description": "A `username` of 1,025 bytes",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00050000001568747470733a2f2f6c6f67696e2e6578616d706c65000000040178787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878780000000170"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-password-1025",
+      "description": "A `password` of 1,025 bytes",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00050000001568747470733a2f2f6c6f67696e2e6578616d706c65000000000175000004017878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-title-1025",
+      "description": "A `title` of 1,025 bytes",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00060000001568747470733a2f2f6c6f67696e2e6578616d706c650000000401787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787800000001750000000170"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "request-text-cut",
+      "description": "A text shorter than its length says",
+      "inputs": {
+        "structure": "Request",
+        "encoding": "00020000001468747470733a2f2f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-pair",
+      "description": "`pair`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 1,
+          "outcome": 1
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00010001"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-match",
+      "description": "Two logins, one of them fill-only",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 2,
+          "outcome": 1,
+          "match": {
+            "logins": [
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "Example",
+                "username": "someone@login.example",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "Shared",
+                "username": "someone@login.example",
+                "has_password": true,
+                "has_code": true,
+                "may_copy": false,
+                "may_change": false
+              }
+            ],
+            "more": false,
+            "same_domain": [],
+            "look_alike": null
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000200010000008f3565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c65010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000653686172656400000015736f6d656f6e65406c6f67696e2e6578616d706c6501010000000000000000"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-match-most",
+      "description": "100 logins, and others left out",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 2,
+          "outcome": 1,
+          "match": {
+            "logins": [
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              },
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "",
+                "username": "",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              }
+            ],
+            "more": true,
+            "same_domain": [],
+            "look_alike": null
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00020001000011303565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000000000000010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000000000000001000101010000000000"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-match-longest-texts",
+      "description": "Title and user name of 256 bytes",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 2,
+          "outcome": 1,
+          "match": {
+            "logins": [
+              {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+                "username": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              }
+            ],
+            "more": false,
+            "same_domain": [],
+            "look_alike": null
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000200010000022c3565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000010074747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474000001007575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757501000101000000000000"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-match-none",
+      "description": "No login and no hint",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 2,
+          "outcome": 1,
+          "match": {
+            "logins": [],
+            "more": false,
+            "same_domain": [],
+            "look_alike": null
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0002000100000000000000000000"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-match-same-domain",
+      "description": "The most logins of the same domain",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 2,
+          "outcome": 1,
+          "match": {
+            "logins": [],
+            "more": false,
+            "same_domain": [
+              {
+                "entry": {
+                  "login": {
+                    "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                    "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                  },
+                  "title": "Example",
+                  "username": "someone@login.example",
+                  "has_password": true,
+                  "has_code": false,
+                  "may_copy": true,
+                  "may_change": true
+                },
+                "host": "www.login.example"
+              },
+              {
+                "entry": {
+                  "login": {
+                    "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                    "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                  },
+                  "title": "Example",
+                  "username": "someone@login.example",
+                  "has_password": true,
+                  "has_code": false,
+                  "may_copy": true,
+                  "may_change": true
+                },
+                "host": "www.login.example"
+              },
+              {
+                "entry": {
+                  "login": {
+                    "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                    "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                  },
+                  "title": "Example",
+                  "username": "someone@login.example",
+                  "has_password": true,
+                  "has_code": false,
+                  "may_copy": true,
+                  "may_change": true
+                },
+                "host": "www.login.example"
+              },
+              {
+                "entry": {
+                  "login": {
+                    "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                    "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                  },
+                  "title": "Example",
+                  "username": "someone@login.example",
+                  "has_password": true,
+                  "has_code": false,
+                  "may_copy": true,
+                  "may_change": true
+                },
+                "host": "www.login.example"
+              },
+              {
+                "entry": {
+                  "login": {
+                    "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                    "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                  },
+                  "title": "Example",
+                  "username": "someone@login.example",
+                  "has_password": true,
+                  "has_code": false,
+                  "may_copy": true,
+                  "may_change": true
+                },
+                "host": "www.login.example"
+              },
+              {
+                "entry": {
+                  "login": {
+                    "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                    "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                  },
+                  "title": "Example",
+                  "username": "someone@login.example",
+                  "has_password": true,
+                  "has_code": false,
+                  "may_copy": true,
+                  "may_change": true
+                },
+                "host": "www.login.example"
+              },
+              {
+                "entry": {
+                  "login": {
+                    "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                    "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                  },
+                  "title": "Example",
+                  "username": "someone@login.example",
+                  "has_password": true,
+                  "has_code": false,
+                  "may_copy": true,
+                  "may_change": true
+                },
+                "host": "www.login.example"
+              },
+              {
+                "entry": {
+                  "login": {
+                    "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                    "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                  },
+                  "title": "Example",
+                  "username": "someone@login.example",
+                  "has_password": true,
+                  "has_code": false,
+                  "may_copy": true,
+                  "may_change": true
+                },
+                "host": "www.login.example"
+              },
+              {
+                "entry": {
+                  "login": {
+                    "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                    "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                  },
+                  "title": "Example",
+                  "username": "someone@login.example",
+                  "has_password": true,
+                  "has_code": false,
+                  "may_copy": true,
+                  "may_change": true
+                },
+                "host": "www.login.example"
+              },
+              {
+                "entry": {
+                  "login": {
+                    "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                    "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                  },
+                  "title": "Example",
+                  "username": "someone@login.example",
+                  "has_password": true,
+                  "has_code": false,
+                  "may_copy": true,
+                  "may_change": true
+                },
+                "host": "www.login.example"
+              }
+            ],
+            "look_alike": null
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000200010000000000000003a23565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000117777772e6c6f67696e2e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000117777772e6c6f67696e2e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000117777772e6c6f67696e2e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000117777772e6c6f67696e2e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000117777772e6c6f67696e2e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000117777772e6c6f67696e2e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000117777772e6c6f67696e2e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000117777772e6c6f67696e2e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000117777772e6c6f67696e2e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101000000117777772e6c6f67696e2e6578616d706c6500"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-match-look-alike",
+      "description": "The page resembles a saved host",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 2,
+          "outcome": 1,
+          "match": {
+            "logins": [],
+            "more": false,
+            "same_domain": [],
+            "look_alike": "login.example"
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00020001000000000000000000010000000d6c6f67696e2e6578616d706c65"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-fill",
+      "description": "All three fields",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 3,
+          "outcome": 1,
+          "values": [
+            {
+              "field": 1,
+              "value": "someone@login.example"
+            },
+            {
+              "field": 2,
+              "value": "pässword 🔑"
+            },
+            {
+              "field": 3,
+              "value": "123456"
+            }
+          ]
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000300010000003b000100000015736f6d656f6e65406c6f67696e2e6578616d706c6500020000000e70c3a47373776f726420f09f9491000300000006313233343536"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-copy",
+      "description": "`copy`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 4,
+          "outcome": 1
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00040001"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-check-new",
+      "description": "A new login",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 5,
+          "outcome": 1,
+          "check": {
+            "state": 1,
+            "login": null
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00050001000100"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-check-changed",
+      "description": "The password differs",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 5,
+          "outcome": 1,
+          "check": {
+            "state": 2,
+            "login": {
+              "login": {
+                "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+              },
+              "title": "Example",
+              "username": "someone@login.example",
+              "has_password": true,
+              "has_code": false,
+              "may_copy": true,
+              "may_change": true
+            }
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000500010002013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-check-known",
+      "description": "Arg has it",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 5,
+          "outcome": 1,
+          "check": {
+            "state": 3,
+            "login": {
+              "login": {
+                "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+              },
+              "title": "Example",
+              "username": "someone@login.example",
+              "has_password": true,
+              "has_code": false,
+              "may_copy": true,
+              "may_change": true
+            }
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000500010003013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-save",
+      "description": "`save`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 6,
+          "outcome": 1,
+          "login": {
+            "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+            "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000600013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-update",
+      "description": "`update`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 7,
+          "outcome": 1
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00070001"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-add-address",
+      "description": "`add_address`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 8,
+          "outcome": 1
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00080001"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-create",
+      "description": "`create`, with a password at its limit",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 9,
+          "outcome": 1,
+          "login": {
+            "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+            "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+          },
+          "password": "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000900013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000040070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-renew",
+      "description": "`renew`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 10,
+          "outcome": 1,
+          "password": "made-up-by-arg"
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000a00010000000e6d6164652d75702d62792d617267"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-disconnect",
+      "description": "`disconnect`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 11,
+          "outcome": 1
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000b0001"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-offer-new",
+      "description": "The app keeps a new login",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 12,
+          "outcome": 1,
+          "check": {
+            "state": 1,
+            "login": null
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000c0001000100"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-offer-known",
+      "description": "The app has it, and keeps nothing",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 12,
+          "outcome": 1,
+          "check": {
+            "state": 3,
+            "login": {
+              "login": {
+                "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+              },
+              "title": "Example",
+              "username": "someone@login.example",
+              "has_password": true,
+              "has_code": false,
+              "may_copy": true,
+              "may_change": true
+            }
+          }
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000c00010003013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-offers-none",
+      "description": "Nothing waits",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 13,
+          "outcome": 1,
+          "offers": []
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000d000100000000"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-offers",
+      "description": "A new login and another password",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 13,
+          "outcome": 1,
+          "offers": [
+            {
+              "offer_id": "f3f905494244006f718b907a7aa2441b",
+              "host": "login.example",
+              "username": "someone@login.example",
+              "changes": null
+            },
+            {
+              "offer_id": "f3f905494244006f718b907a7aa2441b",
+              "host": "login.example",
+              "username": "someone@login.example",
+              "changes": {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "Example",
+                "username": "someone@login.example",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              }
+            }
+          ]
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000d0001000000bef3f905494244006f718b907a7aa2441b0000000d6c6f67696e2e6578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6500f3f905494244006f718b907a7aa2441b0000000d6c6f67696e2e6578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c65013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000074578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6501000101"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-offers-most",
+      "description": "Five, with every text at its limit",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 13,
+          "outcome": 1,
+          "offers": [
+            {
+              "offer_id": "f3f905494244006f718b907a7aa2441b",
+              "host": "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+              "username": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+              "changes": {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+                "username": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              }
+            },
+            {
+              "offer_id": "f3f905494244006f718b907a7aa2441b",
+              "host": "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+              "username": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+              "changes": {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+                "username": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              }
+            },
+            {
+              "offer_id": "f3f905494244006f718b907a7aa2441b",
+              "host": "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+              "username": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+              "changes": {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+                "username": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              }
+            },
+            {
+              "offer_id": "f3f905494244006f718b907a7aa2441b",
+              "host": "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+              "username": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+              "changes": {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+                "username": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              }
+            },
+            {
+              "offer_id": "f3f905494244006f718b907a7aa2441b",
+              "host": "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+              "username": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+              "changes": {
+                "login": {
+                  "vault_id": "3565f1608c3df5c5ce85bea126e96706",
+                  "item_id": "e928f1be71bb5c2aa805cbbe7a4db20e"
+                },
+                "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+                "username": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+                "has_password": true,
+                "has_code": false,
+                "may_copy": true,
+                "may_change": true
+              }
+            }
+          ]
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000d000100002535f3f905494244006f718b907a7aa2441b0000012c6868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868680000040075757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000010074747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474000001007575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757501000101f3f905494244006f718b907a7aa2441b0000012c6868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868680000040075757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000010074747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474000001007575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757501000101f3f905494244006f718b907a7aa2441b0000012c6868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868680000040075757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000010074747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474000001007575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757501000101f3f905494244006f718b907a7aa2441b0000012c6868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868680000040075757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000010074747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474000001007575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757501000101f3f905494244006f718b907a7aa2441b0000012c6868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868686868680000040075757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000010074747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474000001007575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757501000101"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-settle",
+      "description": "`settle`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 14,
+          "outcome": 1
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "000e0001"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-bad-address",
+      "description": "`bad_address`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 2,
+          "outcome": 2
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00020002"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-no-match",
+      "description": "`no_match`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 3,
+          "outcome": 3
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00030003"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-not-permitted",
+      "description": "`not_permitted`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 4,
+          "outcome": 4
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00040004"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-limit",
+      "description": "`limit`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 2,
+          "outcome": 5
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00020005"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-declined",
+      "description": "`declined`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 1,
+          "outcome": 6
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00010006"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-not-available",
+      "description": "`not_available`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 9,
+          "outcome": 7
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00090007"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-not-saved",
+      "description": "`not_saved`",
+      "inputs": {
+        "structure": "Answer",
+        "fields": {
+          "request_type": 6,
+          "outcome": 8
+        }
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00060008"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "answer-type-0",
+      "description": "Type 0",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "00000001"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-type-15",
+      "description": "Type 15",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "000f0001"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-outcome-0",
+      "description": "Outcome 0",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "00040000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-outcome-9",
+      "description": "Outcome 9",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "00040009"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-trailing",
+      "description": "A byte after `copy`",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "0004000100"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-not-done-body",
+      "description": "A body although nothing was done",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "000600083565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-no-body",
+      "description": "`save` without the new login",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "00060001"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-match-101",
+      "description": "101 logins",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "00020001000012263565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e00000001740000000175010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000174000000017501000101000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-match-11-domains",
+      "description": "11 logins of the same domain",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "000200010000000000000002893565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000009682e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000009682e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000009682e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000009682e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000009682e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000009682e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000009682e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000009682e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000009682e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000009682e6578616d706c653565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000009682e6578616d706c6500"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-match-more-of-none",
+      "description": "`more` without a login",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "0002000100000000010000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-match-both",
+      "description": "Logins and a login of the same domain",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "000200010000002e3565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000174000000017501000101000000003b3565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000009682e6578616d706c6500"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-match-look-alike-and-logins",
+      "description": "Logins and a look-alike",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "000200010000002e3565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000000000100000009682e6578616d706c65"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-match-look-alike-and-domain",
+      "description": "A login of the same domain and a look-alike",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "0002000100000000000000003b3565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000000017400000001750100010100000009682e6578616d706c650100000009682e6578616d706c65"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-match-bool-2",
+      "description": "A `bool` of 2",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "000200010000002e3565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000174000000017502000101000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-match-title-257",
+      "description": "A title of 257 bytes",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "000200010000012e3565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e000001017474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474747474000000017501000101000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-check-new-login",
+      "description": "`new` with a login",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "000500010001013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000174000000017501000101"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-check-changed-none",
+      "description": "`changed` without a login",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "00050001000200"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-check-known-none",
+      "description": "`known` without a login",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "00050001000300"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-check-state-0",
+      "description": "State 0",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "00050001000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-check-state-4",
+      "description": "State 4",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "000500010004013565f1608c3df5c5ce85bea126e96706e928f1be71bb5c2aa805cbbe7a4db20e0000000174000000017501000101"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-offers-six",
+      "description": "Six offers",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "000d000100000162f3f905494244006f718b907a7aa2441b0000000d6c6f67696e2e6578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6500f3f905494244006f718b907a7aa2441b0000000d6c6f67696e2e6578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6500f3f905494244006f718b907a7aa2441b0000000d6c6f67696e2e6578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6500f3f905494244006f718b907a7aa2441b0000000d6c6f67696e2e6578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6500f3f905494244006f718b907a7aa2441b0000000d6c6f67696e2e6578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6500f3f905494244006f718b907a7aa2441b0000000d6c6f67696e2e6578616d706c6500000015736f6d656f6e65406c6f67696e2e6578616d706c6500"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-settle-body",
+      "description": "A byte after `settle`",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "000e000100"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-fill-field-4",
+      "description": "Field 4",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "000300010000000700040000000176"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-fill-four",
+      "description": "Four values",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "0003000100000018000100000000000100000000000200000000000300000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-fill-value-1025",
+      "description": "A value of 1,025 bytes",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "00030001000004070001000004017676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "answer-renew-1025",
+      "description": "A password of 1,025 bytes",
+      "inputs": {
+        "structure": "Answer",
+        "encoding": "000a0001000004017070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}

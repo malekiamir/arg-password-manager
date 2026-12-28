@@ -1,0 +1,409 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "02-auth-unlock.md",
+  "section": "2.5.2",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7a9195183922fbedbfbe9fe85f7d5e48b115516b"
+  },
+  "vectors": [
+    {
+      "id": "login-hello-full",
+      "description": "full, listed device",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40012479783a5db73d5e15532b0da05f42490d6ff8345095810b7c339d1429700045ef4233c2ff4443e4993ca026cebc49e475728bc20f507b87fb8ae731a3c9c50"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "signer": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "login-hello-staged-listed",
+      "description": "staged_confirmation, listed device",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010003000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd400065aaea89bc06207a4c8bf172497f3ab257db00199eb3d5a66f129650248e8666691037633a5b98247e3fe5af2b6b3116f224363c3ce7de4a33145ee171afea0"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "signer": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "login-hello-pending-device",
+      "description": "pending_device, candidate key",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": null,
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010002000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375ddedb77578b0c4805bc07d7bcd4fc73130387a5e74e59402ba27c365dab166d0cfa101042c24a3518ff08dd2963f71a720c30364d982fe27f2417ea83461f2f3e0d007b0fb6d5a3cd6bcbeb600105563019b97d821c60b525de3316a77cc807a3ba4554cada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40042102e8ab4e7e8f96f03a6523e06926838b85569ec6fdf3c86234a038a6f2aec3bfa0fb6fea5b2c35d4ee64366d24a7687813b0bd7e6fd4dc2ecd368f6c35855"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "signer": "042c24a3518ff08dd2963f71a720c30364d982fe27f2417ea83461f2f3e0d007b0fb6d5a3cd6bcbeb600105563019b97d821c60b525de3316a77cc807a3ba4554c"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "login-hello-staged-candidate",
+      "description": "staged_confirmation with a candidate key: a user with no device list yet, or a recovery commit (3.13)",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": null,
+        "candidate_listed": false,
+        "may_stage": true,
+        "login_hello": "00010003000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375ddedb77578b0c4805bc07d7bcd4fc73130387a5e74e59402ba27c365dab166d0cfa101042c24a3518ff08dd2963f71a720c30364d982fe27f2417ea83461f2f3e0d007b0fb6d5a3cd6bcbeb600105563019b97d821c60b525de3316a77cc807a3ba4554cada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd4006e53bfdd6befe7e45a8f22797b09ca4d0994d952f121d238a3cb75d4d508a6b133399cee2eeaa0f7652bf0241a219d845f9e01d8e2cab73727ef2949451b5331"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "signer": "042c24a3518ff08dd2963f71a720c30364d982fe27f2417ea83461f2f3e0d007b0fb6d5a3cd6bcbeb600105563019b97d821c60b525de3316a77cc807a3ba4554c"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "login-hello-device-not-active",
+      "description": "full, device not active",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": null,
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40012479783a5db73d5e15532b0da05f42490d6ff8345095810b7c339d1429700045ef4233c2ff4443e4993ca026cebc49e475728bc20f507b87fb8ae731a3c9c50"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DeviceNotActive"
+    },
+    {
+      "id": "login-hello-candidate-present-full",
+      "description": "candidate_key wrongly present: class full",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": null,
+        "candidate_listed": false,
+        "may_stage": true,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375ddedb77578b0c4805bc07d7bcd4fc73130387a5e74e59402ba27c365dab166d0cfa101042c24a3518ff08dd2963f71a720c30364d982fe27f2417ea83461f2f3e0d007b0fb6d5a3cd6bcbeb600105563019b97d821c60b525de3316a77cc807a3ba4554cada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd400bc20ee7314a6fc1283ba1c249a6f264cb9b3e5b1423917d38cae099fb2cef4383c0ea3ba886d2be718d4953f869579a80daced7a4fcecdb577cdabeb7fd5a1b2"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-candidate-absent-pending",
+      "description": "candidate_key wrongly absent: class pending_device",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010002000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40061953c3aeca7ae161f9f39fdf61856aac9e1570edaf44ad1fd30db70cedd78585e2594a61bb4d17cd53abd6537db94823f690553718330cd81758705928bbcfb"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-staged-candidate-refused",
+      "description": "staged_confirmation with a candidate key for a user who has a device list",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": null,
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010003000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375ddedb77578b0c4805bc07d7bcd4fc73130387a5e74e59402ba27c365dab166d0cfa101042c24a3518ff08dd2963f71a720c30364d982fe27f2417ea83461f2f3e0d007b0fb6d5a3cd6bcbeb600105563019b97d821c60b525de3316a77cc807a3ba4554cada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd4006e53bfdd6befe7e45a8f22797b09ca4d0994d952f121d238a3cb75d4d508a6b133399cee2eeaa0f7652bf0241a219d845f9e01d8e2cab73727ef2949451b5331"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-candidate-listed",
+      "description": "The candidate key is in a device list",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": null,
+        "candidate_listed": true,
+        "may_stage": false,
+        "login_hello": "00010002000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375ddedb77578b0c4805bc07d7bcd4fc73130387a5e74e59402ba27c365dab166d0cfa101042c24a3518ff08dd2963f71a720c30364d982fe27f2417ea83461f2f3e0d007b0fb6d5a3cd6bcbeb600105563019b97d821c60b525de3316a77cc807a3ba4554cada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40042102e8ab4e7e8f96f03a6523e06926838b85569ec6fdf3c86234a038a6f2aec3bfa0fb6fea5b2c35d4ee64366d24a7687813b0bd7e6fd4dc2ecd368f6c35855"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-recovery-class",
+      "description": "class recovery: opened by RecoveryHello, not OPAQUE",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010004000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd4009c3b1f5a8643f490576b5b6601fe03692d37e42f77493cb6e4bcd4a54c1f8d2113fd672fe806325bf12ac34f7b11e05b10efa8c2566865b72f99045b4c85c71f"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-key-hash",
+      "description": "device_key_hash of another key",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375ddedb77578b0c4805bc07d7bcd4fc73130387a5e74e59402ba27c365dab166d0cfa100ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40011e093185509f55d389338c7e39848e5f72d5727254f16c7a116b3cfe477c56b3c12d387d036760239e741ed15016ab1716745169f294bf37c0c20e51b24d590"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-wrong-suite",
+      "description": "suite 0x0002",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00020001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd400ed4732f3cb09c3562cd211401c7dd73c8f86cafd6fe29746b02eda18a4a5614317649bf1931622f03d6aaff37c377e6e34fb9399dfde5f0232cd98a314548907"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-server-identity",
+      "description": "Another deployment's server_identity",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "000100010000000d6f746865722e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd400d6eda9c66570e7d2b52c28513cba330db2bc8fbf598afdfd5a62b2eefae7ef1f64c5ba180ad1c9bc6c9277090e73ec66d389d11da6f7158d51d60f9021fb34b0"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-wrong-label",
+      "description": "Signed under arg/S1/sig/request",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40091865194d576ca9aa4eda1005d5a210ab45a0c32e76d59b17aeab1a3af4860462a4a583d2774b23c64144af252ae56484c83d4827b4acb861f013ac04aa78769"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-high-s",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40012479783a5db73d5e15532b0da05f42490d6ff8345095810b7c339d142970004a10bdcc2d00bbbc2b66c35fd93143b61758fd1f1862296cc74011c4fe2268901"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-r-zero",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40000000000000000000000000000000000000000000000000000000000000000005ef4233c2ff4443e4993ca026cebc49e475728bc20f507b87fb8ae731a3c9c50"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-s-zero",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40012479783a5db73d5e15532b0da05f42490d6ff8345095810b7c339d1429700040000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-r-n",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd400ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc6325515ef4233c2ff4443e4993ca026cebc49e475728bc20f507b87fb8ae731a3c9c50"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-s-n",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40012479783a5db73d5e15532b0da05f42490d6ff8345095810b7c339d142970004ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-bit-user-id",
+      "description": "A signed field changed after signing",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b2f83bbb61ba9288ffcebe313a5316896602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40012479783a5db73d5e15532b0da05f42490d6ff8345095810b7c339d1429700045ef4233c2ff4443e4993ca026cebc49e475728bc20f507b87fb8ae731a3c9c50"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-bit-login-nonce",
+      "description": "A signed field changed after signing",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500aca3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40012479783a5db73d5e15532b0da05f42490d6ff8345095810b7c339d1429700045ef4233c2ff4443e4993ca026cebc49e475728bc20f507b87fb8ae731a3c9c50"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-bit-ke1",
+      "description": "A signed field changed after signing",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062177a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40012479783a5db73d5e15532b0da05f42490d6ff8345095810b7c339d1429700045ef4233c2ff4443e4993ca026cebc49e475728bc20f507b87fb8ae731a3c9c50"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-bit-created-at",
+      "description": "A signed field changed after signing",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "listed_key": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "candidate_listed": false,
+        "may_stage": false,
+        "login_hello": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40112479783a5db73d5e15532b0da05f42490d6ff8345095810b7c339d1429700045ef4233c2ff4443e4993ca026cebc49e475728bc20f507b87fb8ae731a3c9c50"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "login-hello-compressed-candidate",
+      "description": "candidate_key with first byte 0x02",
+      "inputs": {
+        "login_hello": "00010002000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375ddedb77578b0c4805bc07d7bcd4fc73130387a5e74e59402ba27c365dab166d0cfa101022c24a3518ff08dd2963f71a720c30364d982fe27f2417ea83461f2f3e0d007b0fb6d5a3cd6bcbeb600105563019b97d821c60b525de3316a77cc807a3ba4554cada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40042102e8ab4e7e8f96f03a6523e06926838b85569ec6fdf3c86234a038a6f2aec3bfa0fb6fea5b2c35d4ee64366d24a7687813b0bd7e6fd4dc2ecd368f6c35855"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "login-hello-trailing",
+      "description": "One byte after the structure",
+      "inputs": {
+        "login_hello": "00010002000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375ddedb77578b0c4805bc07d7bcd4fc73130387a5e74e59402ba27c365dab166d0cfa101042c24a3518ff08dd2963f71a720c30364d982fe27f2417ea83461f2f3e0d007b0fb6d5a3cd6bcbeb600105563019b97d821c60b525de3316a77cc807a3ba4554cada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd600000062167a8916c7c81e69497371ba732f1b6616227cd5f05d6f2e3421466eae1b542ea8bba206c592dc7dd830b7b8373b9c9943ff19d5449fa447540d4eafaf78f42e096e3d065c788dcaeec3d01f15cd83986f4b8cb5b8e1139a5b1d98af9dc0f2212b94000001a2ce8bd40042102e8ab4e7e8f96f03a6523e06926838b85569ec6fdf3c86234a038a6f2aec3bfa0fb6fea5b2c35d4ee64366d24a7687813b0bd7e6fd4dc2ecd368f6c3585500"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}

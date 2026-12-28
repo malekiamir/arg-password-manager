@@ -1,0 +1,508 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "08-extension.md",
+  "section": "3.4",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7fe0a789c380914f3e17233b170682c312438318"
+  },
+  "vectors": [
+    {
+      "id": "pairing-001",
+      "description": "A whole pairing. Frames 1 and 3 come from the extension, 2 and 4 from the app",
+      "inputs": {
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X"
+      },
+      "randomness": [
+        "582ac33864278fc8d7309ba49bef070e",
+        "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "6efba963ead8e82bd9c33ad09baf0007bc563128d3cf3eade2193efceaebebac",
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {
+        "context": "0001000000206162636465666768696a6b6c6d6e6f706162636465666768696a6b6c6d6e6f70582ac33864278fc8d7309ba49bef070e",
+        "psk": "50eb81d91a521adb34685989ecfc33d7f0205a03ca98ef0120416d69d2fb521a",
+        "prologue": "000000146172672f53312f6e6f6973652f70616972696e670001000000206162636465666768696a6b6c6d6e6f706162636465666768696a6b6c6d6e6f70582ac33864278fc8d7309ba49bef070e",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "handshake_hash": "1e056130199ad4971efecd581f002da68e96154dfabbe69231266a3e778da88a",
+        "answer": "00010001"
+      },
+      "outputs": {
+        "frames": [
+          "00010001582ac33864278fc8d7309ba49bef070ef38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d7654334294cfbcf7e99e34f58b9a7c7af2b96ed6",
+          "00010003000000604d6a25944a0e0dc4ea7b896fec12aa4f31a12d7154581288c4c8c8c9c22f4b342b381b56edb56b2ab95e6f17b5362120dc901629d75f6be1b1e7b4a9aeb2028892ffe6d288440d3667f49b6d10cffdcc501473271dfe7aa0a0d535120f00a900",
+          "00010003000000406e829c760a302b80c2406cdf31620829182ff6de903558eed1803a6186e9a04cc0c55be1eb697b3974f46b1dc99c57035ed1b393733e547c8efa5a7144ff660c",
+          "0001000300000014996eb0d38847f0cf1b3e10f9b99ca5297ea3adc4"
+        ]
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "pairing-declined",
+      "description": "The user says no in Arg's window",
+      "inputs": {
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X"
+      },
+      "randomness": [
+        "582ac33864278fc8d7309ba49bef070e",
+        "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "6efba963ead8e82bd9c33ad09baf0007bc563128d3cf3eade2193efceaebebac",
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {
+        "context": "0001000000206162636465666768696a6b6c6d6e6f706162636465666768696a6b6c6d6e6f70582ac33864278fc8d7309ba49bef070e",
+        "psk": "50eb81d91a521adb34685989ecfc33d7f0205a03ca98ef0120416d69d2fb521a",
+        "prologue": "000000146172672f53312f6e6f6973652f70616972696e670001000000206162636465666768696a6b6c6d6e6f706162636465666768696a6b6c6d6e6f70582ac33864278fc8d7309ba49bef070e",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "handshake_hash": "1e056130199ad4971efecd581f002da68e96154dfabbe69231266a3e778da88a",
+        "answer": "00010006"
+      },
+      "outputs": {
+        "frames": [
+          "00010001582ac33864278fc8d7309ba49bef070ef38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d7654334294cfbcf7e99e34f58b9a7c7af2b96ed6",
+          "00010003000000604d6a25944a0e0dc4ea7b896fec12aa4f31a12d7154581288c4c8c8c9c22f4b342b381b56edb56b2ab95e6f17b5362120dc901629d75f6be1b1e7b4a9aeb2028892ffe6d288440d3667f49b6d10cffdcc501473271dfe7aa0a0d535120f00a900",
+          "00010003000000406e829c760a302b80c2406cdf31620829182ff6de903558eed1803a6186e9a04cc0c55be1eb697b3974f46b1dc99c57035ed1b393733e547c8efa5a7144ff660c",
+          "0001000300000014996eb0d41aeddc7b51bf69e0770f6891f0617d25"
+        ]
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "pairing-not-saved",
+      "description": "The app cannot store its record",
+      "inputs": {
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X"
+      },
+      "randomness": [
+        "582ac33864278fc8d7309ba49bef070e",
+        "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "6efba963ead8e82bd9c33ad09baf0007bc563128d3cf3eade2193efceaebebac",
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {
+        "context": "0001000000206162636465666768696a6b6c6d6e6f706162636465666768696a6b6c6d6e6f70582ac33864278fc8d7309ba49bef070e",
+        "psk": "50eb81d91a521adb34685989ecfc33d7f0205a03ca98ef0120416d69d2fb521a",
+        "prologue": "000000146172672f53312f6e6f6973652f70616972696e670001000000206162636465666768696a6b6c6d6e6f706162636465666768696a6b6c6d6e6f70582ac33864278fc8d7309ba49bef070e",
+        "extension_public": "3e8b4c616f11aa5a96ee0014b71f38669e24bf698d8bcf78edfccdb2b66d6722",
+        "app_public": "cee291f098ca0141cad9ea54e8a0269bc2f4cbf2b2cf15ad0a78810a0b802105",
+        "handshake_hash": "1e056130199ad4971efecd581f002da68e96154dfabbe69231266a3e778da88a",
+        "answer": "00010008"
+      },
+      "outputs": {
+        "frames": [
+          "00010001582ac33864278fc8d7309ba49bef070ef38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d7654334294cfbcf7e99e34f58b9a7c7af2b96ed6",
+          "00010003000000604d6a25944a0e0dc4ea7b896fec12aa4f31a12d7154581288c4c8c8c9c22f4b342b381b56edb56b2ab95e6f17b5362120dc901629d75f6be1b1e7b4a9aeb2028892ffe6d288440d3667f49b6d10cffdcc501473271dfe7aa0a0d535120f00a900",
+          "00010003000000406e829c760a302b80c2406cdf31620829182ff6de903558eed1803a6186e9a04cc0c55be1eb697b3974f46b1dc99c57035ed1b393733e547c8efa5a7144ff660c",
+          "0001000300000014996eb0da8bce688393c6824cebbff6ff9ed85b6a"
+        ]
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "pairing-app-other-code",
+      "description": "The app shows another code",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "XQM6-2T80-JP3Q-8C6C-F4Y4-K0WN-TKH6",
+        "received": [
+          "00010001582ac33864278fc8d7309ba49bef070ef38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d7654334294cfbcf7e99e34f58b9a7c7af2b96ed6",
+          "00010003000000406e829c760a302b80c2406cdf31620829182ff6de903558eed1803a6186e9a04cc0c55be1eb697b3974f46b1dc99c57035ed1b393733e547c8efa5a7144ff660c"
+        ]
+      },
+      "randomness": [
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-app-other-pairing-id",
+      "description": "Frame 1 names another pairing than its message",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "0001000198ae46105e7249fd92ccf8096334e507f38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d7654334294cfbcf7e99e34f58b9a7c7af2b96ed6"
+        ]
+      },
+      "randomness": [
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-app-other-extension-id",
+      "description": "The message is bound to another extension than the one that the helper names",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010001582ac33864278fc8d7309ba49bef070ef38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d7654334271307f17f372acdfac41b2a3ebc5cca6"
+        ]
+      },
+      "randomness": [
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-app-other-version",
+      "description": "The message is bound to version 2 of the context",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010001582ac33864278fc8d7309ba49bef070ef38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d765433423f07e0d1ebcc206bd2028e08e532203e"
+        ]
+      },
+      "randomness": [
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-app-other-label",
+      "description": "The message is bound to the session's label",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010001582ac33864278fc8d7309ba49bef070ef38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d76543342228a5580c6b8c84f47d94a37f860b839"
+        ]
+      },
+      "randomness": [
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-app-message-1-key",
+      "description": "A bit of the one-time key in message 1 changed",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010001582ac33864278fc8d7309ba49bef070ef28cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d7654334294cfbcf7e99e34f58b9a7c7af2b96ed6"
+        ]
+      },
+      "randomness": [
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-app-message-1-tag",
+      "description": "A bit of message 1's tag changed",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010001582ac33864278fc8d7309ba49bef070ef38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d7654334294cfbcf7e99e34f58b9a7c7af2b96ed7"
+        ]
+      },
+      "randomness": [
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-app-message-3-static",
+      "description": "A bit of the encrypted static key in message 3 changed",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010001582ac33864278fc8d7309ba49bef070ef38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d7654334294cfbcf7e99e34f58b9a7c7af2b96ed6",
+          "00010003000000406f829c760a302b80c2406cdf31620829182ff6de903558eed1803a6186e9a04cc0c55be1eb697b3974f46b1dc99c57035ed1b393733e547c8efa5a7144ff660c"
+        ]
+      },
+      "randomness": [
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-app-message-3-static-tag",
+      "description": "A bit of that key's tag changed",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010001582ac33864278fc8d7309ba49bef070ef38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d7654334294cfbcf7e99e34f58b9a7c7af2b96ed6",
+          "00010003000000406e829c760a302b80c2406cdf31620829182ff6de903558eed1803a6186e9a04cc0c55be1eb697b3974f46b1dc99c57025ed1b393733e547c8efa5a7144ff660c"
+        ]
+      },
+      "randomness": [
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-app-message-3-tag",
+      "description": "A bit of message 3's last tag changed",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010001582ac33864278fc8d7309ba49bef070ef38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d7654334294cfbcf7e99e34f58b9a7c7af2b96ed6",
+          "00010003000000406e829c760a302b80c2406cdf31620829182ff6de903558eed1803a6186e9a04cc0c55be1eb697b3974f46b1dc99c57035ed1b393733e547c8efa5a7144ff660d"
+        ]
+      },
+      "randomness": [
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-app-message-3-other-pairing",
+      "description": "Message 3 of another pairing",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010001582ac33864278fc8d7309ba49bef070ef38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d7654334294cfbcf7e99e34f58b9a7c7af2b96ed6",
+          "0001000300000040edad7a51b947b2bebec26548556f05fd21b12b479b8d50dacba779a857c48742d585bb9bf7b1ac97acf6b0bd6e039828fa51b5e7b73679a5e0ea263cb2c6849e"
+        ]
+      },
+      "randomness": [
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-app-message-3-short",
+      "description": "Message 3 without its last byte",
+      "inputs": {
+        "side": "app",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010001582ac33864278fc8d7309ba49bef070ef38cf1f5e8ccf011e5267102d4d3b6bc7421bd7d74dcac58de0df59d7654334294cfbcf7e99e34f58b9a7c7af2b96ed6",
+          "000100030000003f6e829c760a302b80c2406cdf31620829182ff6de903558eed1803a6186e9a04cc0c55be1eb697b3974f46b1dc99c57035ed1b393733e547c8efa5a7144ff66"
+        ]
+      },
+      "randomness": [
+        "5d2208dbc039a1a631426d77ba1e78129804fae62c7daaf618d5b8580dd1e8a3",
+        "98e2468a894497250504869d45da19d210b118f7bae76280f3cdb5e523a4ce77"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-extension-message-2-key",
+      "description": "A bit of the one-time key in message 2 changed",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010003000000604c6a25944a0e0dc4ea7b896fec12aa4f31a12d7154581288c4c8c8c9c22f4b342b381b56edb56b2ab95e6f17b5362120dc901629d75f6be1b1e7b4a9aeb2028892ffe6d288440d3667f49b6d10cffdcc501473271dfe7aa0a0d535120f00a900"
+        ]
+      },
+      "randomness": [
+        "582ac33864278fc8d7309ba49bef070e",
+        "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "6efba963ead8e82bd9c33ad09baf0007bc563128d3cf3eade2193efceaebebac"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-extension-message-2-static",
+      "description": "A bit of the encrypted static key in message 2 changed",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010003000000604d6a25944a0e0dc4ea7b896fec12aa4f31a12d7154581288c4c8c8c9c22f4b342a381b56edb56b2ab95e6f17b5362120dc901629d75f6be1b1e7b4a9aeb2028892ffe6d288440d3667f49b6d10cffdcc501473271dfe7aa0a0d535120f00a900"
+        ]
+      },
+      "randomness": [
+        "582ac33864278fc8d7309ba49bef070e",
+        "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "6efba963ead8e82bd9c33ad09baf0007bc563128d3cf3eade2193efceaebebac"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-extension-message-2-tag",
+      "description": "A bit of message 2's last tag changed",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010003000000604d6a25944a0e0dc4ea7b896fec12aa4f31a12d7154581288c4c8c8c9c22f4b342b381b56edb56b2ab95e6f17b5362120dc901629d75f6be1b1e7b4a9aeb2028892ffe6d288440d3667f49b6d10cffdcc501473271dfe7aa0a0d535120f00a901"
+        ]
+      },
+      "randomness": [
+        "582ac33864278fc8d7309ba49bef070e",
+        "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "6efba963ead8e82bd9c33ad09baf0007bc563128d3cf3eade2193efceaebebac"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-extension-message-2-other-pairing",
+      "description": "Message 2 of another pairing",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "0001000300000060fbb7bb68c31cd09feee769b7c379d6926c7e451659e1ca0d83af0a1881c9cf48d0a9091bddc4d959d0155dee5a2675050fd3d4975f9563219248fb9e11b8f8ef37ed3e4611eeb4e89311b32499ff21cbcecad1447fc68d2b0b8b4cad9bc87c27"
+        ]
+      },
+      "randomness": [
+        "582ac33864278fc8d7309ba49bef070e",
+        "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "6efba963ead8e82bd9c33ad09baf0007bc563128d3cf3eade2193efceaebebac"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "HandshakeFailed"
+    },
+    {
+      "id": "pairing-extension-middle",
+      "description": "A program in the middle: message 2 with its own keys, then the answer of another pairing",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "0001000300000060fbb7bb68c31cd09feee769b7c379d6926c7e451659e1ca0d83af0a1881c9cf489e76e672434995fb5184aa4a541c107debbc3d3942de8cce69f9e342eaffdd3944f909c4723ef3ba5f5c5642d2337777268f9edad3ba0c33fd4e320771819830",
+          "00010003000000143c6d46d4b1e429b0c3ac445f1c0ab38ec6507f72"
+        ]
+      },
+      "randomness": [
+        "582ac33864278fc8d7309ba49bef070e",
+        "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "6efba963ead8e82bd9c33ad09baf0007bc563128d3cf3eade2193efceaebebac"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "pairing-extension-answer-bit",
+      "description": "A bit of the app's answer changed",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010003000000604d6a25944a0e0dc4ea7b896fec12aa4f31a12d7154581288c4c8c8c9c22f4b342b381b56edb56b2ab95e6f17b5362120dc901629d75f6be1b1e7b4a9aeb2028892ffe6d288440d3667f49b6d10cffdcc501473271dfe7aa0a0d535120f00a900",
+          "0001000300000014986eb0d38847f0cf1b3e10f9b99ca5297ea3adc4"
+        ]
+      },
+      "randomness": [
+        "582ac33864278fc8d7309ba49bef070e",
+        "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "6efba963ead8e82bd9c33ad09baf0007bc563128d3cf3eade2193efceaebebac"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "pairing-extension-answer-type",
+      "description": "An authentic answer that is not about the pairing",
+      "inputs": {
+        "side": "extension",
+        "extension_id": "abcdefghijklmnopabcdefghijklmnop",
+        "code": "ZWV6-6AQP-F05Q-H6YQ-RM7C-9REK-Q80X",
+        "received": [
+          "00010003000000604d6a25944a0e0dc4ea7b896fec12aa4f31a12d7154581288c4c8c8c9c22f4b342b381b56edb56b2ab95e6f17b5362120dc901629d75f6be1b1e7b4a9aeb2028892ffe6d288440d3667f49b6d10cffdcc501473271dfe7aa0a0d535120f00a900",
+          "0001000300000014996bb0d3c1434f4c0f88d6a072654eee0e81b49d"
+        ]
+      },
+      "randomness": [
+        "582ac33864278fc8d7309ba49bef070e",
+        "c410edcb9be0d73f405f62e947533684d4813a90de09fb47f10ee122480edc7c",
+        "6efba963ead8e82bd9c33ad09baf0007bc563128d3cf3eade2193efceaebebac"
+      ],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}

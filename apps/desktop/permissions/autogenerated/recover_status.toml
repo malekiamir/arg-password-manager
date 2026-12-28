@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recover-status"
+description = "Enables the recover_status command without any pre-configured scope."
+commands.allow = ["recover_status"]
+
+[[permission]]
+identifier = "deny-recover-status"
+description = "Denies the recover_status command without any pre-configured scope."
+commands.deny = ["recover_status"]

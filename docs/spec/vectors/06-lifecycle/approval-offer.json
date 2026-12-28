@@ -1,0 +1,137 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "06-lifecycle.md",
+  "section": "2.3",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "9298f5426de7a668817c9d9b09b25e8d29f51f37"
+  },
+  "vectors": [
+    {
+      "id": "approval-offer-001",
+      "description": "Enrollment offer and its offer_tag (QR mode)",
+      "inputs": {
+        "qr_secret": "dbf02b3628b68129a24f593af910e12a5212770638fcbbc2c69a7d616ea107ea",
+        "request_hash": "e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0001e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be0001b6714564d42e6382bae9ab95fca3adc60000000000000000dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386beb6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be6602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500",
+        "offer_tag": "c1cf6c27ceeee49ca13a00cfb50c0a9b84851e30f63e35fd1a3e4d2ed5aa7d04"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "approval-offer-002",
+      "description": "Recovery offer with designation_org, and its offer_tag",
+      "inputs": {
+        "qr_secret": "dbf02b3628b68129a24f593af910e12a5212770638fcbbc2c69a7d616ea107ea",
+        "request_hash": "2743aaa90c576eda210a571950920c011304254e5506fe09839713e2bb57396b"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00022743aaa90c576eda210a571950920c011304254e5506fe09839713e2bb57396bb6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be0001b6714564d42e6382bae9ab95fca3adc60000000000000000dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386bee846ded6174b7b0c744ecb224750de97fc5f47dedfc38df86402779229b95d1214faba077fd2f70500f4fea66ee8e73016bdc4e5497c5d453eb6bb6cfd78415a83d3ed0e8b29cb5aeaae7126e45527745a10e8abe53825c804b7d3fe4bde52d001e1d92ce484fcc8c352a6fd5b2dc7ca8aaa73eac8bf76294d42466608862dd63817a47ec69bf38613b91c177ad755680c0002e1d92ce484fcc8c352a6fd5b2dc7ca8a0000000000000003560e4cdc3eb6bba8dca5b4f9260521ba8a1648ac5bd450a2e1c9b1c3d8d8b739",
+        "offer_tag": "df9013b7356d0486dda016f6bc5799dab5208dea6a2af99d022bbfd336c7aed2"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "approval-offer-003",
+      "description": "subject_anchor swapped after tagging: the tag no longer verifies",
+      "inputs": {
+        "qr_secret": "dbf02b3628b68129a24f593af910e12a5212770638fcbbc2c69a7d616ea107ea",
+        "encoding": "0001e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2b6714564d42e6382bae9ab95fca3adc6fe4f36617c883267bfb06c5067e78e5e6fa64a258956768909205d1fdae7e8850001b6714564d42e6382bae9ab95fca3adc60000000000000000dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386beb6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be6602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500",
+        "offer_tag": "c1cf6c27ceeee49ca13a00cfb50c0a9b84851e30f63e35fd1a3e4d2ed5aa7d04"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "EnrollmentMismatch"
+    },
+    {
+      "id": "approval-offer-004",
+      "description": "Offer for another request",
+      "inputs": {
+        "request_encoding": "000100010001b6714564d42e6382bae9ab95fca3adc6586560804548cf4a54647014cbdf02c62e7ab885a27eee203ceeca714cac71a0044f3429e516e7f5f45abd05339652d73009500ccb9090481ed91136d9e71f5b4c46c5d574c6ae650d28b31c4e9f45fd136591150ae42f9071d485f9311ecc79d10486f72a1ea16d629aa0cf38a5c81d17c026239cd146e596a7f1b466c410931170fba7a745357518109bea7d2faadb8560d99551df00d70c5b2d783ca76f80b0f8000400000000",
+        "offer_encoding": "0001e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be0001b6714564d42e6382bae9ab95fca3adc60000000000000000dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386beb6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be6602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "EnrollmentMismatch"
+    },
+    {
+      "id": "approval-offer-005",
+      "description": "Recovery offer without designation_org",
+      "inputs": {
+        "offer_encoding": "00022743aaa90c576eda210a571950920c011304254e5506fe09839713e2bb57396bb6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be0001b6714564d42e6382bae9ab95fca3adc60000000000000000dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386bee846ded6174b7b0c744ecb224750de97fc5f47dedfc38df86402779229b95d1214faba077fd2f70500f4fea66ee8e73016bdc4e5497c5d453eb6bb6cfd78415a83d3ed0e8b29cb5aeaae7126e45527745a10e8abe53825c804b7d3fe4bde52d000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "approval-offer-006",
+      "description": "Re-offer at a later head",
+      "inputs": {
+        "first": "0001e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be0001b6714564d42e6382bae9ab95fca3adc60000000000000000dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386beb6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be6602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500",
+        "reoffer": "0001e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be0001b6714564d42e6382bae9ab95fca3adc60000000000000001c7d618f46204e0c08db074a6ba69289763d48058aa9818461a2e4bf8bfa3175eb6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be6602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500",
+        "activation_challenge": false
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "accept"
+    },
+    {
+      "id": "approval-offer-007",
+      "description": "Re-offer carrying an ActivationChallenge",
+      "inputs": {
+        "first": "0001e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be0001b6714564d42e6382bae9ab95fca3adc60000000000000000dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386beb6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be6602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500",
+        "reoffer": "0001e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be0001b6714564d42e6382bae9ab95fca3adc60000000000000001c7d618f46204e0c08db074a6ba69289763d48058aa9818461a2e4bf8bfa3175eb6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be6602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500",
+        "activation_challenge": true
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "EnrollmentMismatch"
+    },
+    {
+      "id": "approval-offer-008",
+      "description": "Re-offer that also changes approver_key_hash",
+      "inputs": {
+        "first": "0001e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be0001b6714564d42e6382bae9ab95fca3adc60000000000000000dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386beb6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be6602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500",
+        "reoffer": "0001e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be0001b6714564d42e6382bae9ab95fca3adc60000000000000001c7d618f46204e0c08db074a6ba69289763d48058aa9818461a2e4bf8bfa3175eb6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be6602d43a7985604c626aac3d8375dded4dc4ba77b9e09f7ecc7b7c29403440ebf3d030b115b9c5683818aa349e5953f400",
+        "activation_challenge": false
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "EnrollmentMismatch"
+    },
+    {
+      "id": "approval-offer-009",
+      "description": "Re-offer at the same head",
+      "inputs": {
+        "first": "0001e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be0001b6714564d42e6382bae9ab95fca3adc60000000000000000dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386beb6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be6602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500",
+        "reoffer": "0001e0fbee6ae7735da11e555090a47701781202ca6559dd317e736fde2315ac98e2b6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be0001b6714564d42e6382bae9ab95fca3adc60000000000000000dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386beb6714564d42e6382bae9ab95fca3adc6dd303a3a1f4d78d71bdbfcc995378fb309dc2cd261e958bff4507b29499386be6602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b1500",
+        "activation_challenge": false
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "EnrollmentMismatch"
+    }
+  ]
+}

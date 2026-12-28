@@ -1,0 +1,9 @@
+https://bank.example
+ebank.example:8443
+dlocalhost:3000
+n192.0.2.7
+ehttps://[2001:DB8:0::1]/
+dhttps://bücher.example/
+nhttps://bank.example./
+ehttps://@bank.example/
+dhttps://bank.example\@other.example/

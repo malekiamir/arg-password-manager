@@ -1,0 +1,74 @@
+[package]
+name = "arg-core"
+version = "0.1.0"
+description = "The Arg client core: sign-up, unlock, lock, keys and the encrypted local cache (docs/m1/DESIGN.md section 4)"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+arg-crypto = { path = "../arg-crypto" }
+arg-platform = { path = "../arg-platform" }
+arg-proto = { path = "../arg-proto" }
+arg-secmem = { path = "../arg-secmem" }
+# The local cache (DECISIONS.md M-08): plain SQLite, compiled from the bundled amalgamation, with
+# every value sealed by Arg's AEAD. No SQLCipher, so no OpenSSL. Versions as E-08.
+rusqlite = { version = "=0.42.0", default-features = false, features = ["bundled"] }
+libsqlite3-sys = { version = "=0.40.0", default-features = false, features = ["bundled"] }
+# NFKD of the master password (spec 02 section 2.3, rule 1); already in the lockfile.
+unicode-normalization = { version = "=0.1.26", default-features = false, features = ["std"] }
+# Addresses of web pages (spec 08 section 3.6): the URL Standard's parser. Already in the lockfile.
+url = { version = "=2.5.9", default-features = false, features = ["std"] }
+subtle = { version = "=2.6.1", default-features = false }
+# TOTP (RFC 6238 with SHA-1, SHA-256 and SHA-512) and the breach check's SHA-1 prefix. hmac and
+# sha2 as arg-crypto pins them.
+hmac = { version = "=0.13.0", default-features = false }
+sha1 = { version = "=0.11.0", default-features = false }
+sha2 = { version = "=0.11.1", default-features = false }
+# The master-password strength estimate (DESIGN section 4.8). Without the builder feature.
+zxcvbn = { version = "=3.1.2", default-features = false }
+# Import: 1PUX is a ZIP of JSON (DESIGN section 4.9).
+miniz_oxide = { version = "=0.9.1", default-features = false, features = ["with-alloc"] }
+serde_json = { version = "=1.0.157", default-features = false, features = ["std", "preserve_order"] }
+zeroize = { version = "=1.9.1", default-features = false, features = ["alloc"] }
+# The spec-vector generator (feature `vectors`, for xtask; tests build it too). rand_core is
+# already in the lockfile through arg-crypto. The core itself does not use arg-channel: the app
+# puts the two together (gate.rs).
+rand_core = { version = "=0.10.1", default-features = false, optional = true }
+arg-channel = { path = "../arg-channel", optional = true }
+
+[features]
+# docs/m1/DESIGN.md section 8.2: `arg_core::vectors`, which xtask writes to docs/spec/vectors/.
+# Never enabled by the apps.
+vectors = ["dep:rand_core", "dep:arg-channel", "arg-channel/test-vectors", "arg-crypto/test-vectors"]
+# Entry points for the fuzz targets (crates/arg-fuzz, DESIGN section 8.4). Never enabled by the apps.
+fuzzing = []
+# The lock scan's hook (DESIGN section 8.4, tests/lock_scan.rs): `Core::lock_scan_needles` reports
+# the keys an unlocked core holds, masked. Never enabled by the apps.
+lock-scan = []
+
+[dev-dependencies]
+arg-channel = { path = "../arg-channel", features = ["test-vectors"] }
+arg-crypto = { path = "../arg-crypto", features = ["test-vectors"] }
+serde_json = { version = "=1.0.157", default-features = false, features = ["std", "preserve_order"] }
+rand_core = { version = "=0.10.1", default-features = false }
+# A database that cannot be written to (tests/fill.rs). As the dependency above.
+rusqlite = { version = "=0.42.0", default-features = false, features = ["bundled"] }
+arg-platform = { path = "../arg-platform", features = ["software"] }
+arg-server = { path = "../arg-server", default-features = false }
+arg-memscan = { path = "../arg-memscan" }
+axum = { version = "=0.8.9", default-features = false, features = ["http1", "tokio"] }
+tokio = { version = "=1.54.1", default-features = false, features = ["rt-multi-thread"] }
+tower = { version = "=0.5.3", default-features = false, features = ["util"] }
+# The no-plaintext drill's search (tests/drill.rs). Already in the lockfile.
+memchr = { version = "=2.8.3", default-features = false, features = ["std"] }
+sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "postgres"] }
+
+# Cross-checking from macOS (clippy --target x86_64-pc-windows-msvc or x86_64-unknown-linux-gnu)
+# cannot compile the bundled SQLite without that target's C headers. Set
+# LIBSQLITE3_SYS_USE_PKG_CONFIG=1 SQLITE3_LIB_DIR=/nonexistent so libsqlite3-sys takes its
+# linked path and its pregenerated bindings; nothing is linked by clippy.
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"

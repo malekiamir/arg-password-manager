@@ -1,0 +1,188 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "02-auth-unlock.md",
+  "section": "3.2",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7a9195183922fbedbfbe9fe85f7d5e48b115516b"
+  },
+  "vectors": [
+    {
+      "id": "opaque-s1-login-001",
+      "description": "ARG-S1 login after opaque-s1-registration-001; randomness: the registration's, then the login's",
+      "inputs": {
+        "client_identity": "b6714564d42e6382bae9ab95fca3adc6",
+        "server_identity": "6172672d766563746f72732e6578616d706c65",
+        "credential_identifier": "b6714564d42e6382bae9ab95fca3adc6fb726daf3016e8b817bb7fa43c2bceca",
+        "context": "000000156172672f53312f6f70617175652f636f6e74657874",
+        "registration_upload": "0323f40bf9991a84c1258881e4f8180802cd22793e446ae0816ec0204ccc79e24f05213deeb79a06bea21d07abc85b793a0e6b3f889683a6ca157cf62ee4bc24cb9b007ec6c35b0cdbb443af5bdc5892c2d257df05ec1cc1ef3822ed793408ff92278608f28ee00347e3ba42a77f5870b411549d18839e9b80f7ece30949960b7d",
+        "password": "correct horse battery staple"
+      },
+      "randomness": [
+        "f7e143c2692e765f70ea1fce0ac267c38b5490f8d35d8b76bb6f59f3f5ca79d7",
+        "5ea1209c6151f72dddf970769e694b84d68f18d159ed8b861670e518529daaeb",
+        "c2ed65468c6cb937c2ea3a675cb68fa0b40f6f60aa8fb8ea7b6073656f32fc79",
+        "842b20766dfef0057e3aa506176f03fd41c9a679a4b7f7da09ab8a16c32255ba",
+        "9b007ec6c35b0cdbb443af5bdc5892c2d257df05ec1cc1ef3822ed793408ff92",
+        "2f14c439d82deb07f4dfe4086feabb0927a32ccffee085c401c4324c6db5bc0f",
+        "96a05dcb93aaad2e51e6be7a60e149e50a3b2790b6ec6865d8ac1d006a51092c",
+        "a45e8b69835aabfb3c28124c41b92929e8c42add8371e77cdf9e64ac05dfce47",
+        "a1cf7dd61f567110c98424eb1d7cf3e3af54036b290ef199785509c785297cbf",
+        "4e57e0992c4e4c323476d341200ca95e4449baa04aafaed06d411f5be84d1785",
+        "8af5f0a089d3c6555766f2d4f5e77849aa9542818a29b83d47d9b25d5f70299c",
+        "3d921d7bfa9eff6d9890998cadd4c6af88bfe08680a46127b0e69504d09ff7a2"
+      ],
+      "intermediates": {},
+      "outputs": {
+        "ke1": "0386618da35d60aa176b30a08753f79585b886acdd85fbf57c9915535d2aa9481ea45e8b69835aabfb3c28124c41b92929e8c42add8371e77cdf9e64ac05dfce470321f7d2945c95894ecc661fde4f46ec09a4a39c7a509e898eb1a954211f24a9de",
+        "ke2": "02ba53b8a95b8077eef3189d31c89a5d674995839db5b7b10b9bb4118906f83aed4e57e0992c4e4c323476d341200ca95e4449baa04aafaed06d411f5be84d178511db560e3ff4c2796c198bb5502a7447c379d18f0e33cc5f1f0a3ed5cb77a6542b0a288c13bbffc5a768a01445888aa8e807a65d66daef55a7543d5752e307b041d71b2f9456a082cae96aa72f7fd8447aadcb036eaf0cf57f1e8753287f782d123d921d7bfa9eff6d9890998cadd4c6af88bfe08680a46127b0e69504d09ff7a20382579d848206013cb11643cd3c2e916a3092c3d4ece591b5da16666eb94865fdf7a371fa731c67fdfe472a9ad4655f552a18036f9ab0f2fccef5b70c0efc4819",
+        "ke3": "33e871fb520c39d8b7d5ee2cc4cf359738555264669a5a4dcb38175c9ecb5676",
+        "session_key": "2bde10023b49e0661fd2bcd7086d38af4de64959fec9a9cbd31470b1f01f5acc",
+        "export_key": "a529e07ac0a224d42b5b07b78f7174653ade6bc432f3eaaa6b5b431874b72a96"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "opaque-s1-login-wrong-password",
+      "description": "Wrong password",
+      "inputs": {
+        "client_identity": "b6714564d42e6382bae9ab95fca3adc6",
+        "server_identity": "6172672d766563746f72732e6578616d706c65",
+        "credential_identifier": "b6714564d42e6382bae9ab95fca3adc6fb726daf3016e8b817bb7fa43c2bceca",
+        "context": "000000156172672f53312f6f70617175652f636f6e74657874",
+        "registration_upload": "0323f40bf9991a84c1258881e4f8180802cd22793e446ae0816ec0204ccc79e24f05213deeb79a06bea21d07abc85b793a0e6b3f889683a6ca157cf62ee4bc24cb9b007ec6c35b0cdbb443af5bdc5892c2d257df05ec1cc1ef3822ed793408ff92278608f28ee00347e3ba42a77f5870b411549d18839e9b80f7ece30949960b7d",
+        "password": "correct horse battery stapler",
+        "client_finish_identity": "b6714564d42e6382bae9ab95fca3adc6",
+        "server_credential_identifier": "b6714564d42e6382bae9ab95fca3adc6fb726daf3016e8b817bb7fa43c2bceca"
+      },
+      "randomness": [
+        "f7e143c2692e765f70ea1fce0ac267c38b5490f8d35d8b76bb6f59f3f5ca79d7",
+        "5ea1209c6151f72dddf970769e694b84d68f18d159ed8b861670e518529daaeb",
+        "c2ed65468c6cb937c2ea3a675cb68fa0b40f6f60aa8fb8ea7b6073656f32fc79",
+        "842b20766dfef0057e3aa506176f03fd41c9a679a4b7f7da09ab8a16c32255ba",
+        "9b007ec6c35b0cdbb443af5bdc5892c2d257df05ec1cc1ef3822ed793408ff92",
+        "595ea2590c14b26547c4990b5ef3ee8c6500fb5ee5bf0fb5ba9ddb2a989ef358",
+        "a4d34ae93ce79146cb72219099b298d01f73493e8cdd7d819c7936b87f6dd85c",
+        "56b1413da69357e8b750875fcaa3e7f8e523c393ce2251b66632c7dbd6951fee",
+        "a5fea4fe6638deecb5f7364ed468dc0f02b0553ec682f2278f157f0ceac15a0c",
+        "061fcd77239296d93550d8da0915c8aef8ddc9f116cf6c6caeec1da01e2393c1",
+        "2eaa786a1fe6a062562d58cda6aeb6411d37646712c4d1080eb16698300f305d",
+        "30ff3abf3d383878c549b3a20470094b85281f1a5b530b4880b93c0b946cc786"
+      ],
+      "intermediates": {},
+      "outputs": {
+        "ke1": "0338be6c0ddb620c2d88ad059d4efbe4c7b9771a3547ba2db9fed145eca3abbec256b1413da69357e8b750875fcaa3e7f8e523c393ce2251b66632c7dbd6951fee03ba5a2332bf147478740710136570c821ed785cad68398370ae11186b7b162cd6",
+        "ke2": "024fb55720614d5d3e22e729b82e27ad613833dc394cbfadc8c7df66c22058aeb2061fcd77239296d93550d8da0915c8aef8ddc9f116cf6c6caeec1da01e2393c11028d23f850247bbe788b50a2d8a68f838466bd64b3145e3af292ecabac468ab8decb0659c33e2b2984004e0f46899b88279886c5bfef3ee531a54aea70f66664a09e233c96ca771188918377c5a42e5f1d33cdf5cc9fdafae2a1cbc600f62340c30ff3abf3d383878c549b3a20470094b85281f1a5b530b4880b93c0b946cc78603525fdb8ea172142c3bca950660d866f74ccc69326c50c7aaba65973ffd5cfd8cace7de45c6d3bdb08e280c4006b1cb1db00c3b0278e6c3f1a257920c256d66a0"
+      },
+      "expect": "reject",
+      "error": "AuthFailed"
+    },
+    {
+      "id": "opaque-s1-login-fake-record",
+      "description": "Unknown account: the server's fake record (RFC 9807 section 6.3.2.2)",
+      "inputs": {
+        "client_identity": "b6714564d42e6382bae9ab95fca3adc6",
+        "server_identity": "6172672d766563746f72732e6578616d706c65",
+        "credential_identifier": "b6714564d42e6382bae9ab95fca3adc6fb726daf3016e8b817bb7fa43c2bceca",
+        "context": "000000156172672f53312f6f70617175652f636f6e74657874",
+        "registration_upload": "0323f40bf9991a84c1258881e4f8180802cd22793e446ae0816ec0204ccc79e24f05213deeb79a06bea21d07abc85b793a0e6b3f889683a6ca157cf62ee4bc24cb9b007ec6c35b0cdbb443af5bdc5892c2d257df05ec1cc1ef3822ed793408ff92278608f28ee00347e3ba42a77f5870b411549d18839e9b80f7ece30949960b7d",
+        "password": "correct horse battery staple",
+        "client_finish_identity": "b6714564d42e6382bae9ab95fca3adc6",
+        "server_credential_identifier": "c17622d604a3480de939bdce8288be3d9dc2d16ffdaaa021a6fc0e5ecb774e82"
+      },
+      "randomness": [
+        "f7e143c2692e765f70ea1fce0ac267c38b5490f8d35d8b76bb6f59f3f5ca79d7",
+        "5ea1209c6151f72dddf970769e694b84d68f18d159ed8b861670e518529daaeb",
+        "c2ed65468c6cb937c2ea3a675cb68fa0b40f6f60aa8fb8ea7b6073656f32fc79",
+        "842b20766dfef0057e3aa506176f03fd41c9a679a4b7f7da09ab8a16c32255ba",
+        "9b007ec6c35b0cdbb443af5bdc5892c2d257df05ec1cc1ef3822ed793408ff92",
+        "4ed411b8e752d537f8b7852a9133bfef3ac28111f3ce901af0054d0b3e6b56bc",
+        "9349103ed4a30d0593befcb6490316219ecdc0403bace9643743dbf0c911054f",
+        "9c69caf21ff24494a65892811837a2468d302c10c60805309fd09702a2bbc434",
+        "8d634119460ceeaec9e7d72e37cee73cf01897ae47c41ae282bc62056e6479fb",
+        "28f3d0dc212e04c3d767b5b42674b70768ea213d933f4ac95232ec3b3e8c6fc8",
+        "34588ef07979f1c0131b207b1feaa82e2e67a8b8b73e3381e296ee96899b72a9",
+        "6fa72ef5b4b3a2744eb8cc8e4288612f99b62d56df619d249d7911f386caf0a2"
+      ],
+      "intermediates": {},
+      "outputs": {
+        "ke1": "02d887c1dd5540871faf86d349b4112f595bd448d77bc67b3668b0301c4c84a1889c69caf21ff24494a65892811837a2468d302c10c60805309fd09702a2bbc43403b7d4ddfeb581f7fcc3cf385c3882eec68e0e13dd714bdffcac0a7333e7473e64",
+        "ke2": "02bdc1076b7ceb8f696d435c7d35c21357dcc984b3b406ba1fab15a65fd6f7b35c28f3d0dc212e04c3d767b5b42674b70768ea213d933f4ac95232ec3b3e8c6fc83b913c953ff5a492962a8c26e68de0c7fe264fdf4a9514359050d775900b700d4786ceacf823e130ccee617aa987d8085d161291c75aba103d51974ae3349a605f1991dede1453920944fa639723e83e0528f3d744bd6896d017849d0ea5849d146fa72ef5b4b3a2744eb8cc8e4288612f99b62d56df619d249d7911f386caf0a203b40b80701f300b727dfe3b38291b7026b994e5a930f36cb1906136a17af94d653ddcfa6a05463c0f5bf8a3c507a7ed3e8165b578abb86efdec0c3ce16e42d6d1"
+      },
+      "expect": "reject",
+      "error": "AuthFailed"
+    },
+    {
+      "id": "opaque-s1-login-wrong-client-identity",
+      "description": "The client finishes with another client_identity",
+      "inputs": {
+        "client_identity": "b6714564d42e6382bae9ab95fca3adc6",
+        "server_identity": "6172672d766563746f72732e6578616d706c65",
+        "credential_identifier": "b6714564d42e6382bae9ab95fca3adc6fb726daf3016e8b817bb7fa43c2bceca",
+        "context": "000000156172672f53312f6f70617175652f636f6e74657874",
+        "registration_upload": "0323f40bf9991a84c1258881e4f8180802cd22793e446ae0816ec0204ccc79e24f05213deeb79a06bea21d07abc85b793a0e6b3f889683a6ca157cf62ee4bc24cb9b007ec6c35b0cdbb443af5bdc5892c2d257df05ec1cc1ef3822ed793408ff92278608f28ee00347e3ba42a77f5870b411549d18839e9b80f7ece30949960b7d",
+        "password": "correct horse battery staple",
+        "client_finish_identity": "b2f83bbb61ba9288ffcebe313a531689",
+        "server_credential_identifier": "b6714564d42e6382bae9ab95fca3adc6fb726daf3016e8b817bb7fa43c2bceca"
+      },
+      "randomness": [
+        "f7e143c2692e765f70ea1fce0ac267c38b5490f8d35d8b76bb6f59f3f5ca79d7",
+        "5ea1209c6151f72dddf970769e694b84d68f18d159ed8b861670e518529daaeb",
+        "c2ed65468c6cb937c2ea3a675cb68fa0b40f6f60aa8fb8ea7b6073656f32fc79",
+        "842b20766dfef0057e3aa506176f03fd41c9a679a4b7f7da09ab8a16c32255ba",
+        "9b007ec6c35b0cdbb443af5bdc5892c2d257df05ec1cc1ef3822ed793408ff92",
+        "8d311d147bc0381f07de1a572317f31769ea1253de7e430f233a0b33074fa546",
+        "44c6fe8ac81610465774a3bc326b557d5a038de0cbaa619b06fcaaea24b38835",
+        "a16d7bc7302d100360e410039eaa1856cb49d6180d6eaa97250491b5992745ff",
+        "061b4a83392c602379e250cc02a40df6f354d2f79051cfaf88c620c3b88510eb",
+        "f96093cc4c92d828909d31409de7b740f0f332fe69349a121a89ea305c9c01bc",
+        "a4801614629849c3db385dae921e32d0d527a7696f32dad90e5813ff6e4c61b1",
+        "b2e2d071e4df6a19e93c5063b741606e5423278b3a2ad431ac948b44ae2c8c8a"
+      ],
+      "intermediates": {},
+      "outputs": {
+        "ke1": "030ba87943672a799cc83877188c9830fcd1c47d4c007397636aab964aa3051a9ca16d7bc7302d100360e410039eaa1856cb49d6180d6eaa97250491b5992745ff02ab621381be4ec275a277910582a1d6611d8ce4c5b8b271e0a76802ff35d772c8",
+        "ke2": "036adfb7df39fe5529109c8195aa80dbf3e27f58b716b915a215534d57485d9d44f96093cc4c92d828909d31409de7b740f0f332fe69349a121a89ea305c9c01bc517e2fcdd3e7fd3c5fea2190a7a85ae326d26a16e6c2bc8ab594c783e099a5f671248a38d6ada8cd542b21e36431b1dbff42a77a4f09b27db61fffa8ad72ca7e659ac40de70155a0b13972dac90b53fa5f7eb1122864dd1e9e4bc2217466fb9ac6b2e2d071e4df6a19e93c5063b741606e5423278b3a2ad431ac948b44ae2c8c8a0312b1db7b24484bcc9ef653d035c004d45a45c4fe75e307a9d32a3e40ee89adcbe4dc327e443493dbd64e6e2fba3c962a7f0777a211804990d992ae99b54eda4e"
+      },
+      "expect": "reject",
+      "error": "AuthFailed"
+    },
+    {
+      "id": "opaque-s1-login-old-record-new-credential",
+      "description": "The record registered under one credential identifier, served under a new one",
+      "inputs": {
+        "client_identity": "b6714564d42e6382bae9ab95fca3adc6",
+        "server_identity": "6172672d766563746f72732e6578616d706c65",
+        "credential_identifier": "b6714564d42e6382bae9ab95fca3adc6fb726daf3016e8b817bb7fa43c2bceca",
+        "context": "000000156172672f53312f6f70617175652f636f6e74657874",
+        "registration_upload": "0323f40bf9991a84c1258881e4f8180802cd22793e446ae0816ec0204ccc79e24f05213deeb79a06bea21d07abc85b793a0e6b3f889683a6ca157cf62ee4bc24cb9b007ec6c35b0cdbb443af5bdc5892c2d257df05ec1cc1ef3822ed793408ff92278608f28ee00347e3ba42a77f5870b411549d18839e9b80f7ece30949960b7d",
+        "password": "correct horse battery staple",
+        "client_finish_identity": "b6714564d42e6382bae9ab95fca3adc6",
+        "server_credential_identifier": "b6714564d42e6382bae9ab95fca3adc6d72e481ce49da3ebe79276795075a064"
+      },
+      "randomness": [
+        "f7e143c2692e765f70ea1fce0ac267c38b5490f8d35d8b76bb6f59f3f5ca79d7",
+        "5ea1209c6151f72dddf970769e694b84d68f18d159ed8b861670e518529daaeb",
+        "c2ed65468c6cb937c2ea3a675cb68fa0b40f6f60aa8fb8ea7b6073656f32fc79",
+        "842b20766dfef0057e3aa506176f03fd41c9a679a4b7f7da09ab8a16c32255ba",
+        "9b007ec6c35b0cdbb443af5bdc5892c2d257df05ec1cc1ef3822ed793408ff92",
+        "471c5ef2ba74263726932c7c8068b514121f37ad1355fd8d28a80f667b763b08",
+        "cb0a59e3dc1de1af0246361ee8062d2e8e1570dc16e7cb5f9eba641947b07bd1",
+        "9e577aac7b11662e68cb8ee33aa763af39b79631c74b19b134e001b583e675a0",
+        "cc7d4d156dd268f1bc628d28f833e4c9cd5c87901499369206a9cf13d52040d1",
+        "156702b4790eed2678e42245d9f2aff287e0300a17f5682b9611b316ea0055cb",
+        "2e974262a11dcdc0d4209aaee1a8a47772d7cbc2aa091dfdc73be49cb6c57f89",
+        "c3eee91a88a928fde2279e4ce4728d85a748f5056fccb13a94ee6552dc81f5d7"
+      ],
+      "intermediates": {},
+      "outputs": {
+        "ke1": "02c06940114d7353d69cf531fcd20b33c3affb6c39bba12c71bbb7195024e0f8ff9e577aac7b11662e68cb8ee33aa763af39b79631c74b19b134e001b583e675a003d01c7f353d58e6821334457a5f6ff50c7896b2642766a6d77e28b30436ec64f3",
+        "ke2": "027779d1a47a415e1ec8d755de4867c2bbe6c5a48596f449eb9f2b22342c23c2a1156702b4790eed2678e42245d9f2aff287e0300a17f5682b9611b316ea0055cb5fadf797a664df87cd7bf6e5d241c9f991da0c60b0281b6ccbcfbb243fe45544206a72bf8134e37a9621583a4552237ee10709e5cefd406b8695cbcad2a64d8b4c987ee2bbd97b1e6cf492ad8ddf9128d25917cc1e461f613adfefe83723da0a54c3eee91a88a928fde2279e4ce4728d85a748f5056fccb13a94ee6552dc81f5d703723476757f16675faf09f8d9ba2f308b56959d75a6020a72c1c5bca6af76db30613e26b450b12ec0fc9b4e4a9dbd62928e257a2c5bab2a93bfb899373d4beea5"
+      },
+      "expect": "reject",
+      "error": "AuthFailed"
+    }
+  ]
+}

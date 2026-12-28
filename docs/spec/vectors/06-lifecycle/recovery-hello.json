@@ -1,0 +1,100 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "06-lifecycle.md",
+  "section": "2.6",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "3be5021378caa0cc682b01f19747347e6eb77243"
+  },
+  "vectors": [
+    {
+      "id": "recovery-hello-001",
+      "description": "Kit path, signed by DK_sig and RK_sig",
+      "inputs": {
+        "server_identity": "arg-vectors.example",
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "device_id": "a9b2fc9321050a33c8f8ec1bf83d9f2d",
+        "candidate_key": "041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b82",
+        "rk_sig_pk": "047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b",
+        "login_nonce": "ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6",
+        "created_at": "1798761600000"
+      },
+      "randomness": [],
+      "intermediates": {
+        "tbs": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b8201b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0bada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6000001a2ce8bd400"
+      },
+      "outputs": {
+        "kit_key_hash": "b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0b",
+        "device_signature": "0bab2ebdd34dd728272924f80f8de08e8ebdbfa3cc535865c117193c4bb7c73444b530de59f3e9a429d7e0011e6f4e41c54370e023e9acc332db56bedfd24dad",
+        "kit_signature": "d03390555d40c706e6cbb5001018a5b273e39867d822853132babb2b16e9ac88799de14f6f325a1b1dc13465f049dc2578d15c3746ddd2ffb2315309fd313812",
+        "encoding": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b8201b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0bada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6000001a2ce8bd4000bab2ebdd34dd728272924f80f8de08e8ebdbfa3cc535865c117193c4bb7c73444b530de59f3e9a429d7e0011e6f4e41c54370e023e9acc332db56bedfd24dad01d03390555d40c706e6cbb5001018a5b273e39867d822853132babb2b16e9ac88799de14f6f325a1b1dc13465f049dc2578d15c3746ddd2ffb2315309fd313812"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "recovery-hello-002",
+      "description": "Designee path: no kit_key_hash, no kit_signature",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {
+        "tbs": "00010002000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b8200ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6000001a2ce8bd400"
+      },
+      "outputs": {
+        "device_signature": "986156b7746b707db73ee2403df4bbe889fef3ad878271dd60605067eb25325853703e09d15d751e0abb504ec531cf715a23ebd4c44dc5b5b367a520310ae7d6",
+        "encoding": "00010002000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b8200ada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6000001a2ce8bd400986156b7746b707db73ee2403df4bbe889fef3ad878271dd60605067eb25325853703e09d15d751e0abb504ec531cf715a23ebd4c44dc5b5b367a520310ae7d600"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "recovery-hello-003",
+      "description": "kit_signature made over another login_nonce (H2)",
+      "inputs": {
+        "rk_sig_pk": "047029a32d2ebec10ee6e2f91ec951f4fe8b274eedbdc3b7045bd9401ff8a8c0c3562f94cbc23a8ceed4656bddd33e71bcfa46a3548eca80852632a402b72d401b",
+        "encoding": "00010001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b8201b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0bada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6000001a2ce8bd4000bab2ebdd34dd728272924f80f8de08e8ebdbfa3cc535865c117193c4bb7c73444b530de59f3e9a429d7e0011e6f4e41c54370e023e9acc332db56bedfd24dad014b1b54e9bd8a81f5e5eba0c44d3b2262eeb0a2a87e00478e6831546a4f4a925415850e2ae10e4a6926270ed02fe77b2029c10296a714fa2357a0fe6c99a0a903"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    },
+    {
+      "id": "recovery-hello-004",
+      "description": "Unlisted path 0x0003",
+      "inputs": {
+        "encoding": "00010003000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b8201b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0bada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6000001a2ce8bd4000bab2ebdd34dd728272924f80f8de08e8ebdbfa3cc535865c117193c4bb7c73444b530de59f3e9a429d7e0011e6f4e41c54370e023e9acc332db56bedfd24dad01d03390555d40c706e6cbb5001018a5b273e39867d822853132babb2b16e9ac88799de14f6f325a1b1dc13465f049dc2578d15c3746ddd2ffb2315309fd313812"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "recovery-hello-005",
+      "description": "Unlisted path 0x0000",
+      "inputs": {
+        "encoding": "00010000000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b8201b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0bada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6000001a2ce8bd4000bab2ebdd34dd728272924f80f8de08e8ebdbfa3cc535865c117193c4bb7c73444b530de59f3e9a429d7e0011e6f4e41c54370e023e9acc332db56bedfd24dad01d03390555d40c706e6cbb5001018a5b273e39867d822853132babb2b16e9ac88799de14f6f325a1b1dc13465f049dc2578d15c3746ddd2ffb2315309fd313812"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "recovery-hello-006",
+      "description": "Designee path carrying the kit fields (H1)",
+      "inputs": {
+        "encoding": "00010002000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc6a9b2fc9321050a33c8f8ec1bf83d9f2d041fef557ebaac7ca35cadfea9dd5b57f46f118efef66a623d65f344a16f041df5092caefe6cb60643dfaf03a1a4a81d2187df667ff2be86fb45c3b7259c4b6b8201b3d81d69c319f23424f3e4de34b1cbe44612c8d3974df621ef6f1fc0edc27c0bada3150673c6c0e13882f4c5ff648db7ddfd74425883a9dab8cad10439932bd6000001a2ce8bd4005f90c2c1523ade5bd1795621e79203d069f69ecd36c6442333646b6c699b600a2c6d2e96a5bf14e881972e07b67f271bfd340453769f638444885f146c7107dc01f8c0f2275cd196bbc0700ffb85b4339bf95afb83c865264ad48cd95f5c5dce80053756a8caa8414c16970fbbac24e0369fc81b29cd789ed6b81f8f35adcd532b"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Integrity"
+    }
+  ]
+}

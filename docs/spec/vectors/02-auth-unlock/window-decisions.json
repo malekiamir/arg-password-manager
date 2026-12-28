@@ -1,0 +1,161 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "02-auth-unlock.md",
+  "section": "3.9",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "11a5d7c6349d187ba639612ae8aeef0a5d309837"
+  },
+  "vectors": [
+    {
+      "id": "window-decisions-001",
+      "description": "One day in",
+      "inputs": {
+        "now": "1798848000000",
+        "issued_at": "1798761600000",
+        "not_after": "1799971200000",
+        "clock_hwm": "1798761600000",
+        "w_current": "1209600000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "result": "accept"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "window-decisions-002",
+      "description": "The last millisecond",
+      "inputs": {
+        "now": "1799971199999",
+        "issued_at": "1798761600000",
+        "not_after": "1799971200000",
+        "clock_hwm": "1798761600000",
+        "w_current": "1209600000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "result": "accept"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "window-decisions-003",
+      "description": "now = not_after",
+      "inputs": {
+        "now": "1799971200000",
+        "issued_at": "1798761600000",
+        "not_after": "1799971200000",
+        "clock_hwm": "1798761600000",
+        "w_current": "1209600000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "WindowExpired"
+    },
+    {
+      "id": "window-decisions-004",
+      "description": "W_current shortened to 2 days",
+      "inputs": {
+        "now": "1799020800000",
+        "issued_at": "1798761600000",
+        "not_after": "1799971200000",
+        "clock_hwm": "1798761600000",
+        "w_current": "172800000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "WindowExpired"
+    },
+    {
+      "id": "window-decisions-005",
+      "description": "W_current = 0: off",
+      "inputs": {
+        "now": "1798848000000",
+        "issued_at": "1798761600000",
+        "not_after": "1799971200000",
+        "clock_hwm": "1798761600000",
+        "w_current": "0"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "WindowExpired"
+    },
+    {
+      "id": "window-decisions-006",
+      "description": "now + T_skew = clock_hwm",
+      "inputs": {
+        "now": "1798848000000",
+        "issued_at": "1798761600000",
+        "not_after": "1799971200000",
+        "clock_hwm": "1798848300000",
+        "w_current": "1209600000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "result": "accept"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "window-decisions-007",
+      "description": "now + T_skew = issued_at",
+      "inputs": {
+        "now": "1798761300000",
+        "issued_at": "1798761600000",
+        "not_after": "1799971200000",
+        "clock_hwm": "1798761600000",
+        "w_current": "1209600000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "result": "accept"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "window-decisions-008",
+      "description": "now + T_skew one before issued_at",
+      "inputs": {
+        "now": "1798761299999",
+        "issued_at": "1798761600000",
+        "not_after": "1799971200000",
+        "clock_hwm": "1798761600000",
+        "w_current": "1209600000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "ClockRollback"
+    },
+    {
+      "id": "window-decisions-009",
+      "description": "now one day behind clock_hwm",
+      "inputs": {
+        "now": "1798934400000",
+        "issued_at": "1798761600000",
+        "not_after": "1799971200000",
+        "clock_hwm": "1799020800000",
+        "w_current": "1209600000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "ClockRollback"
+    }
+  ]
+}

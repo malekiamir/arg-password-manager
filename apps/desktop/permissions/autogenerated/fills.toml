@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-fills"
+description = "Enables the fills command without any pre-configured scope."
+commands.allow = ["fills"]
+
+[[permission]]
+identifier = "deny-fills"
+description = "Denies the fills command without any pre-configured scope."
+commands.deny = ["fills"]

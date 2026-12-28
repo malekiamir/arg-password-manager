@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-answer-limit"
+description = "Enables the answer_limit command without any pre-configured scope."
+commands.allow = ["answer_limit"]
+
+[[permission]]
+identifier = "deny-answer-limit"
+description = "Denies the answer_limit command without any pre-configured scope."
+commands.deny = ["answer_limit"]

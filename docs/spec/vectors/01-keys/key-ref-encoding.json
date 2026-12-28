@@ -1,0 +1,250 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "01-keys.md",
+  "section": "2.3",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7a9195183922fbedbfbe9fe85f7d5e48b115516b"
+  },
+  "vectors": [
+    {
+      "id": "key-ref-account-key",
+      "description": "KeyRef of class 0x0001",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0001b6714564d42e6382bae9ab95fca3adc600000001"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "key-ref-user",
+      "description": "KeyRef of class 0x0002",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0002b6714564d42e6382bae9ab95fca3adc6"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "key-ref-device-key",
+      "description": "KeyRef of class 0x0003",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0003b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded853e863282b07a92c622beef160dc7c8653ff40a99863797822c2845d1916a05"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "key-ref-recovery-key",
+      "description": "KeyRef of class 0x0004",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0004b6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117f813e6e3a9f5a88e6374322057ac1123435939ad3c738d0cc639b943c54d2814"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "key-ref-user-key",
+      "description": "KeyRef of class 0x0005",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0005b6714564d42e6382bae9ab95fca3adc600000001651460c4aa2086742c3bc084cce46b61102fae8778a8f43b4b3eb3801ebe5b32"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "key-ref-vault-key",
+      "description": "KeyRef of class 0x0006",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0006e0fa6bc5eea85668c9953e4b0c82354d00000001"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "key-ref-group-key",
+      "description": "KeyRef of class 0x0011",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0011e1d92ce484fcc8c352a6fd5b2dc7ca8a08fd5cf0605cfcb136a511376b2231a700000001a7f2d5aee75d76167e6f7094273ef0496fdb213172e523fe30ca714301d53635"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "key-ref-item-key",
+      "description": "KeyRef of class 0x0020",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00200001b6714564d42e6382bae9ab95fca3adc6e0fa6bc5eea85668c9953e4b0c82354d4b25d1ed4bfdbfe96fe45d8be2b0455b00000001"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "key-ref-cache-key",
+      "description": "KeyRef of class 0x0021",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "0021b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "wrap-context-0001",
+      "description": "WrapContext of kind 0x0001",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00010001b6714564d42e6382bae9ab95fca3adc6000000010003b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded853e863282b07a92c622beef160dc7c8653ff40a99863797822c2845d1916a05"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "wrap-context-0002",
+      "description": "WrapContext of kind 0x0002",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00020001b6714564d42e6382bae9ab95fca3adc6000000010002b6714564d42e6382bae9ab95fca3adc6"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "wrap-context-0003",
+      "description": "WrapContext of kind 0x0003",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00030001b6714564d42e6382bae9ab95fca3adc6000000010001b6714564d42e6382bae9ab95fca3adc600000002"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "wrap-context-0004",
+      "description": "WrapContext of kind 0x0004",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00040001b6714564d42e6382bae9ab95fca3adc6000000010004b6714564d42e6382bae9ab95fca3adc625e1a140a50a65a336894c1bd18cd117f813e6e3a9f5a88e6374322057ac1123435939ad3c738d0cc639b943c54d2814"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "wrap-context-0005",
+      "description": "WrapContext of kind 0x0005",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00050001b6714564d42e6382bae9ab95fca3adc6000000010005e846ded6174b7b0c744ecb224750de97000000017bb4990c92d30e0c4e3f67df0f5b5d4667d81bf35345cc9fa5fe15c23d59010e"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "wrap-context-0006",
+      "description": "WrapContext of kind 0x0006",
+      "inputs": {},
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "encoding": "00060006e0fa6bc5eea85668c9953e4b0c82354d000000010001b6714564d42e6382bae9ab95fca3adc600000001"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "key-ref-unknown-class",
+      "description": "key_class 0x0007 is unlisted",
+      "inputs": {
+        "encoding": "0007b6714564d42e6382bae9ab95fca3adc600000001"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "key-ref-generation-0",
+      "description": "AccountKeyRef with generation 0",
+      "inputs": {
+        "encoding": "0001b6714564d42e6382bae9ab95fca3adc600000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "key-ref-zero-id",
+      "description": "AccountKeyRef with a zero user_id",
+      "inputs": {
+        "encoding": "00010000000000000000000000000000000000000001"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "key-ref-truncated",
+      "description": "Last byte missing",
+      "inputs": {
+        "encoding": "0001b6714564d42e6382bae9ab95fca3adc6000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "key-ref-trailing",
+      "description": "One byte after the structure",
+      "inputs": {
+        "encoding": "0001b6714564d42e6382bae9ab95fca3adc60000000100"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "wrap-context-unknown-kind",
+      "description": "wrap_kind 0x00FF is unlisted",
+      "inputs": {
+        "encoding": "00ff0001b6714564d42e6382bae9ab95fca3adc6000000010003b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded853e863282b07a92c622beef160dc7c8653ff40a99863797822c2845d1916a05"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "UnknownType"
+    }
+  ]
+}

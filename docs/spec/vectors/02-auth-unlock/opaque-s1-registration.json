@@ -1,0 +1,58 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "02-auth-unlock.md",
+  "section": "3.1",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7a9195183922fbedbfbe9fe85f7d5e48b115516b"
+  },
+  "vectors": [
+    {
+      "id": "opaque-s1-registration-001",
+      "description": "ARG-S1 registration with Argon2id; randomness: server setup, then the client",
+      "inputs": {
+        "password": "correct horse battery staple",
+        "password_input": "b6714564d42e6382bae9ab95fca3adc6000000136172672d766563746f72732e6578616d706c650000001c636f727265637420686f727365206261747465727920737461706c65",
+        "client_identity": "b6714564d42e6382bae9ab95fca3adc6",
+        "server_identity": "6172672d766563746f72732e6578616d706c65",
+        "credential_identifier": "b6714564d42e6382bae9ab95fca3adc6fb726daf3016e8b817bb7fa43c2bceca"
+      },
+      "randomness": [
+        "f7e143c2692e765f70ea1fce0ac267c38b5490f8d35d8b76bb6f59f3f5ca79d7",
+        "5ea1209c6151f72dddf970769e694b84d68f18d159ed8b861670e518529daaeb",
+        "c2ed65468c6cb937c2ea3a675cb68fa0b40f6f60aa8fb8ea7b6073656f32fc79",
+        "842b20766dfef0057e3aa506176f03fd41c9a679a4b7f7da09ab8a16c32255ba",
+        "9b007ec6c35b0cdbb443af5bdc5892c2d257df05ec1cc1ef3822ed793408ff92"
+      ],
+      "intermediates": {
+        "server_public_key": "03df58516eb00d0fc15e491bcabbadcbc87d5e8613b250d4445cb54e47271f29e3"
+      },
+      "outputs": {
+        "registration_request": "021a4e396bafe89dac3708b0c3e62da49f0087a456fdd58a816efaa9179eadbf7e",
+        "registration_response": "02afac50bc9b9010665dee8f523795625b3ec3f6b9909527ef07035dd29b0b4f4e03df58516eb00d0fc15e491bcabbadcbc87d5e8613b250d4445cb54e47271f29e3",
+        "registration_upload": "0323f40bf9991a84c1258881e4f8180802cd22793e446ae0816ec0204ccc79e24f05213deeb79a06bea21d07abc85b793a0e6b3f889683a6ca157cf62ee4bc24cb9b007ec6c35b0cdbb443af5bdc5892c2d257df05ec1cc1ef3822ed793408ff92278608f28ee00347e3ba42a77f5870b411549d18839e9b80f7ece30949960b7d",
+        "export_key": "a529e07ac0a224d42b5b07b78f7174653ade6bc432f3eaaa6b5b431874b72a96"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "opaque-s1-registration-truncated-upload",
+      "description": "registration_upload one byte short",
+      "inputs": {
+        "password": "correct horse battery staple",
+        "password_input": "b6714564d42e6382bae9ab95fca3adc6000000136172672d766563746f72732e6578616d706c650000001c636f727265637420686f727365206261747465727920737461706c65",
+        "client_identity": "b6714564d42e6382bae9ab95fca3adc6",
+        "server_identity": "6172672d766563746f72732e6578616d706c65",
+        "credential_identifier": "b6714564d42e6382bae9ab95fca3adc6fb726daf3016e8b817bb7fa43c2bceca",
+        "registration_upload": "0323f40bf9991a84c1258881e4f8180802cd22793e446ae0816ec0204ccc79e24f05213deeb79a06bea21d07abc85b793a0e6b3f889683a6ca157cf62ee4bc24cb9b007ec6c35b0cdbb443af5bdc5892c2d257df05ec1cc1ef3822ed793408ff92278608f28ee00347e3ba42a77f5870b411549d18839e9b80f7ece30949960b"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}

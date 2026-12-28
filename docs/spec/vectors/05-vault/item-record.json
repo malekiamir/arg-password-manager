@@ -1,0 +1,171 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "05-vault.md",
+  "section": "2.2",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "027398bf2fd5b49b182ed19ffbc92d6a79ed9edb"
+  },
+  "vectors": [
+    {
+      "id": "item-record-001",
+      "description": "A login with a URL rule, a TOTP, a tag and a hidden custom field",
+      "inputs": {
+        "record": "00010001000000074578616d706c6500000011616c696365406578616d706c652e636f6d0000001c636f727265637420686f727365206261747465727920737461706c65000000190000001368747470733a2f2f6578616d706c652e636f6d000101000000145fc3c7c8291ae62fe564348e3fe3aeae22ebad750001060000001e000000074578616d706c6500000011616c696365406578616d706c652e636f6d000000000000000800000004776f726b000000110000000350494e0002000000043132333400"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "item_type": 1,
+        "title": "Example"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "item-record-002",
+      "description": "A TOTP item with a 10-byte secret, the smallest allowed (rule 2)",
+      "inputs": {
+        "record": "000100020000000b4578616d706c65203246410000000a5fc3c7c8291ae62fe5640001060000001e000000074578616d706c6500000011616c696365406578616d706c652e636f6d00000000000000000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "item_type": 2,
+        "title": "Example 2FA",
+        "totp_secret": "5fc3c7c8291ae62fe564"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "item-record-003",
+      "description": "A note item: the text is `notes`",
+      "inputs": {
+        "record": "000100030000000557692d466900000021546865206775657374206e6574776f726b20697320226172672d6775657374222e000000000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "item_type": 3,
+        "title": "Wi-Fi"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "item-record-004",
+      "description": "A TOTP secret of 9 bytes, under the 10-byte minimum",
+      "inputs": {
+        "record": "000100020000000b4578616d706c6520324641000000095fc3c7c8291ae62fe50001060000001e000000074578616d706c6500000011616c696365406578616d706c652e636f6d00000000000000000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "item-record-005",
+      "description": "schema 0x0002, which this client does not know (2.2: UnsupportedSchema, not Malformed)",
+      "inputs": {
+        "record": "00020001000000074578616d706c6500000011616c696365406578616d706c652e636f6d0000001c636f727265637420686f727365206261747465727920737461706c65000000190000001368747470733a2f2f6578616d706c652e636f6d000101000000145fc3c7c8291ae62fe564348e3fe3aeae22ebad750001060000001e000000074578616d706c6500000011616c696365406578616d706c652e636f6d000000000000000800000004776f726b000000110000000350494e0002000000043132333400"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "UnsupportedSchema"
+    },
+    {
+      "id": "item-record-006",
+      "description": "An unlisted item_type 0x0005",
+      "inputs": {
+        "record": "00010005000000074578616d706c6500000011616c696365406578616d706c652e636f6d0000001c636f727265637420686f727365206261747465727920737461706c65000000190000001368747470733a2f2f6578616d706c652e636f6d000101000000145fc3c7c8291ae62fe564348e3fe3aeae22ebad750001060000001e000000074578616d706c6500000011616c696365406578616d706c652e636f6d000000000000000800000004776f726b000000110000000350494e0002000000043132333400"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "item-record-007",
+      "description": "An unlisted match_mode 0x0004",
+      "inputs": {
+        "record": "00010001000000074578616d706c6500000011616c696365406578616d706c652e636f6d0000001c636f727265637420686f727365206261747465727920737461706c65000000190000001368747470733a2f2f6578616d706c652e636f6d000401000000145fc3c7c8291ae62fe564348e3fe3aeae22ebad750001060000001e000000074578616d706c6500000011616c696365406578616d706c652e636f6d000000000000000800000004776f726b000000110000000350494e0002000000043132333400"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "item-record-008",
+      "description": "An unlisted TOTP algorithm 0x0004",
+      "inputs": {
+        "record": "00010001000000074578616d706c6500000011616c696365406578616d706c652e636f6d0000001c636f727265637420686f727365206261747465727920737461706c65000000190000001368747470733a2f2f6578616d706c652e636f6d000101000000145fc3c7c8291ae62fe564348e3fe3aeae22ebad750004060000001e000000074578616d706c6500000011616c696365406578616d706c652e636f6d000000000000000800000004776f726b000000110000000350494e0002000000043132333400"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "item-record-009",
+      "description": "An unlisted CustomField.kind 0x0004",
+      "inputs": {
+        "record": "00010001000000074578616d706c6500000011616c696365406578616d706c652e636f6d0000001c636f727265637420686f727365206261747465727920737461706c65000000190000001368747470733a2f2f6578616d706c652e636f6d000101000000145fc3c7c8291ae62fe564348e3fe3aeae22ebad750001060000001e000000074578616d706c6500000011616c696365406578616d706c652e636f6d000000000000000800000004776f726b000000110000000350494e0004000000043132333400"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "item-record-010",
+      "description": "A directory entry (item_type 0x0004) in a personal vault (rule 7)",
+      "inputs": {
+        "record": "0001000400000005416c6963650001b6714564d42e6382bae9ab95fca3adc600000005416c69636500000011616c696365406578616d706c652e636f6d00000000000000000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "item-record-011",
+      "description": "A notice payload (2.7) with an unlisted reason 0x0003",
+      "inputs": {
+        "payload": "000a000300000010b6714564d42e6382bae9ab95fca3adc600000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    },
+    {
+      "id": "item-record-012",
+      "description": "The item with the names of the user's devices (rule 8). The second one was taken back",
+      "inputs": {
+        "record": "000100030000000c446576696365206e616d657300000029417267206b6565707320746865206e616d6573206f6620796f7572206465766963657320686572652e00000014000000106172673a6465766963652d6e616d65730000005f00000020356337353562643264653932636162646439346163623136303133373734633600010000000000000020363630326434336137393835363034633632366161633364383337356464656400010000000b576f726b206c6170746f7000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "item_type": 3,
+        "title": "Device names",
+        "tag": "arg:device-names",
+        "names": {
+          "5c755bd2de92cabdd94acb16013774c6": "",
+          "6602d43a7985604c626aac3d8375dded": "Work laptop"
+        }
+      },
+      "expect": "accept"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+[package]
+name = "arg-channel"
+version = "0.1.0"
+description = "The encrypted channel between Arg's browser extension and the desktop app (docs/spec/08-extension.md), built for both from one source"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# Opens the handshakes to the generator of docs/spec/vectors/08-extension. Never enabled by the apps.
+test-vectors = []
+# Lists the channel's keys, masked, for the lock scan (src/scan.rs). Never enabled by the apps.
+lock-scan = []
+
+# No cipher suite, no generator of the operating system and no `std` feature that a browser lacks:
+# the same code runs in the extension's WebAssembly module (docs/DECISIONS.md M3-26).
+[dependencies]
+arg-proto = { path = "../arg-proto", default-features = false }
+# Only the Noise state machine. The primitives come from the crates below (src/noise.rs).
+snow = { version = "=0.10.3", default-features = false }
+curve25519-dalek = { version = "=5.1.0", default-features = false, features = ["zeroize"] }
+chacha20poly1305 = { version = "=0.11.0", default-features = false, features = ["zeroize"] }
+sha2 = { version = "=0.11.1", default-features = false, features = ["zeroize"] }
+hkdf = { version = "=0.13.0", default-features = false }
+subtle = { version = "=2.6.1", default-features = false }
+zeroize = { version = "=1.9.1", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+arg-crypto = { path = "../arg-crypto" }
+serde_json = { version = "=1.0.157", default-features = false, features = ["std"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"

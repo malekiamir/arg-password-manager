@@ -1,0 +1,131 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "05-vault.md",
+  "section": "2.6",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "70d3696f758fca45a23f418fef6534f4f4520054"
+  },
+  "vectors": [
+    {
+      "id": "vault-key-chain-001",
+      "description": "A walk from VK_3 to VK_1: chain_wrap_3 opens VK_2, chain_wrap_2 opens VK_1, each checked against its vk_commit",
+      "inputs": {
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "vk_3": "3e79a5f1d821b87c1fcb32cdae3a3994fb1a76e6216d35dc74d1dc56b59fa3ab",
+        "vk_commit_1": "8b92f6a6ce3a2a82f515783db61fc6b1ddca6bf6697f3aac9c8780c1d70e9f66",
+        "vk_commit_2": "d5f4350dfe776c3faf2e7d96073157ce5f6ac851d7afd032eca97836bcae3897",
+        "vk_commit_3": "c6e814ef0aac0e2c449ac45f22688ab3d8845cd4407ca332bd64c5a769e8d5db",
+        "vk_1": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862",
+        "vk_2": "a805df89c18b03b56a53d840e222c720123042dce4774ca2165f8213e7c33dae"
+      },
+      "randomness": [
+        "32af27162fa4a52f092b5466220c12f71148d9e95747fe92",
+        "80d9844af1ff4e7eb00b1a8626adc4fa69ddefe70b33ded6"
+      ],
+      "intermediates": {
+        "context_2": "00070006e0fa6bc5eea85668c9953e4b0c82354d000000010006e0fa6bc5eea85668c9953e4b0c82354d00000002",
+        "context_3": "00070006e0fa6bc5eea85668c9953e4b0c82354d000000020006e0fa6bc5eea85668c9953e4b0c82354d00000003"
+      },
+      "outputs": {
+        "chain_wrap_2": "32af27162fa4a52f092b5466220c12f71148d9e95747fe92130e45552232edc79a6145ff431e0dda882a937f239ed7ca65ab661835556c51e83fdc060051866601ebb3fc563d261f",
+        "chain_wrap_3": "80d9844af1ff4e7eb00b1a8626adc4fa69ddefe70b33ded6de3fe591572157740299ec14080ed27b30cf776090a0fdaf97653dfaa576f7a7733cd6175963e33d6652a7b638be5e03",
+        "vk_2": "a805df89c18b03b56a53d840e222c720123042dce4774ca2165f8213e7c33dae",
+        "vk_1": "cb5c9a883379ae0c621aed18075bdea6b2ce1585c173a45e9ab92e7883690862"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "vault-key-chain-002",
+      "description": "chain_wrap_3 opened with the older version = 1",
+      "inputs": {
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "vk_3": "3e79a5f1d821b87c1fcb32cdae3a3994fb1a76e6216d35dc74d1dc56b59fa3ab",
+        "vk_commit_1": "8b92f6a6ce3a2a82f515783db61fc6b1ddca6bf6697f3aac9c8780c1d70e9f66",
+        "vk_commit_2": "d5f4350dfe776c3faf2e7d96073157ce5f6ac851d7afd032eca97836bcae3897",
+        "vk_commit_3": "c6e814ef0aac0e2c449ac45f22688ab3d8845cd4407ca332bd64c5a769e8d5db",
+        "change": "the older version = 1",
+        "chain_wrap_3": "80d9844af1ff4e7eb00b1a8626adc4fa69ddefe70b33ded6de3fe591572157740299ec14080ed27b30cf776090a0fdaf97653dfaa576f7a7733cd6175963e33d6652a7b638be5e03"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "vault-key-chain-003",
+      "description": "chain_wrap_3 opened with the newer version = 4",
+      "inputs": {
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "vk_3": "3e79a5f1d821b87c1fcb32cdae3a3994fb1a76e6216d35dc74d1dc56b59fa3ab",
+        "vk_commit_1": "8b92f6a6ce3a2a82f515783db61fc6b1ddca6bf6697f3aac9c8780c1d70e9f66",
+        "vk_commit_2": "d5f4350dfe776c3faf2e7d96073157ce5f6ac851d7afd032eca97836bcae3897",
+        "vk_commit_3": "c6e814ef0aac0e2c449ac45f22688ab3d8845cd4407ca332bd64c5a769e8d5db",
+        "change": "the newer version = 4",
+        "chain_wrap_3": "80d9844af1ff4e7eb00b1a8626adc4fa69ddefe70b33ded6de3fe591572157740299ec14080ed27b30cf776090a0fdaf97653dfaa576f7a7733cd6175963e33d6652a7b638be5e03"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "vault-key-chain-004",
+      "description": "chain_wrap_3 opened with vault_id = id(\"other\") in the older ref",
+      "inputs": {
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "vk_3": "3e79a5f1d821b87c1fcb32cdae3a3994fb1a76e6216d35dc74d1dc56b59fa3ab",
+        "vk_commit_1": "8b92f6a6ce3a2a82f515783db61fc6b1ddca6bf6697f3aac9c8780c1d70e9f66",
+        "vk_commit_2": "d5f4350dfe776c3faf2e7d96073157ce5f6ac851d7afd032eca97836bcae3897",
+        "vk_commit_3": "c6e814ef0aac0e2c449ac45f22688ab3d8845cd4407ca332bd64c5a769e8d5db",
+        "change": "vault_id = id(\"other\") in the older ref",
+        "chain_wrap_3": "80d9844af1ff4e7eb00b1a8626adc4fa69ddefe70b33ded6de3fe591572157740299ec14080ed27b30cf776090a0fdaf97653dfaa576f7a7733cd6175963e33d6652a7b638be5e03"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "vault-key-chain-005",
+      "description": "chain_wrap_3 opened with the item-key label",
+      "inputs": {
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "vk_3": "3e79a5f1d821b87c1fcb32cdae3a3994fb1a76e6216d35dc74d1dc56b59fa3ab",
+        "vk_commit_1": "8b92f6a6ce3a2a82f515783db61fc6b1ddca6bf6697f3aac9c8780c1d70e9f66",
+        "vk_commit_2": "d5f4350dfe776c3faf2e7d96073157ce5f6ac851d7afd032eca97836bcae3897",
+        "vk_commit_3": "c6e814ef0aac0e2c449ac45f22688ab3d8845cd4407ca332bd64c5a769e8d5db",
+        "change": "the item-key label",
+        "chain_wrap_3": "80d9844af1ff4e7eb00b1a8626adc4fa69ddefe70b33ded6de3fe591572157740299ec14080ed27b30cf776090a0fdaf97653dfaa576f7a7733cd6175963e33d6652a7b638be5e03"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    },
+    {
+      "id": "vault-key-chain-006",
+      "description": "chain_wrap_3 opened with vk_commit_1 in place of vk_commit_2",
+      "inputs": {
+        "vault_id": "e0fa6bc5eea85668c9953e4b0c82354d",
+        "vk_3": "3e79a5f1d821b87c1fcb32cdae3a3994fb1a76e6216d35dc74d1dc56b59fa3ab",
+        "vk_commit_1": "8b92f6a6ce3a2a82f515783db61fc6b1ddca6bf6697f3aac9c8780c1d70e9f66",
+        "vk_commit_2": "d5f4350dfe776c3faf2e7d96073157ce5f6ac851d7afd032eca97836bcae3897",
+        "vk_commit_3": "c6e814ef0aac0e2c449ac45f22688ab3d8845cd4407ca332bd64c5a769e8d5db",
+        "change": "vk_commit_1 in place of vk_commit_2",
+        "chain_wrap_3": "80d9844af1ff4e7eb00b1a8626adc4fa69ddefe70b33ded6de3fe591572157740299ec14080ed27b30cf776090a0fdaf97653dfaa576f7a7733cd6175963e33d6652a7b638be5e03"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "VaultKeyMismatch"
+    }
+  ]
+}

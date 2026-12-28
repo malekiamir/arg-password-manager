@@ -1,0 +1,18 @@
+{
+  "name": "arg-extension",
+  "private": true,
+  "type": "module",
+  "description": "Arg's browser extension (docs/m3/DESIGN.md, docs/spec/08-extension.md). It fills logins and holds one channel key, no vault key.",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc -p .",
+    "test": "node build.mjs --tests && node --test \"../../target/extension/tests/*.test.mjs\""
+  },
+  "dependencies": {
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "05-vault.md",
+  "section": "3.13",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "70d3696f758fca45a23f418fef6534f4f4520054"
+  },
+  "vectors": [
+    {
+      "id": "cache-key-wrap-001",
+      "description": "CK sealed under AWK_1, then to DK_enc (2.10)",
+      "inputs": {
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "device_id": "6602d43a7985604c626aac3d8375dded",
+        "dk_enc_private": "4b31da596a6b1c85c3493db9407d55eb825c9ec93861101d51200b34f423e197",
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "generation": 1,
+        "ck": "c7334858bae12b5c2cdcb800f03763af6e457fab3f53addf38ea0cb977299a76"
+      },
+      "randomness": [
+        "c7b9fa05f7d9b86654c93a54d77f603bd02a14d8d9839ff1",
+        "203a232a27bf7e51ef0cda1e8ee03b04d6517087def11c4455ce0dce1feaba15"
+      ],
+      "intermediates": {},
+      "outputs": {
+        "cache_key_file": "0001b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded000000010452d01c417c1a74aee2c83409eb465426e7ca4355397249e9360b2a1c98d2aa54b31910750b4127d53949d842818a94d0d15e4f3c05a970d273bf3260a24ca8350000005c982ef96f7858e4ad021dc034d7cc4e6135423657c9cdb9179fb2a8d51168c4e0372f1858c3ced9e4c90a3476a45e1a657f7e94bae9a254d8f23ff75071affd84e375fb3c2668117d6f575a60267b2b31a25b13d506cb290ea6fc0eb5"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "cache-key-wrap-002",
+      "description": "This device's file read by device id(\"device-2\") of the same user, as if copied there",
+      "inputs": {
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "device_id": "6602d43a7985604c626aac3d8375dded",
+        "dk_enc_private": "4b31da596a6b1c85c3493db9407d55eb825c9ec93861101d51200b34f423e197",
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "generation": 1,
+        "reader_device_id": "fc5f5d4b8985eec0fe26089f1878750f",
+        "cache_key_file": "0001b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded000000010452d01c417c1a74aee2c83409eb465426e7ca4355397249e9360b2a1c98d2aa54b31910750b4127d53949d842818a94d0d15e4f3c05a970d273bf3260a24ca8350000005c982ef96f7858e4ad021dc034d7cc4e6135423657c9cdb9179fb2a8d51168c4e0372f1858c3ced9e4c90a3476a45e1a657f7e94bae9a254d8f23ff75071affd84e375fb3c2668117d6f575a60267b2b31a25b13d506cb290ea6fc0eb5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "WrongRecipient"
+    },
+    {
+      "id": "cache-key-wrap-003",
+      "description": "A file of generation 1 read with AK_2 = det(\"ak-2\") current",
+      "inputs": {
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "device_id": "6602d43a7985604c626aac3d8375dded",
+        "dk_enc_private": "4b31da596a6b1c85c3493db9407d55eb825c9ec93861101d51200b34f423e197",
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "generation": 1,
+        "ak_2": "eaab0932ec28c4d6fb03b9a19326b6b813eece5290512e935b02330cb6627e9c",
+        "cache_key_file": "0001b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded000000010452d01c417c1a74aee2c83409eb465426e7ca4355397249e9360b2a1c98d2aa54b31910750b4127d53949d842818a94d0d15e4f3c05a970d273bf3260a24ca8350000005c982ef96f7858e4ad021dc034d7cc4e6135423657c9cdb9179fb2a8d51168c4e0372f1858c3ced9e4c90a3476a45e1a657f7e94bae9a254d8f23ff75071affd84e375fb3c2668117d6f575a60267b2b31a25b13d506cb290ea6fc0eb5"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "WrongRecipient"
+    },
+    {
+      "id": "cache-key-wrap-004",
+      "description": "The file's last byte (the HPKE tag) flipped",
+      "inputs": {
+        "user_id": "b6714564d42e6382bae9ab95fca3adc6",
+        "device_id": "6602d43a7985604c626aac3d8375dded",
+        "dk_enc_private": "4b31da596a6b1c85c3493db9407d55eb825c9ec93861101d51200b34f423e197",
+        "ak": "6f586a3d07ee4438c2077e9ee6ac6140c852ec464f15e1bcadee0b3f413ed93c",
+        "generation": 1,
+        "cache_key_file": "0001b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded000000010452d01c417c1a74aee2c83409eb465426e7ca4355397249e9360b2a1c98d2aa54b31910750b4127d53949d842818a94d0d15e4f3c05a970d273bf3260a24ca8350000005c982ef96f7858e4ad021dc034d7cc4e6135423657c9cdb9179fb2a8d51168c4e0372f1858c3ced9e4c90a3476a45e1a657f7e94bae9a254d8f23ff75071affd84e375fb3c2668117d6f575a60267b2b31a25b13d506cb290ea6fc0eb4"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "DecryptFailed"
+    }
+  ]
+}

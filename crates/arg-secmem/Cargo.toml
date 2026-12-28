@@ -1,0 +1,33 @@
+[package]
+name = "arg-secmem"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Locked memory for keys (docs/m2/DESIGN.md section 4.9): slots in pages locked against swap and left out of crash dumps"
+
+# Versions are pinned exactly (docs/DECISIONS.md E-07, E-08). Both are already in Cargo.lock, so
+# no crate enters it.
+[dependencies]
+zeroize = { version = "=1.9.1", default-features = false }
+
+[target.'cfg(unix)'.dependencies]
+libc = { version = "=0.2.191", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "=0.62.2", default-features = false, features = [
+    "std",
+    "Win32_Foundation",
+    "Win32_System_ErrorReporting",
+    "Win32_System_Memory",
+    "Win32_System_Threading",
+] }
+
+[lints.rust]
+# This crate exists to hold the unsafe code that locked memory needs, so that arg-crypto keeps
+# `unsafe_code = "forbid"`. Every block carries a SAFETY comment.
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "warn"

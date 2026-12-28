@@ -1,0 +1,17 @@
+{
+  "name": "arg-desktop-ui",
+  "private": true,
+  "type": "module",
+  "description": "The Arg desktop app's webview UI. Untrusted presentation layer: it holds no keys (DESIGN section 5).",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc -p ."
+  },
+  "dependencies": {
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

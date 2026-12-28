@@ -1,0 +1,10 @@
+https://bank.example
+ehttps://bank.example
+dbank.example
+nhttps://login.bank.example/a/b?c=d#e
+e 	Bank.Example 
+
+dhttp://bank.example/login
+nhttp://bank.example:80
+ehttp://bank.example:443
+dhttp://bank.example:8080

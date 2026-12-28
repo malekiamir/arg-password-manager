@@ -1,0 +1,153 @@
+{
+  "format": "arg-vectors/1",
+  "spec": "02-auth-unlock.md",
+  "section": "2.5.4",
+  "suite": "ARG-S1",
+  "generator": {
+    "name": "arg-vectorgen",
+    "version": "0.1.0",
+    "commit": "7a9195183922fbedbfbe9fe85f7d5e48b115516b"
+  },
+  "vectors": [
+    {
+      "id": "signed-request-001",
+      "description": "Step-up re-registration with a new password, signed by DK_sig",
+      "inputs": {
+        "signer_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "tbs": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15d8af7ffbe9540044e7cd995a6acfa9aa7a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a2292000015d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865000001a2ce8bd400"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "signature": "a78f5006e6c322cbb2627fc19d86dfc480f297b15d7c37a616b11ed792f99dec6613c7e0fa3b7cf154937e020012dedf629244a45f62c06842b3fde4532e7abb"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "signed-request-002",
+      "description": "A recovery call (0x0007), signed by the recovery session's candidate_key",
+      "inputs": {
+        "signer_pk": "042c24a3518ff08dd2963f71a720c30364d982fe27f2417ea83461f2f3e0d007b0fb6d5a3cd6bcbeb600105563019b97d821c60b525de3316a77cc807a3ba4554c",
+        "tbs": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375ddedb77578b0c4805bc07d7bcd4fc73130387a5e74e59402ba27c365dab166d0cfa1d8af7ffbe9540044e7cd995a6acfa9aa7a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a2292000075d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865000001a2ce8bd400"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {
+        "signature": "ed8244e8a1d4da81bbec6ae3d99aeb7c48c78383b90fa8e7dcc92ecd30c2a0bf4aa7977ef99b6ed21d5c1fc3a2d10ddd10c09fa6e1a74e667a324271f302b354"
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "signed-request-high-s",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "signer_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "tbs": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15d8af7ffbe9540044e7cd995a6acfa9aa7a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a2292000015d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865000001a2ce8bd400",
+        "signature": "a78f5006e6c322cbb2627fc19d86dfc480f297b15d7c37a616b11ed792f99dec99ec381e05c4830fab6c81fdffed21205a54b60947b4de1cb105ccdea934aa96"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "signed-request-r-zero",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "signer_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "tbs": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15d8af7ffbe9540044e7cd995a6acfa9aa7a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a2292000015d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865000001a2ce8bd400",
+        "signature": "00000000000000000000000000000000000000000000000000000000000000006613c7e0fa3b7cf154937e020012dedf629244a45f62c06842b3fde4532e7abb"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "signed-request-s-zero",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "signer_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "tbs": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15d8af7ffbe9540044e7cd995a6acfa9aa7a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a2292000015d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865000001a2ce8bd400",
+        "signature": "a78f5006e6c322cbb2627fc19d86dfc480f297b15d7c37a616b11ed792f99dec0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "signed-request-r-n",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "signer_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "tbs": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15d8af7ffbe9540044e7cd995a6acfa9aa7a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a2292000015d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865000001a2ce8bd400",
+        "signature": "ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc6325516613c7e0fa3b7cf154937e020012dedf629244a45f62c06842b3fde4532e7abb"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "signed-request-s-n",
+      "description": "Signature variant (00 section 11, rule 6)",
+      "inputs": {
+        "signer_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "tbs": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15d8af7ffbe9540044e7cd995a6acfa9aa7a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a2292000015d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865000001a2ce8bd400",
+        "signature": "a78f5006e6c322cbb2627fc19d86dfc480f297b15d7c37a616b11ed792f99decffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "signed-request-wrong-label",
+      "description": "Verified under arg/S1/sig/session-auth",
+      "inputs": {
+        "signer_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "tbs": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15d8af7ffbe9540044e7cd995a6acfa9aa7a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a2292000015d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865000001a2ce8bd400",
+        "signature": "a78f5006e6c322cbb2627fc19d86dfc480f297b15d7c37a616b11ed792f99dec6613c7e0fa3b7cf154937e020012dedf629244a45f62c06842b3fde4532e7abb"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "signed-request-operation",
+      "description": "operation changed to 0x0006 after signing",
+      "inputs": {
+        "signer_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "tbs": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15d8af7ffbe9540044e7cd995a6acfa9aa7a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a2292000065d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865000001a2ce8bd400",
+        "signature": "a78f5006e6c322cbb2627fc19d86dfc480f297b15d7c37a616b11ed792f99dec6613c7e0fa3b7cf154937e020012dedf629244a45f62c06842b3fde4532e7abb"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "BadSignature"
+    },
+    {
+      "id": "signed-request-unlisted-operation",
+      "description": "operation 0x000C is unlisted",
+      "inputs": {
+        "signer_pk": "043d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc058",
+        "tbs": "0001000000136172672d766563746f72732e6578616d706c65b6714564d42e6382bae9ab95fca3adc66602d43a7985604c626aac3d8375dded3da674a75881227af1eb58a846beab3fa629c5d50acac6c73d6d6c5cc1353b15d8af7ffbe9540044e7cd995a6acfa9aa7a342071b244f2d0cde2b478326fc52942057649c11f39f6c175dbd637a22920000c5d13c6fceda1699c6b0344abe8b6d7844c94e3407624948a076580ee39d7b865000001a2ce8bd400",
+        "signature": "a78f5006e6c322cbb2627fc19d86dfc480f297b15d7c37a616b11ed792f99dec6613c7e0fa3b7cf154937e020012dedf629244a45f62c06842b3fde4532e7abb"
+      },
+      "randomness": [],
+      "intermediates": {},
+      "outputs": {},
+      "expect": "reject",
+      "error": "Malformed"
+    }
+  ]
+}
