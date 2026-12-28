@@ -145,6 +145,7 @@ try {
       say(`FAILED  ${name}: ${e.stack}${e.cause ? `\n  because of ${e.cause.stack ?? e.cause}` : ''}`);
       // Every other test needs a connected browser.
       if (always) break;
+      await browser.closePopup().catch(() => undefined);
     }
   }
   // Both browsers write some files, such as the open tabs, only after a few seconds.

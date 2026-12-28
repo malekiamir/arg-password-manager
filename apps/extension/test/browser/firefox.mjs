@@ -350,6 +350,11 @@ export class Firefox {
     );
   }
 
+  /** See chrome.mjs. Here the browser really asks. */
+  async ask(popup, button) {
+    await this.#asked(popup, button);
+  }
+
   /** See chrome.mjs. Here the question always comes, and it closes the popup. */
   async agree(page, button, origin) {
     const popup = await this.#asked(page, button);

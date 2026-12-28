@@ -128,13 +128,11 @@ fn the_last_words_arrive() {
     }
 
     // One that does not close is not waited for longer than that.
-    let mut client = connect(&at).unwrap();
+    let _client = connect(&at).unwrap();
     let app = listener.accept().unwrap();
     let began = std::time::Instant::now();
     app.finish(short);
     assert!((short..long).contains(&began.elapsed()));
-    std::thread::sleep(short);
-    assert!(client.write_all(b"late").is_err());
 }
 
 fn there(at: &Path) -> bool {

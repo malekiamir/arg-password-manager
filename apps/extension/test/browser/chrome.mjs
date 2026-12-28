@@ -4,6 +4,7 @@
 // so that folder is the one that Arg writes to for a user with this temporary home. On Windows it
 // looks in the user's registry, wherever its profiles are.
 
+import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
 
@@ -163,6 +164,10 @@ export class Chrome {
       if (!t) return null;
       this.#seen.add(t.targetId);
       return this.attach(t.targetId);
+    }).catch(async (e) => {
+      // In the browser's own words, why it opens no popup.
+      const open = () => chrome.action.openPopup().then(() => 'It opens now', (e) => e.message);
+      throw new Error(`${e.message}. ${await this.own?.run(open)}`, { cause: e });
     });
   }
 
@@ -229,6 +234,25 @@ export class Chrome {
   async #allow(origin) {
     const give = (id, site) => chrome.developerPrivate.addHostPermission(id, site);
     await this.settings.run(give, this.id, `${origin}/*`);
+  }
+
+  /**
+   * Presses the popup's button, after which the browser asks for access. Its question closes the
+   * popup, and stays without an answer until answer(). Here it is only played: nothing could close
+   * the real one again, and while it is open on Linux, the browser opens no popup.
+   */
+  async ask(popup, button, origin) {
+    await popup.run(() => {
+      chrome.permissions.request = ({ origins }) => {
+        globalThis.asked = { origins, press: navigator.userActivation.isActive };
+        return new Promise(() => undefined);
+      };
+    });
+    await popup.click(button);
+    const asked = await until('the question', () => popup.run(() => globalThis.asked));
+    assert.deepEqual(asked, { origins: [`${origin}/*`], press: true });
+    await popup.run(() => close()).catch(() => undefined);
+    await popup.gone();
   }
 
   /** As if the user had just answered the browser's question with yes, with no popup open. */
@@ -362,8 +386,9 @@ export class Page {
       key: letter,
       code: `Key${letter}`,
       windowsVirtualKeyCode: letter.charCodeAt(0),
-      // The Mac's own number of the key: without it Chrome does not look for shortcuts there.
-      nativeVirtualKeyCode: process.platform === 'darwin' ? { X: 7, Y: 16 }[letter] : undefined,
+      // Without the system's own number of the key Chrome does not look for shortcuts. Only on a
+      // Mac does it matter which: these are the Mac's.
+      nativeVirtualKeyCode: { X: 7, Y: 16 }[letter],
       modifiers,
     };
     await this.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...params });

@@ -759,11 +759,8 @@ export const tests = [
       assert.doesNotMatch(await popup.text(), /ads\.test|Id\s+ann/);
       assert.deepEqual(await access(popup), []);
       await picture(popup, 'frame-offer');
-      // The browser asks its own question, which closes the popup unless the browser has no window.
-      // After the yes it opens again.
-      await popup.click('Look there');
-      await popup.run(() => close()).catch(() => undefined);
-      await popup.gone();
+      // The browser asks its own question, which closes the popup. After the yes it opens again.
+      await browser.ask(popup, 'Look there', 'https://id.test');
       await browser.answer(page, 'https://id.test');
       popup = await browser.find('popup.html');
       await popup.says(belongs);
@@ -1090,14 +1087,13 @@ export const tests = [
       await quiet();
       assert.deepEqual([await scripts(), await access()], [[], []]);
 
-      // The browser asks its own question, which closes the popup unless the browser has no window.
+      // The browser asks its own question, which closes the popup.
       let popup;
       const switchOn = async () => {
         ({ page, popup } = await press(browser, 'https://ask.test/'));
-        await popup.click('Always ask to save logins on ask.test');
+        await browser.ask(popup, 'Always ask to save logins on ask.test', 'https://ask.test');
       };
       await switchOn();
-      await shut(popup);
       assert.equal((await scripts()).length, 1);
       assert.deepEqual(await access(), []);
       // The user says no, or nothing. The next popup tidies up.
@@ -1106,7 +1102,6 @@ export const tests = [
       await shut(popup);
       // The user says yes. Arg's own page, open meanwhile, does not take the question back.
       await switchOn();
-      await shut(popup);
       await own.goto(browser.url('connect.html'));
       await own.says(/Ask to save logins/);
       await sleep(200);
