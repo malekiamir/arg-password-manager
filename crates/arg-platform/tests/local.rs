@@ -100,6 +100,43 @@ fn one_app_listens_and_only_for_this_user() {
     assert_eq!(std::fs::read_to_string(&at).unwrap(), "something else");
 }
 
+/// What Arg says last arrives, whether the other end's own words came before or come after it.
+#[test]
+fn the_last_words_arrive() {
+    let folder = Folder::new("last");
+    let at = folder.socket();
+    let listener = Listener::bind(&at).unwrap();
+    let (long, short) = (Duration::from_secs(5), Duration::from_millis(100));
+    for first in [true, false] {
+        let mut client = connect(&at).unwrap();
+        if first {
+            client.write_all(b"never read").unwrap();
+        }
+        let mut app = listener.accept().unwrap();
+        app.write_all(b"no").unwrap();
+        let ending = std::thread::spawn(move || app.finish(long));
+        std::thread::sleep(short);
+        if !first {
+            client.write_all(b"never read").unwrap();
+        }
+        let mut last = Vec::new();
+        client.read_to_end(&mut last).unwrap();
+        assert_eq!(last, b"no");
+        assert!(!ending.is_finished());
+        drop(client);
+        ending.join().unwrap();
+    }
+
+    // One that does not close is not waited for longer than that.
+    let mut client = connect(&at).unwrap();
+    let app = listener.accept().unwrap();
+    let began = std::time::Instant::now();
+    app.finish(short);
+    assert!((short..long).contains(&began.elapsed()));
+    std::thread::sleep(short);
+    assert!(client.write_all(b"late").is_err());
+}
+
 fn there(at: &Path) -> bool {
     std::fs::symlink_metadata(at).is_ok()
 }

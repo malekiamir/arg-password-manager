@@ -16,7 +16,7 @@ use arg_proto::{Decode, Id};
 use arg_secmem::stack::scrubbed;
 
 use crate::pairing::{self, Ended};
-use crate::{LOOK, Os, Shared, held};
+use crate::{CLOSE, LOOK, Os, Shared, held};
 
 /// No `HostHello` is longer: a version, a length and 128 bytes.
 const HELLO_MAX: usize = 2 + 4 + 128;
@@ -124,21 +124,27 @@ pub(crate) fn serve(shared: &Arc<Shared>, stream: Stream) {
         ticket: None,
         round: None,
     };
-    let Heard::Frame(hello) = c.hear(Some(opened + HANDSHAKE_TIME), HELLO_MAX) else {
-        return;
-    };
-    // Not a browser but a second start of Arg (`arg_host::show_running`), which ends: this Arg
-    // comes forward instead, locked or not.
-    if HostHello::from_bytes(&hello).is_ok_and(|h| h.extension_id.as_str().is_empty()) {
-        return shared.show();
-    }
-    match Port::new(&hello, opened) {
-        Ok(mut port) => while c.serve_one(&mut port).is_some() {},
-        Err(ended) => c.refuse(&ended),
-    }
+    c.serve(opened);
+    // The channel and its keys are gone by now.
+    c.stream.finish(CLOSE);
 }
 
 impl Connection<'_> {
+    fn serve(&mut self, opened: Duration) {
+        let Heard::Frame(hello) = self.hear(Some(opened + HANDSHAKE_TIME), HELLO_MAX) else {
+            return;
+        };
+        // Not a browser but a second start of Arg (`arg_host::show_running`), which ends: this Arg
+        // comes forward instead, locked or not.
+        if HostHello::from_bytes(&hello).is_ok_and(|h| h.extension_id.as_str().is_empty()) {
+            return self.shared.show();
+        }
+        match Port::new(&hello, opened) {
+            Ok(mut port) => while self.serve_one(&mut port).is_some() {},
+            Err(ended) => self.refuse(&ended),
+        }
+    }
+
     /// Whether Arg has locked since this connection's first frame, or the browser it belongs to
     /// was disconnected.
     fn is_over(&self) -> bool {

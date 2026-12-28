@@ -36,6 +36,8 @@ const EXECUTABLES = {
 export class Chrome {
   /** The browser's own page, which no extension may enter. */
   inner = 'chrome://version/';
+  /** The extension's shortcuts, with Ctrl for the Mac's Command as in a manifest. */
+  shortcuts = { open: 'Ctrl+Shift+X', fill: 'Ctrl+Shift+Y' };
   #next = 0;
   #waiting = new Map();
   #buffer = '';
@@ -351,8 +353,9 @@ export class Page {
     await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
   }
 
-  /** Presses Ctrl, or Command on a Mac, with Shift and a letter: one of the extension's shortcuts. */
-  async shortcut(letter) {
+  /** Presses one of the extension's shortcuts. */
+  async shortcut(name) {
+    const letter = this.chrome.shortcuts[name].at(-1);
     await this.front();
     const modifiers = 8 + (process.platform === 'darwin' ? 4 : 2);
     const params = {

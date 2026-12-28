@@ -48,8 +48,12 @@ scripts/ci/extension-browser.sh     # everything below, from the repository root
   and Windows, with the browsers of GitHub's machines. On Windows the test writes where the user's
   own browsers look for the helper, so there it runs in CI only.
 
-The shortcuts are Ctrl+Shift+X (Command+Shift+X on a Mac) for the popup, and Ctrl+Shift+Y (on Linux
-Ctrl+Shift+L) to fill at once if exactly one login matches. The browser's settings can change them.
+The shortcuts, where a Mac has Command instead of Ctrl. The browser's settings can change them.
+
+| | Chrome and its relatives | Firefox |
+|---|---|---|
+| The popup | Ctrl+Shift+X | Ctrl+Shift+L |
+| Fill at once if exactly one login matches | Ctrl+Shift+Y | Ctrl+Shift+Y, on Linux Alt+Shift+Y |
 
 ## Connect your own browser
 

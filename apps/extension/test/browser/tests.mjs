@@ -445,13 +445,22 @@ export const tests = [
       // Arg names the keys that work here, on a Mac with Command.
       const own = await ownPage(browser);
       await own.goto(browser.url('connect.html'));
-      const keys = process.platform === 'darwin' ? '(⇧⌘|⌘⇧|Command\\+Shift\\+)' : 'Ctrl\\+Shift\\+';
-      // Firefox on Linux has the Y for its downloads.
-      const Y = process.platform === 'linux' ? 'L' : 'Y';
-      const two = `${keys}X is the same as the button, and ${keys}${Y} fills`;
+      const mac = process.platform === 'darwin';
+      const named = (name) => {
+        const keys = browser.shortcuts[name].replaceAll('+', '\\+');
+        return mac ? keys.replace('Ctrl\\+Shift\\+', '(⇧⌘|⌘⇧|Command\\+Shift\\+)') : keys;
+      };
+      const two = `${named('open')} is the same as the button, and ${named('fill')} fills`;
       await own.says(new RegExp(`Shortcuts: ${two}`));
-      let page = await browser.open('https://login.shop.test/');
-      await page.shortcut('X');
+      // As on most login pages, the cursor is in a field. Then the browser may use a key itself.
+      const open = async (address) => {
+        const page = await browser.open(address);
+        await page.run(() => document.querySelector('input')?.focus());
+        await sleep(100);
+        return page;
+      };
+      let page = await open('https://login.shop.test/');
+      await page.shortcut('open');
       let popup = await browser.find('popup.html');
       await popup.says(/Shop/);
       assert.deepEqual(await filled(page), ['', '']);
@@ -460,8 +469,8 @@ export const tests = [
       assert.deepEqual(await filled(page), ['ann', 'pw-3']);
 
       // The press itself gives access to the page: nothing was pressed in this tab before.
-      page = await browser.open('https://login.shop.test/');
-      await page.shortcut(Y);
+      page = await open('https://login.shop.test/');
+      await page.shortcut('fill');
       await until('the fill', async () => (await filled(page)).join() === 'ann,pw-3');
       assert.equal((await app('fills')).length, fills + 2);
 
@@ -471,8 +480,8 @@ export const tests = [
         ['bank.test/other/new', /is for a new password/],
         ['other.test/', /no login for other\.test/],
       ]) {
-        page = await browser.open(`https://${path}`);
-        await page.shortcut(Y);
+        page = await open(`https://${path}`);
+        await page.shortcut('fill');
         popup = await browser.find('popup.html');
         await popup.says(says);
         assert.deepEqual(await filled(page), ['', ''], path);
@@ -664,7 +673,7 @@ export const tests = [
       assert.match(await step('/login/code', 'otp'), /^\d{6}$/);
       // The shortcut fills a step at once, too.
       await page.goto('https://steps.test/login/code');
-      await page.shortcut('Y');
+      await page.shortcut('fill');
       await until('the code', async () => /^\d{6}$/.test((await values(page, 'otp'))[0]));
 
       await page.goto('https://steps.test/closed');

@@ -787,5 +787,11 @@ jobs:
         # On Linux the server-postgres job runs it.
         if: runner.os == 'Windows'
         run: scripts/ci/with-postgres.sh cargo test --locked -p arg-host -p arg-connect --no-fail-fast
+      - name: Chrome's files, with the permissions that its package gives them
+        # GitHub's image lets everybody write to /opt, and there Arg rightly trusts no browser.
+        if: runner.os == 'Linux'
+        run: |
+          stat --format '%a %U %n' /opt/google/chrome/chrome
+          sudo chmod -R go-w /opt/google
       - name: The extension in both browsers
         run: scripts/ci/extension-browser.sh

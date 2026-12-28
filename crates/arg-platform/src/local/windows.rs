@@ -8,6 +8,7 @@ use std::cell::Cell;
 use std::ffi::{OsString, c_void};
 use std::fs::{File, OpenOptions};
 use std::io::{self, ErrorKind, Read, Write};
+use std::net::Shutdown;
 use std::os::windows::ffi::OsStringExt;
 use std::os::windows::fs::MetadataExt;
 use std::os::windows::io::{AsRawHandle, AsRawSocket, FromRawHandle, OwnedHandle};
@@ -122,6 +123,10 @@ impl Stream {
 
     pub fn set_write_timeout(&self, time: Option<Duration>) -> io::Result<()> {
         self.socket.set_write_timeout(time)
+    }
+
+    pub fn shutdown(&self, how: Shutdown) -> io::Result<()> {
+        self.socket.shutdown(how)
     }
 
     fn raw(&self) -> SOCKET {

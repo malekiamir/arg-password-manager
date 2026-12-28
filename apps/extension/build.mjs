@@ -118,6 +118,12 @@ const BROWSERS = {
     // Firefox would hide the button behind the one for all extensions, and with it the number of
     // logins that wait. The user can move it.
     action: { default_area: 'navbar' },
+    // Firefox switches the direction of text with Ctrl+Shift+X, and on Linux it opens its downloads
+    // with Ctrl+Shift+Y. Its own keys win.
+    keys: {
+      _execute_action: { default: 'Ctrl+Shift+L' },
+      fill: { default: 'Ctrl+Shift+Y', linux: 'Alt+Shift+Y' },
+    },
     manifest: {
       background: { scripts: ['worker.js'], type: 'module' },
       browser_specific_settings: {
@@ -134,7 +140,7 @@ const BROWSERS = {
 };
 
 async function extension(name) {
-  const { target: engine, action, manifest: more } = BROWSERS[name];
+  const { target: engine, action, keys = {}, manifest: more } = BROWSERS[name];
   const out = join(target, name);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
@@ -152,6 +158,7 @@ async function extension(name) {
   cpSync(join(target, 'arg_channel.wasm'), join(out, 'arg_channel.wasm'));
   const manifest = { ...JSON.parse(readFileSync('manifest.json', 'utf8')), ...more };
   manifest.action = { ...manifest.action, ...action };
+  for (const command of Object.keys(keys)) manifest.commands[command].suggested_key = keys[command];
   writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   check(out, more);
 }

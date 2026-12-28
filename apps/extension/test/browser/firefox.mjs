@@ -59,6 +59,11 @@ export class Firefox {
 
   /** The browser's own page, which no extension may enter. */
   inner = 'about:support';
+  /** See chrome.mjs. */
+  shortcuts = {
+    open: 'Ctrl+Shift+L',
+    fill: process.platform === 'linux' ? 'Alt+Shift+Y' : 'Ctrl+Shift+Y',
+  };
 
   /** See chrome.mjs. */
   static async start({ dir, home, extension, id, registration, env, sites }) {
@@ -507,17 +512,19 @@ export class Page {
     }, key);
   }
 
-  /** Presses Ctrl, or Command on a Mac, with Shift and a letter: one of the extension's shortcuts. */
-  async shortcut(letter) {
+  /** See chrome.mjs. */
+  async shortcut(name) {
     await this.front();
-    await this.browser.inside((letter) => {
+    await this.browser.inside((keys) => {
       const { event } = ChromeUtils.importESModule(
         'chrome://remote/content/shared/webdriver/Event.sys.mjs',
       );
       const mac = Services.appinfo.OS === 'Darwin';
+      const letter = keys.at(-1);
       const key = { key: letter, code: `Key${letter}`, printable: true, shiftKey: true };
-      event.sendSingleKey({ ...key, metaKey: mac, ctrlKey: !mac }, window);
-    }, letter);
+      const first = keys.startsWith('Alt') ? 'altKey' : mac ? 'metaKey' : 'ctrlKey';
+      event.sendSingleKey({ ...key, [first]: true }, window);
+    }, this.browser.shortcuts[name]);
   }
 
   /** Types into the field, or pastes: what it held is replaced. */

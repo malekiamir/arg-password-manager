@@ -11,8 +11,9 @@
 
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io::{self, ErrorKind, Read, Write};
+use std::net::Shutdown;
 use std::path::Path;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// The program that started the process at the other end of a connection, as the operating system
 /// names it. Nothing here comes from that process itself.
@@ -84,6 +85,17 @@ impl Stream {
             .and_then(imp::parent)
             .and_then(program)
             .unwrap_or_else(Caller::unknown)
+    }
+
+    /// Closes the connection once the other end has, or after `time`. Closed at once, it could
+    /// take back what was written last: Windows drops that if something was still unread here, and
+    /// on every system an other end that is about to write would fail and never read it.
+    pub fn finish(mut self, time: Duration) {
+        let began = Instant::now();
+        let _ = self.0.shutdown(Shutdown::Write);
+        let _ = self.0.set_read_timeout(Some(time));
+        let mut rest = [0; 1024];
+        while matches!(self.0.read(&mut rest), Ok(1..)) && began.elapsed() < time {}
     }
 }
 

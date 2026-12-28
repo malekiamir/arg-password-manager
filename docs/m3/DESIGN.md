@@ -393,7 +393,7 @@ As in M2: fmt, clippy on macOS with the Windows and Linux cross-checks, tests, d
 - **Found in Firefox, but in both browsers, since WP6:** the background part takes the access to a frame back after the popup has closed. If you agreed to a frame again within about 0.3 seconds, it could take back the new access as well, and Arg asked once more. Now only the last one takes it back. The tests see this mistake only in Firefox.
 - **Firefox's background page** ends after 30 idle seconds. In the tests it ends after one, so that nothing can come to rely on it.
 - **Not tested:** other versions of Firefox, private windows (Firefox keeps extensions out of them until the user allows it), and a click with a real mouse on the question, since the tests make the clicks inside the browser.
-- **For WP11:** the second shortcut may belong to Firefox's list of downloads on Linux. (It does: M3-76.)
+- **For WP11:** the second shortcut may belong to Firefox's list of downloads on Linux. (It does, and the first one belongs to Firefox everywhere: M3-76.)
 
 **WP9, 2026-12-28.** Every attack of §9.2 ends as it must in Chrome and in Firefox, and the disk and lock scans of §9.4 pass. The suite found one real hole, which is fixed. Spec v0.9. DECISIONS M3-56 to M3-60 list the choices.
 

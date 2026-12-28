@@ -18,7 +18,7 @@
   "commands": {
     "_execute_action": { "suggested_key": { "default": "Ctrl+Shift+X" } },
     "fill": {
-      "suggested_key": { "default": "Ctrl+Shift+Y", "linux": "Ctrl+Shift+L" },
+      "suggested_key": { "default": "Ctrl+Shift+Y" },
       "description": "Fill the login if exactly one matches the page"
     }
   }

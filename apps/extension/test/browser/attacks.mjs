@@ -122,7 +122,7 @@ const pretend = async (id) => {
     const init = { bubbles: true, cancelable: true, composed: true };
     for (const kind of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'contextmenu'])
       target.dispatchEvent(new MouseEvent(kind, { ...init, button: 0 }));
-    for (const key of ['Enter', ' ', 'ArrowDown', 'X', 'Y']) {
+    for (const key of ['Enter', ' ', 'ArrowDown', 'X', 'L', 'Y']) {
       const keys = { ...init, key, code: key.length > 1 ? key : `Key${key}`, shiftKey: key.length === 1 };
       for (const more of [{}, { ctrlKey: true }, { metaKey: true }])
         for (const kind of ['keydown', 'keypress', 'keyup'])
@@ -328,7 +328,7 @@ export const tests = [
         await popup.says(says);
         assert.equal(await usable(popup), 0, address);
         await shut(popup);
-        await page.shortcut('Y');
+        await page.shortcut('fill');
         const second = await browser.find('popup.html');
         await second.says(says);
         await shut(second);

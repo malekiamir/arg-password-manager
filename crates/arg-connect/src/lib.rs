@@ -36,6 +36,8 @@ pub use pairing::{Ended, Pairing};
 const LOOK: Duration = Duration::from_millis(100);
 /// A helper that takes nothing for this long is dropped.
 const WRITE: Duration = Duration::from_secs(5);
+/// How long a connection that Arg has ended waits for the helper to end it too.
+const CLOSE: Duration = Duration::from_secs(1);
 /// 08 section 3.3, item 7: Arg's window comes forward at most this often.
 const SHOW: Duration = Duration::from_secs(1);
 
@@ -202,7 +204,8 @@ impl Shared {
         }
         let Some(seat) = Seat::take(self) else {
             let _ = arg_host::link::write(&mut stream, &refusal(Reason::Busy));
-            return;
+            // The next one waits, but there is no place for it either.
+            return stream.finish(CLOSE);
         };
         // Without a thread the connection just closes.
         let _ = std::thread::Builder::new()
