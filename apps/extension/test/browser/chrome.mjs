@@ -289,10 +289,22 @@ export class Chrome {
 
   /** Puts the extension's background part to sleep, as the browser does after half a minute. */
   async rest() {
-    const running = async () =>
-      (await this.targets('service_worker')).filter(({ url }) => url.startsWith(this.base));
-    for (const { targetId } of await running()) await this.send('Target.closeTarget', { targetId });
-    await until('it sleeps', async () => (await running()).length === 0);
+    const seen = [];
+    const began = Date.now();
+    const asleep = async () => {
+      const all = await this.targets('service_worker');
+      const running = all.filter(({ url }) => url.startsWith(this.base));
+      // Something may wake it again meanwhile, such as another tab.
+      for (const { targetId } of running) {
+        const { success } = await this.send('Target.closeTarget', { targetId });
+        seen.push(`${Date.now() - began} ms ${targetId.slice(0, 6)} ${success}`);
+      }
+      return running.length === 0;
+    };
+    await until('it sleeps', asleep).catch((e) => {
+      throw new Error(`${e.message}. Tried ${seen.length} times: ${[...seen.slice(0, 8), ...seen.slice(-4)].join(', ')}`);
+    });
+    if (seen.length > 1) console.error(`chromium: note    it slept after ${seen.length} tries: ${seen.slice(0, 8).join(', ')}`);
   }
 
   async close() {
