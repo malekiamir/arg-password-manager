@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # What Arg learns from a Linux desktop, asked of the real services: logind, about a login session
 # that this script opens; GNOME's mutter without a monitor; and an X server without one. The tests
-# are the ignored ones of crates/arg-platform/tests/lock_events.rs.
+# are the ignored ones of crates/arg-platform/tests/lock_events.rs. Then Arg keeps keys in GNOME's
+# real keyring (secret_service_items of tests/linux.rs).
 #
-# For CI machines. It needs sudo without a password, mutter, gdbus, dbus-run-session and xvfb-run.
+# For CI machines. It needs sudo without a password, mutter, gdbus, dbus-run-session, xvfb-run and
+# gnome-keyring-daemon.
 #
 # Usage: scripts/ci/linux-session.sh
 
@@ -13,11 +15,16 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 user=$(id -un)
 
-# The tests, as one program that needs no cargo where it runs.
-tests=$(cargo test --locked -p arg-platform --test lock_events --no-run --message-format=json |
-    sed -n 's/.*"executable":"\([^"]*\)".*/\1/p' | tail -n 1)
+# A file of tests as one program that needs no cargo where it runs.
+program() {
+    cargo test --locked -p arg-platform --test "$1" --no-run --message-format=json |
+        sed -n 's/.*"executable":"\([^"]*\)".*/\1/p' | tail -n 1
+}
+tests=$(program lock_events)
+keyring=$(program linux)
 test -x "$tests"
-export tests
+test -x "$keyring"
+export tests keyring
 
 # Runs one test, and fails if there is none of that name.
 one() {
@@ -61,3 +68,11 @@ env -u DISPLAY -u WAYLAND_DISPLAY XDG_RUNTIME_DIR="$(mktemp -d)" dbus-run-sessio
 echo "== X11: an X server without a monitor"
 env -u WAYLAND_DISPLAY -u XDG_SESSION_TYPE xvfb-run -a bash -euo pipefail -c \
     "$one; one somebody_knows_when_input_came"
+
+echo "== Secret Service: $(gnome-keyring-daemon --version | head -n 1), new and unlocked"
+# shellcheck disable=SC2016 # the inner shell expands these
+env -u DISPLAY -u WAYLAND_DISPLAY HOME="$(mktemp -d)" XDG_RUNTIME_DIR="$(mktemp -d)" \
+    ARG_TEST_SECRET_SERVICE=1 dbus-run-session -- bash -euo pipefail -c '
+    printf password | gnome-keyring-daemon --unlock --components=secrets --daemonize >/dev/null
+    "$keyring" --exact --nocapture secret_service_items | tee /dev/stderr | grep -c "1 passed" >/dev/null
+'

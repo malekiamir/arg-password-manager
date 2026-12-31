@@ -158,8 +158,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libtss2-dev pkg-config \
-            dbus-daemon libglib2.0-bin mutter xvfb
-          dpkg-query -W libtss2-dev pkg-config dbus-daemon mutter xvfb
+            dbus-daemon gnome-keyring libglib2.0-bin mutter xvfb
+          dpkg-query -W libtss2-dev pkg-config dbus-daemon gnome-keyring mutter xvfb
       - name: NASM for aws-lc-sys (rustls; arg-server's TLS)
         # As in the desktop job.
         if: runner.os == 'Windows'
@@ -178,7 +178,7 @@ jobs:
           tests=(another_user_is_turned_away)
           if [ "$RUNNER_OS" = Linux ]; then tests+=(another_file_under_an_installed_path); fi
           cargo test --locked -p arg-platform --test local -- --ignored --exact --nocapture "${tests[@]}"
-      - name: The session's lock and its last input, from logind, GNOME and X11
+      - name: The session's lock and last input from logind, GNOME and X11, and keys in GNOME's keyring
         if: runner.os == 'Linux'
         run: scripts/ci/linux-session.sh
       - name: The last input, and then the locked screen

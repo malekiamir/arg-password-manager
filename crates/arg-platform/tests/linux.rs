@@ -11,7 +11,7 @@
 //! The Secret Service test runs only with `ARG_TEST_SECRET_SERVICE=1`, in a session with an
 //! unlocked keyring (for example `dbus-run-session` with an unlocked gnome-keyring-daemon); it
 //! creates two items in the default collection and deletes them. Without the variables the tests
-//! print "skipped" and pass: hosted runners have neither a TPM nor a session bus.
+//! print "skipped" and pass. In CI it is part of scripts/ci/linux-session.sh.
 
 #![cfg(target_os = "linux")]
 

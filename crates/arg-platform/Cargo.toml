@@ -29,12 +29,12 @@ secret-service = { version = "=6.0.0", default-features = false, features = [
     "rt-default",
     "crypto-rust",
 ] }
-# logind's session-lock, sleep and shutdown signals (docs/m2/DESIGN.md sections 2 and 7): the
-# zbus, zruntime and futures-util that secret-service already brings, at its versions, so no
-# crate enters the lockfile. zbus 6 has no blocking API; zruntime::block_on drives it on a thread
-# of its own, as secret-service's blocking API does.
-zbus = { version = "=6.9.0", default-features = false, features = ["proxy"] }
-zruntime = { version = "=0.2.5", default-features = false, features = ["helper"] }
+# logind's session-lock, sleep and shutdown signals (docs/m2/DESIGN.md sections 2 and 7): the zbus
+# and futures-util that secret-service already brings, and the zruntime of this zbus.
+# secret-service itself still needs zruntime 0.2 (DECISIONS M3-78). zbus 6 has no blocking API;
+# zruntime::block_on drives it on a thread of its own, as secret-service's blocking API does.
+zbus = { version = "=6.10.0", default-features = false, features = ["proxy"] }
+zruntime = { version = "=0.3.0", default-features = false, features = ["helper"] }
 futures-util = { version = "=0.3.34", default-features = false }
 # The time of the last input on an X11 desktop (src/system.rs), M3 WP11: arboard's own dependency, at
 # its version, with one more of X11's extensions.
