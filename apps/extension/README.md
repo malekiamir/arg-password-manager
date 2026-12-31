@@ -22,8 +22,8 @@ and one for Firefox from version 153. They differ in the manifest and where the 
 | `src/store.ts` | What is stored: the pairing, and the sites with the automatic question |
 | `src/chrome.d.ts` | The browser interfaces that are used, and no others |
 
-The parts send each other one message, a typed login from `src/watch.ts` to the worker. The extension
-listens to none from pages or other extensions. `build.mjs` fixes this, the permissions, the
+Only `src/watch.ts` sends messages, and only to the worker: a typed login, or that there may be one
+soon, which keeps the worker awake. The extension listens to none from pages or other extensions. `build.mjs` fixes this, the permissions, the
 content-security policy and the list of files: if one of them grows, the build fails.
 
 ## Build and test

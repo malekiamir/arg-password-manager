@@ -72,6 +72,21 @@ export async function ownPage(browser) {
   return browser.own;
 }
 
+/**
+ * Waits until the script that notices logins is in the tab in front and in its frames. The browser
+ * puts it there right after the page has loaded, which a person's hands never beat, but a test may.
+ */
+export async function watched(browser) {
+  const own = await ownPage(browser);
+  const everywhere = async () => {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const target = { tabId: tab.id, allFrames: true };
+    const all = await chrome.scripting.executeScript({ target, func: () => !!globalThis.argWatch });
+    return all.every(({ result }) => result);
+  };
+  await until('the script that notices logins', () => own.run(everywhere));
+}
+
 export const badge = async (t) => (await ownPage(t.browser)).run(() => chrome.action.getBadgeText({}));
 export const saved = ({ app }, host) => app('saved', { host });
 

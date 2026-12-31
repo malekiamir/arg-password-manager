@@ -369,11 +369,16 @@ test('only a page, or a frame of its own site, says what was typed', () => {
   const sender = { id: 'arg', origin: 'https://bank.test', frameId: 0, tab: { url } };
   const login = { username: 'ann', oldPassword: '', password: 'pw' };
   const bank = { address: { page: 'https://bank.test', frame: null }, login };
-  assert.deepEqual(heard({ typed }, sender), bank);
-  // The tab may have moved on since. What the message says about its origin does not count.
-  assert.deepEqual(heard({ typed }, { ...sender, tab: { url: 'https://next.test/' } }), bank);
-  assert.deepEqual(heard({ typed, origin: 'https://evil.test' }, sender), bank);
-  assert.deepEqual(heard({ typed }, { ...sender, frameId: 3 }), bank);
+  const message = { typed, origin: 'https://bank.test' };
+  assert.deepEqual(heard(message, sender), bank);
+  // The tab may have moved on since.
+  assert.deepEqual(heard(message, { ...sender, tab: { url: 'https://next.test/' } }), bank);
+  assert.deepEqual(heard(message, { ...sender, frameId: 3 }), bank);
+  // So may the page, and then the browser names the next one, which must not get the login.
+  assert.equal(heard(message, { ...sender, origin: 'https://next.test' }), null);
+  assert.equal(heard({ typed, origin: 'https://evil.test' }, sender), null);
+  assert.equal(heard({ typed }, sender), null);
+  assert.equal(heard({ soon: true }, sender), null);
   for (const other of [
     { id: 'another' },
     { id: undefined },
@@ -385,10 +390,10 @@ test('only a page, or a frame of its own site, says what was typed', () => {
     { frameId: 3, tab: undefined },
     { frameId: undefined, tab: { url: 'https://shop.test/' } },
   ]) {
-    assert.equal(heard({ typed }, { ...sender, ...other }), null, JSON.stringify(other));
+    assert.equal(heard(message, { ...sender, ...other }), null, JSON.stringify(other));
   }
-  const wrong = [null, undefined, 'typed', {}, { typed: null }, { typed: 'x' }, { typed: {} }];
-  for (const m of [...wrong, { typed: { ...typed, password: 1 } }, { typed: { ...typed, fresh: null } }]) {
-    assert.equal(heard(m, sender), null, JSON.stringify(m));
+  for (const m of [null, undefined, 'typed', {}]) assert.equal(heard(m, sender), null, JSON.stringify(m));
+  for (const t of [null, 'x', {}, { ...typed, password: 1 }, { ...typed, fresh: null }]) {
+    assert.equal(heard({ ...message, typed: t }, sender), null, JSON.stringify(t));
   }
 });

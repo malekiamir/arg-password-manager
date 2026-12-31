@@ -25,14 +25,13 @@ export function loginIn({ username, password, fresh }: Typed): TypedLogin | null
   return login.password !== '' && fits ? login : null;
 }
 
-/** What src/watch.ts sends. */
-export interface Message {
-  typed: Typed;
-}
+/** What src/watch.ts sends: a typed login, or only that there may be one soon. */
+export type Message = { typed: Typed; origin: string } | { soon: true };
 
 /**
  * What a page's script has sent, if it is what src/watch.ts sends from a page or from a frame of
- * its own site (08 section 3.9, E-10). The browser names the sender, not the message.
+ * its own site (08 section 3.9, E-10). The browser names the sender, not the message. Should the
+ * two differ, the page has gone on to another site, which must not get the login.
  */
 export function heard(
   message: unknown,
@@ -42,8 +41,8 @@ export function heard(
   if (id !== chrome.runtime.id || !origin?.startsWith('https://')) return null;
   const outside = URL.canParse(tab?.url ?? '') ? new URL(tab?.url ?? '').origin : null;
   if (frameId !== 0 && outside !== origin) return null;
-  const typed = (message as Partial<Message> | null)?.typed;
-  if (typeof typed !== 'object' || typed === null) return null;
+  const { typed, origin: from } = (message ?? {}) as { typed?: unknown; origin?: unknown };
+  if (typeof typed !== 'object' || typed === null || from !== origin) return null;
   const { username, password, fresh } = typed as Partial<Typed>;
   if (typeof username !== 'string' || typeof password !== 'string') return null;
   if (typeof fresh !== 'string') return null;

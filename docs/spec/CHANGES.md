@@ -6,7 +6,7 @@ The browser's way to Arg on Windows and Linux, as built (M3, work package 11). N
 
 | File | Change | Decision or source |
 |---|---|---|
-| 08 | Section 3.1, item 2: a Unix socket on Windows too, instead of a named pipe. Section 3.2, item 1: the registry on Windows, and browsers that share a place. Section 3.2, item 3: how A closes a connection. Section 3.2, items 5 and 6: who calls, on Windows and Linux. Section 6.5, question 2: closed | M3-70, M3-71, M3-74 |
+| 08 | Section 3.1, item 2: a Unix socket on Windows too, instead of a named pipe. Section 3.2, item 1: the registry on Windows, and browsers that share a place. Section 3.2, item 3: how A closes a connection. Section 3.2, items 5 and 6: who calls, on Windows and Linux. Section 3.9, E-6 and E-10: a script keeps the worker awake while the user is at a login form, and says which origin its message comes from. Section 6.5, question 2: closed | M3-70, M3-71, M3-74, M3-79 |
 | 00 to 07 | Header only | |
 | `vectors/` | Unchanged | |
 | `docs/THREAT_MODEL.md` | Status v0.11. T-EXT-01 and T-EXT-05: the caller check on each system. T-DEV-04: when Arg on Linux locks | 08 section 3.2 |

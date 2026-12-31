@@ -147,6 +147,9 @@ fn answer(app: &App, request: &Value) -> Value {
         // The logins of a host: user name, password, and how many versions there are.
         "saved" => {
             let mut core = app.core.lock().unwrap();
+            // A browser gets its answer before the server has the change, and versions count from
+            // there on.
+            core.sync().unwrap();
             let mut all = Vec::new();
             for item in core.list_items("", false).unwrap() {
                 if item.host.as_deref() != Some(text("host")) {

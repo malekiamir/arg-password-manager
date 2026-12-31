@@ -287,6 +287,14 @@ export class Chrome {
     return true;
   }
 
+  /** Puts the extension's background part to sleep, as the browser does after half a minute. */
+  async rest() {
+    const running = async () =>
+      (await this.targets('service_worker')).filter(({ url }) => url.startsWith(this.base));
+    for (const { targetId } of await running()) await this.send('Target.closeTarget', { targetId });
+    await until('it sleeps', async () => (await running()).length === 0);
+  }
+
   async close() {
     await this.send('Browser.close').catch(() => undefined);
     const gone = new Promise((r) => this.process.once('exit', r));

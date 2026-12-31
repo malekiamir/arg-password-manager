@@ -394,6 +394,20 @@ The fourth round, commit `622e4b2`, on 2026-12-31: every job except the fuzzing,
 |---|---|---|
 | extension on Ubuntu, Chrome | **A fault of Arg**, which shows only sometimes. Chrome does not ask again for access that you agreed to before, and may then say yes before it has registered Arg's script. Arg's page looked too early, and said that the question about saving was off for all sites although it was on. The other five failures followed from this one. Arg's background part had the same fault: it could open Arg's popup for no reason, or give the access back | Both wait for the registration. The test now makes the registration slow, so that it shows both faults every time |
 
+The fifth round, commit `44931f2`, on 2026-12-31. The extension job ran twice, because the last fault had shown only sometimes:
+
+| Job | Run | Result |
+|---|---|---|
+| tests, lint, supply chain | 53000096130, 53000100347, 53000104493 | Passed |
+| extension | 53000087361 | Passed on Ubuntu, and in Chrome on Windows. In Firefox on Windows 8 tests failed |
+| extension | 53000091696 | Passed in Chrome on both systems. In Firefox one test failed on each |
+
+| Where | Cause | Fix |
+|---|---|---|
+| Firefox on Windows, 8 tests | **A fault of Arg**, and the most serious one here: a login could get lost, and Arg did not ask whether to save it. The browser had put Arg's background part to sleep, and the page that sent the login was gone before it was awake. In the tests Firefox does that after 1 second, otherwise after 30. The other seven failures followed from this one. Tried on a Mac with the background asleep: Firefox lost 25 of 25 logins from a frame, and Chrome 2 of 4 from a normal page | DECISIONS M3-79: a script keeps the background part awake while you are at a login form. A new test puts it to sleep before the login is typed. I ran it once without the fix: it failed in Firefox and passed in Chrome, where the fault depends on timing |
+| Firefox on Windows, the saved versions of a login | The test counted them before Arg had sent the last one to the server. Arg answers before that, on purpose | The test's app sends it first |
+| Firefox on Ubuntu, "Create and fill" | Probably the test's click: nothing happened after it. I could not repeat it with this button. Under load on a Mac "Update" once showed the same | The tests now check that a click arrives, press again if it did not, and write that into the log. If it hit something else, they fail and say what |
+
 ## 8. Findings and open questions
 
 | ID | Finding | Action |

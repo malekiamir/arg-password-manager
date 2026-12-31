@@ -39,9 +39,9 @@ const PREFERENCES = {
   'extensions.autoDisableScopes': 0,
   // The button of a question would not take a press right after the question came.
   'security.notification_enable_delay': 0,
-  // The extension's background page ends after one idle second instead of 30. So the tests find
-  // out whether something relies on it.
-  'extensions.background.idle.timeout': 1000,
+  // The extension's background page ends after two idle seconds instead of 30. So the tests find
+  // out whether something relies on it. src/watch.ts wakes it once a second at most.
+  'extensions.background.idle.timeout': 2000,
   'network.captive-portal-service.enabled': false,
   'network.connectivity-service.enabled': false,
   // Firefox's own password manager would ask and fill as well.
@@ -276,6 +276,14 @@ export class Firefox {
     return this.find('popup.html');
   }
 
+  /** Puts the extension's background part to sleep, as the browser does after half a minute. */
+  async rest() {
+    await this.inside((id) => {
+      const { extension } = WebExtensionPolicy.getByID(id);
+      return extension.terminateBackground({ disableResetIdleForTest: true });
+    }, this.id);
+  }
+
   async popups() {
     return (await this.#own()).filter((t) => t.popup).length;
   }
@@ -487,24 +495,40 @@ export class Page {
 
   /** Presses a button with this text, with the mouse. */
   async click(text) {
-    const at = await until(`the button ${text}`, () =>
-      this.run((text) => {
-        const all = [...document.querySelectorAll('button')];
-        const b = all.find((b) => b.innerText.includes(text) && !b.disabled);
-        if (!b) return null;
-        b.scrollIntoView({ block: 'center' });
-        const r = b.getBoundingClientRect();
-        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-      }, text),
-    );
-    await this.clickAt(at);
+    for (let n = 0; n < 5; n++) {
+      const at = await until(`the button ${text}`, () =>
+        this.run((text) => {
+          const all = [...document.querySelectorAll('button')];
+          const b = all.find((b) => b.innerText.includes(text) && !b.disabled);
+          if (!b) return null;
+          b.scrollIntoView({ block: 'center' });
+          const r = b.getBoundingClientRect();
+          return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+        }, text),
+      );
+      const hit = await this.clickAt(at);
+      if (hit?.includes(text)) return;
+      if (hit !== null) throw new Error(`the click on ${text} hit: ${JSON.stringify(hit)}`);
+      // Firefox drops a click on a part of a popup that has only just grown.
+      console.error(`firefox: note    a click on "${text}" did not arrive`);
+    }
+    throw new Error(`no click on ${text} arrives`);
   }
 
+  /** Returns the text of what the click hit, or `null` if it did not arrive. */
   clickAt({ x, y }) {
     return this.#input(
       async (event, x, y) => {
+        let hit = null;
+        const note = (e) => {
+          hit = (e.composedPath().find((at) => at.nodeName === 'BUTTON') ?? e.target).innerText ?? '';
+        };
+        window.addEventListener('mousedown', note, { capture: true });
         for (const type of ['mousedown', 'mouseup'])
           await event.synthesizeMouseAtPoint(x, y, { type }, window);
+        for (let n = 0; hit === null && n < 10; n++) await new Promise((r) => setTimeout(r, 25));
+        window.removeEventListener('mousedown', note, { capture: true });
+        return hit;
       },
       x,
       y,

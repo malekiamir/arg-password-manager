@@ -25,6 +25,7 @@ import {
   signIn,
   USER,
   values,
+  watched,
 } from './helpers.mjs';
 import { samples } from './samples.mjs';
 
@@ -202,6 +203,8 @@ export const pages = {
   // Without a form, and with a button that is none.
   'ask.test/loose': `${USER}${PASS}<div role="button" tabindex="0">Log in</div>`,
   'ask.test/frame': frame('/'),
+  // The browser forgets the page as soon as the user has left it.
+  'ask.test/forgotten': { body: LOGIN, headers: { 'cache-control': 'no-store' } },
   // A search beside the login, and a button outside the form.
   'ask.test/search': `<input name="lone"><form action="/in"><input name="q"><button>Next</button></form>
     ${form(USER + PASS).replace('<button>Sign in</button>', '')}
@@ -1120,6 +1123,7 @@ export const tests = [
       assert.deepEqual(await access(), ['https://ask.test/*']);
 
       page = await browser.open('https://ask.test/');
+      await watched(browser);
       await signIn(page, 'ann', 'pw-1');
       await waits('1');
       await page.says(/Signed in/);
@@ -1135,6 +1139,7 @@ export const tests = [
 
       // A page that stays: a wrong password, and then the right one, which Arg has.
       await page.goto('https://ask.test/stays');
+      await watched(browser);
       await signIn(page, 'ann', 'typo', 'Enter');
       await waits('1');
       await signIn(page, 'ann', 'pw-1', 'Enter');
@@ -1159,6 +1164,7 @@ export const tests = [
 
       // The user corrects the user name to one that Arg has: it becomes the other question.
       await page.goto('https://ask.test/stays');
+      await watched(browser);
       await signIn(page, 'an', 'pw-21');
       await waits('1');
       popup = await browser.press(page);
@@ -1173,6 +1179,7 @@ export const tests = [
 
       // What was typed since counts, and there is one question for both.
       await page.goto('https://ask.test/stays');
+      await watched(browser);
       await signIn(page, 'carl', 'typo');
       await waits('1');
       await page.type('[name=pass]', 'pw-4');
@@ -1187,6 +1194,7 @@ export const tests = [
 
       // Other shapes: no form, and a frame of the same site.
       await page.goto('https://ask.test/loose');
+      await watched(browser);
       await page.type('[name=user]', 'dora');
       await page.type('[name=pass]', 'pw-5');
       await page.clickAt(
@@ -1197,6 +1205,7 @@ export const tests = [
       );
       await waits('1');
       await page.goto('https://ask.test/search');
+      await watched(browser);
       await page.type('[name=user]', 'dora');
       await page.type('[name=pass]', 'pw-51');
       await page.click('Log in');
@@ -1210,9 +1219,11 @@ export const tests = [
       const dora = (await saved(t, 'ask.test')).find(([name]) => name === 'dora');
       assert.deepEqual(dora, ['dora', 'pw-51', 1]);
       await page.goto('https://ask.test/stays');
+      await watched(browser);
       await signIn(page, 'dora', 'pw-52');
       await waits('1');
       await page.goto('https://ask.test/frame');
+      await watched(browser);
       await page.run(() => {
         const d = document.querySelector('iframe').contentDocument;
         d.querySelector('[name=user]').value = 'emil';
@@ -1230,6 +1241,7 @@ export const tests = [
       await shut(popup);
       // While Arg is locked nothing is kept.
       await page.goto('https://ask.test/stays');
+      await watched(browser);
       await signIn(page, 'fred', 'pw-7');
       await quiet();
       await app('unlock');
@@ -1239,11 +1251,13 @@ export const tests = [
       await shut(popup);
       // Locked and unlocked with no popup open: the next popup corrects the number.
       await page.goto('https://ask.test/stays');
+      await watched(browser);
       await signIn(page, 'fred', 'pw-7');
       await waits('1');
       await app('lock');
       await app('unlock');
       await page.goto('https://ask.test/stays');
+      await watched(browser);
       assert.equal(await badge(t), '1');
       popup = await browser.press(page);
       await popup.says(/ask\.test/);
@@ -1312,6 +1326,7 @@ export const tests = [
       await quiet('a frame in a frame of another site');
       // A search beside a login form that is filled in, and a button that says nothing of a login.
       page = await browser.open('https://ask.test/search');
+      await watched(browser);
       await page.type('[name=user]', 'ann');
       await page.type('[name=pass]', 'pw-1');
       await page.click('Go on');
@@ -1332,6 +1347,7 @@ export const tests = [
       await quiet('an empty form');
       // Another site, to see that it works at all.
       page = await browser.open('https://other.test/');
+      await watched(browser);
       await signIn(page, 'ann', 'pw-1');
       await until('the question', async () => (await badge(t)) === '1');
       let popup = await browser.press(page);
@@ -1348,6 +1364,47 @@ export const tests = [
       await own.says(/Switch on for all sites/);
       const origins = () => own.run(() => chrome.permissions.getAll().then((p) => p.origins));
       assert.deepEqual(await origins(), []);
+    },
+  ],
+  [
+    'a login counts although the browser had put Arg to sleep before it was typed',
+    async (t) => {
+      const { browser, app } = t;
+      await app('allow');
+      const own = await ownPage(browser);
+      await own.goto(browser.url('connect.html'));
+      await browser.agree(own, 'Switch on for all sites', 'https://*');
+      await own.says(/On for all sites/);
+      // The next page comes at once, and takes the place of the one that sent the login.
+      const pages = ['', 'forgotten', 'frame'];
+      let page = await browser.open('https://ask.test/in');
+      for (const [n, path] of pages.entries()) {
+        await page.goto(`https://ask.test/${path}`);
+        await watched(browser);
+        // The script has just told the worker, and does so once a second at most.
+        await sleep(1000);
+        await browser.rest();
+        await page.run((name) => {
+          const d = document.querySelector('iframe')?.contentDocument ?? document;
+          d.querySelector('[name=user]').value = name;
+          d.querySelector('[name=pass]').value = 'pw-1';
+          d.querySelector('[name=pass]').focus();
+        }, `ann${n}`);
+        // Nobody types a password faster.
+        await sleep(500);
+        await enter(page);
+        const all = async () => (await badge(t)) === `${n + 1}`;
+        await until(`the question of ask.test/${path}`, all, 3000);
+      }
+      const popup = await browser.press(page);
+      for (const left of ['2', '1', '']) {
+        await popup.click('No');
+        await until(`${left} on the button`, async () => (await badge(t)) === left);
+      }
+      await shut(popup);
+      assert.deepEqual((await saved(t, 'ask.test')).filter(([name]) => /^ann\d/.test(name)), []);
+      await own.click('Switch off for all sites');
+      await own.says(/Switch on for all sites/);
     },
   ],
   [
@@ -1381,6 +1438,7 @@ export const tests = [
       await browser.agree(own, 'Switch on for all sites', 'https://*');
       await own.says(/On for all sites/);
       const offered = await browser.open('https://other.test/');
+      await watched(browser);
       await signIn(offered, 'ann', 'pw-1');
       await until('the question', async () => (await badge(t)) === '1');
       await own.click('Disconnect');
