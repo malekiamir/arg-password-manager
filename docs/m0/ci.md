@@ -27,7 +27,7 @@ Terms used below:
 | Job | Runner image | What it does | Fails when |
 |---|---|---|---|
 | (a) `lint` | `ubuntu-24.04`, `macos-15`, `windows-2025` | Root workspace: `cargo fmt --all --check`; `cargo clippy --locked --workspace --all-targets --all-features -- -D warnings`. macOS selects Xcode 26.2 and prints its Swift version; Linux installs `libtss2-dev` and prints the installed versions (`dpkg-query -W`) | Unformatted code; any clippy warning; Xcode 26.2 missing from the image |
-| (b) `test` | Same three | Root workspace: `cargo test --locked --workspace --all-features`. Chip tests skip themselves because `ARG_TEST_SE` and `ARG_TEST_TPM` are unset (the step refuses to run if either is set). Same Xcode and package steps as (a). Since M3 WP11 it then does what only a machine that nobody uses can do: on all three systems a program of a second user tries to reach Arg; on Linux `scripts/ci/linux-session.sh` runs the lock tests in a login session of its own, with GNOME's window manager and an X server; on Windows the last step locks the screen | Any test failure; Xcode 26.2 missing |
+| (b) `test` | Same three | Root workspace: `cargo test --locked --workspace --all-features`. Chip tests skip themselves because `ARG_TEST_SE` and `ARG_TEST_TPM` are unset (the step refuses to run if either is set). Same Xcode and package steps as (a). Since M3 WP11 it then does what only a machine that nobody uses can do: on all three systems a program of a second user tries to reach Arg; on Linux `scripts/ci/linux-session.sh` runs the lock tests in a login session of its own, with GNOME's window manager and an X server, and then keeps keys in GNOME's real keyring; on Windows the last step locks the screen | Any test failure; Xcode 26.2 missing |
 | (c) `linux-tpm-swtpm` | `ubuntu-24.04` | Installs `libtss2-dev`, `swtpm`, `swtpm-tools`. Runs the gated test `ARG_TEST_TPM=1 cargo test -p arg-spike-linux-tpm --test tpm_probe` against a throwaway swtpm (`scripts/ci/with-swtpm.sh`). Then runs `spikes/linux-tpm/run-with-swtpm.sh`: the probe; one cross-OS message sealed to the kept `DK_enc` (`arg-linux-tpm-probe seal --to-file WORK/dk_enc.public-key.hex --out DIR`); a simulated reboot with `reload --expect same --open DIR`; a copy to a second swtpm with `reload --expect other`. Checks the three reports with `scripts/ci/check-probe-reports.py linux-swtpm` and uploads them | The gated test fails, which includes a probe that did not reach the TPM or create an SRK (`summary.tpm_reachable`, `summary.srk_created`); or any pass criterion of manual test L1 fails (docs/m0/manual-tests.md): a step ends in `error`, local unlock is not 6/6, the SRK name is not as `--expect` says (`srk_name_as_expected`), key files do not survive the restart, the reboot's cross-OS message does not open in the TPM (`xos_messages_opened_in_tpm`), a copy item is not refused by TPM2_Load (`refused_by_tpm2_load`; a `*_refusal_inconclusive` check fails too), or key files load on the second swtpm |
 | (d) `windows-pcp-probe` | `windows-2025` | Builds `arg-windows-pcp-probe` (release), runs it, checks the report with `check-probe-reports.py windows`, uploads it. A "no TPM" report is the expected result and passes | Probe exit code not 0, an unfinished report, or a step with status `error`. Those mean the probe itself is broken, not that the runner lacks a TPM |
 | (e) `supply-chain` | `ubuntu-24.04` | Installs cargo-deny, cargo-vet, cargo-audit, cargo-cyclonedx and actionlint from pinned release archives with SHA-256 checks (`scripts/ci/install-tools.sh`). Runs actionlint on the workflow, and shellcheck on `scripts/ci/*.sh` and on `spikes/linux-tpm/run-with-swtpm.sh` (job c runs it). Runs `scripts/ci/supply-chain.sh`: cargo deny, cargo vet and cargo audit (`--deny warnings`), both workspaces. Generates SBOMs with `scripts/ci/sbom.sh`, which fails unless each workspace package has one and every crates.io component has its SHA-256. Then checks with `git status --porcelain --untracked-files=all` that nothing above changed or added a file in either lockfile, `deny.toml` or `supply-chain/`. Uploads the SBOMs as the artifact `sbom-cyclonedx` (kept 90 days). Also runs daily at 05:17 UTC | Any of those |
@@ -335,6 +335,52 @@ Run 52358964463, commit `df6ae2e`, with the macOS jobs for the first time: 25 jo
 
 - **The macOS jobs passed,** all five of them, with Xcode 26.2 selected as planned: lint in 2.9 minutes, tests in 4.7, the clipboard in 1.3, the Tauri spike in 6.8 and the desktop app in 10.6.
 - **The desktop app failed on both Ubuntu releases,** in one check of its self-test: closing the window must minimise it on Linux (M3 WP10). Xvfb alone has no window manager, and without one nothing can be minimised. The job now starts openbox beside the app.
+
+### 7.3 The extension on Windows and Linux (M3 WP11, 2026-12-28 to 2026-12-31)
+
+Single jobs, started by hand on the branch `m3`. The first round, commit `5f35afa`:
+
+| Job | Run | Result |
+|---|---|---|
+| lint | 52398453818 | Passed on all three systems |
+| supply chain | 52398458274 | Passed |
+| desktop app | 52398444874 | Passed on all four images, with 74 of 74 checks in the self-test, so the window manager is what was missing in section 7.2 |
+| tests | 52398440503 | Passed on macOS and Windows; failed on Ubuntu |
+| extension | 52398449588 | Failed on Ubuntu and Windows |
+
+What failed, and why. Two of the four causes were faults of Arg:
+
+| Where | Cause | Fix |
+|---|---|---|
+| extension on Windows | **A fault of Arg.** A connection too many must be told "busy". Arg wrote that and closed at once, and Windows then takes back what the other end has not read yet | Arg waits up to one second for the other end to close (08 section 3.2, item 3). A new test shows it on every system |
+| extension on Ubuntu, Firefox | **A fault of Arg.** Firefox uses Ctrl+Shift+X itself, so Arg's shortcut did nothing. Two tests also pressed Ctrl+Shift+Y, which opens Firefox's downloads there, in front of everything that came after | Other shortcuts in Firefox (DECISIONS M3-76), and the tests press the ones that the build has. They now put the cursor in a field first, as you would, which shows the fault on a Mac too |
+| extension on Ubuntu, Chrome | GitHub's image lets everybody write to `/opt`, where Chrome is. Arg rightly does not take such a program for the real Chrome | The job takes that right away before the tests |
+| tests on Ubuntu | `linux-session.sh` hands a bash function to a script that `xvfb-run` starts. `xvfb-run` is written for another shell, which drops the function, so the X11 part did not start | The script gets the function's text |
+
+The second round, commit `6a6d139`, on 2026-12-28:
+
+| Job | Run | Result |
+|---|---|---|
+| lint | 52401805896 | Passed on all three systems |
+| tests | 52401797066 | Passed on macOS and Ubuntu, the X11 part included; one test failed on Windows |
+| extension | 52401801141 | Firefox passed on both systems. In Chrome three tests failed on Windows and four on Ubuntu |
+
+All three causes were in the tests:
+
+| Where | Cause | Fix |
+|---|---|---|
+| extension in Chrome, both systems | Chrome looks for shortcuts only if a key that a test sends has the system's own number, and the tests gave one only on a Mac | They always give one |
+| extension in Chrome, Ubuntu | A test left Chrome's question about access open, because nothing can press its buttons. On Linux Chrome then opened no popup | The tests play the question, and check what Arg asks for. In Firefox they still press the real one |
+| tests on Windows | The new test of the last words expected that writing to a closed connection fails at once. Windows takes one more write | That check is gone. The test still shows that the last words arrive, and that Arg does not wait longer than it should |
+
+The third round, commit `0796e0f`, on 2026-12-31:
+
+| Job | Run | Result |
+|---|---|---|
+| tests | 52991318345 | Passed on all three systems. The program of a second user is turned away on each of them, Ubuntu's login service, GNOME and X11 answer as Arg expects, and Windows says that its screen locks |
+| extension | 52991314379 | Passed: 37 of 37 in Chrome 158 and Firefox 161 on Ubuntu, and in Chrome 159 and Firefox 162 on Windows |
+
+On the same commit nine of the other jobs passed too. `supply-chain` did not (run 52992876099), through no change of ours: RUSTSEC-2026-0740 about `zbus` had been published two days before. The update is DECISIONS M3-78.
 
 ## 8. Findings and open questions
 
