@@ -66,14 +66,28 @@ export async function given({ origins = [] }: chrome.permissions.Permissions): P
   if (busy === 0) await giveBack();
 }
 
+/** Whether the popup has left its next address with the button of the tab in front: see `ask`. */
+async function askedAboutFrame(): Promise<boolean> {
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  if (tab?.id === undefined) return false;
+  return new URL(await chrome.action.getPopup({ tabId: tab.id })).searchParams.has('frame');
+}
+
 /** Returns when the popup is closed. */
 async function reopen(origins: string[]): Promise<void> {
-  const sites = await sync();
-  if (origins.every((o) => sites.includes(o))) return;
+  const frame = await askedAboutFrame();
+  // A site where Arg asks by itself is registered with the browser (src/sites.ts). If the browser
+  // did not have to ask the user, that may be done only a moment after its yes.
+  for (let n = 0; n < 20; n++) {
+    const sites = await sync();
+    if (origins.every((o) => sites.includes(o))) return;
+    if (frame || (await popupIsOpen())) break;
+    await wait(50);
+  }
   // The browser opens a popup only while its window is in front, and that may take a moment after
   // the user's answer.
   let opened = false;
-  for (let n = 0; n < 20 && !opened && !(await popupIsOpen()); n++) {
+  for (let n = 0; frame && n < 20 && !opened && !(await popupIsOpen()); n++) {
     if (n > 0) await wait(100);
     opened = await chrome.action.openPopup().then(
       () => true,

@@ -382,6 +382,18 @@ The third round, commit `0796e0f`, on 2026-12-31:
 
 On the same commit nine of the other jobs passed too. `supply-chain` did not (run 52992876099), through no change of ours: RUSTSEC-2026-0740 about `zbus` had been published two days before. The update is DECISIONS M3-78.
 
+The fourth round, commit `622e4b2`, on 2026-12-31: every job except the fuzzing, whose code had not changed. All passed except one part of one:
+
+| Job | Run | Result |
+|---|---|---|
+| tests | 52995644137 | Passed on all three systems, on Ubuntu now also with GNOME's real keyring (46.1) |
+| supply chain | 52995648168 | Passed |
+| extension | 52995652116 | Passed on Windows, and in Firefox on Ubuntu. In Chrome on Ubuntu 31 tests passed and 6 failed, although the third round had passed there |
+
+| Where | Cause | Fix |
+|---|---|---|
+| extension on Ubuntu, Chrome | **A fault of Arg**, which shows only sometimes. Chrome does not ask again for access that you agreed to before, and may then say yes before it has registered Arg's script. Arg's page looked too early, and said that the question about saving was off for all sites although it was on. The other five failures followed from this one. Arg's background part had the same fault: it could open Arg's popup for no reason, or give the access back | Both wait for the registration. The test now makes the registration slow, so that it shows both faults every time |
+
 ## 8. Findings and open questions
 
 | ID | Finding | Action |

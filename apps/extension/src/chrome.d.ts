@@ -39,7 +39,12 @@ declare namespace chrome {
       /** Only for a tab that the user's press gave access to. */
       url?: string;
     }
-    function query(q: { active: boolean; currentWindow: boolean }): Promise<Tab[]>;
+    function query(q: {
+      active: boolean;
+      currentWindow?: boolean;
+      /** For the worker, which has no window of its own. */
+      lastFocusedWindow?: boolean;
+    }): Promise<Tab[]>;
     function create(properties: { url: string }): Promise<Tab>;
   }
 
@@ -94,6 +99,8 @@ declare namespace chrome {
     function openPopup(): Promise<void>;
     /** For one tab, until it goes to another page. */
     function setPopup(details: { tabId: number; popup: string }): Promise<void>;
+    /** Its whole address. */
+    function getPopup(details: { tabId: number }): Promise<string>;
     /** The few letters on the button, in every tab. */
     function setBadgeText(details: { text: string }): Promise<void>;
     function getBadgeText(details: Record<string, never>): Promise<string>;

@@ -65,9 +65,10 @@ export async function sync(tidy = false): Promise<string[]> {
  * else. Returns the sites afterwards: without the new one if the user said no.
  */
 export function add(pattern: string, sites: string[]): Promise<string[]> {
-  void register([...sites, pattern], sites).catch(() => undefined);
-  const answer = request([pattern]);
-  return answer.catch(() => false).then(() => sync(true));
+  const registering = register([...sites, pattern], sites).catch(() => undefined);
+  const answer = request([pattern]).catch(() => false);
+  // Chrome does not ask again for what the user has agreed to before, and may say yes first.
+  return Promise.all([answer, registering]).then(() => sync(true));
 }
 
 /** Switches it off, and gives the access back. */

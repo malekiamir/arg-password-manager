@@ -1275,8 +1275,19 @@ export const tests = [
       await app('allow');
       const own = await ownPage(browser);
       await own.goto(browser.url('connect.html'));
+      // Chrome does not ask again for what the user has agreed to before. So its yes may come before
+      // it has registered the script. Behind another tab the timer would take a second.
+      await own.front();
+      await own.run(() => {
+        const register = chrome.scripting.registerContentScripts;
+        chrome.scripting.registerContentScripts = async (scripts) => {
+          await new Promise((r) => setTimeout(r, 60));
+          return register(scripts);
+        };
+      });
       await browser.agree(own, 'Switch on for all sites', 'https://*');
       await own.says(/On for all sites/);
+      assert.equal(await browser.popups(), 0);
       const quiet = async (what) => {
         await sleep(400);
         assert.equal(await badge(t), '', what);
