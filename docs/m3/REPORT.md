@@ -1,6 +1,6 @@
 # M3 report: the browser extension
 
-Status on 2027-01-01: M3 is built and **waits for your review**. All 13 work packages are on the branch `m3`. Up to WP12 they are on GitHub and CI passed there. WP13 is committed on this Mac only, and nothing is pushed or merged without your yes.
+Status on 2027-01-01: M3 is built and **reviewed**. You accepted M3-81 to M3-87 and decided rows 1 to 3 and 5 of section 9 as recommended (DECISIONS M3-88, M3-89). `m3` goes into `main` once CI has passed on it. The rest of this report is as it was at the review.
 
 In one sentence: Arg fills, saves and creates logins in Chrome and Firefox, in tests on this Mac and in CI on Windows and Linux, it filled 27 of 30 real websites correctly, and no way was found for a page to get a password it should not have, but nobody outside this project has checked that, so one of the three exit criteria stays open.
 
@@ -109,6 +109,8 @@ What Arg cannot protect against in a browser at all is in DESIGN section 4.7. Th
 2. **The run with your Windows PC,** open since M1: `docs/m1/hardware-runs.md` and `docs/m2/cross-machine.md`. Without it, nothing of Arg has ever run on a real Windows computer.
 
 ## 9. Decisions
+
+Decided on 2027-01-01 as recommended, except row 4: no outside reviewer is engaged yet.
 
 | # | Decision | Recommendation |
 |---|---|---|
