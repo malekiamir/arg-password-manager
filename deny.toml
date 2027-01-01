@@ -53,7 +53,12 @@ unused-ignored-advisory = "deny"
 # gtk-rs unarchived the bindings and resumed development (crates/gtk/RUSTSEC-2024-0415.md,
 # `withdrawn = "2026-08-14"`, advisory-db commit c12b32d9, read 2026-12-08). cargo-deny 0.22.3
 # reports nothing for a withdrawn advisory, so the entries were removed.
-ignore = []
+#
+# RUSTSEC-2026-0752 (2027-01-01, DECISIONS M3-87): only the root, desktop and fuzz workspaces have
+# zbus, so the two other runs in scripts/ci/supply-chain.sh allow that it is not found.
+ignore = [
+    { id = "RUSTSEC-2026-0752", reason = "zbus 6.10.0: a D-Bus service can deadlock while it registers objects. Arg and secret-service are only clients and offer no service, so nothing reaches that code. The fixed 6.12.0 was one day old", expiry = "2027-01-22" },
+]
 
 [licenses]
 # Licenses not listed here fail the check. The list is the smallest set of permissive licenses

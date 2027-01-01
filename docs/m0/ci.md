@@ -123,13 +123,13 @@ One file serves both workspaces. `scripts/ci/supply-chain.sh` runs it on each.
 | Section | Setting | Effect |
 |---|---|---|
 | `[graph]` | `targets` = the seven triples Arg ships for (x86_64 and aarch64 of Windows MSVC, macOS, Linux GNU; since M3 `wasm32-unknown-unknown`, for the browser extension); `all-features = true` | Crates that only build for Android, iOS or Redox are not checked by cargo-deny (cargo-audit checks them for advisories, below). Every optional feature is checked, so turning one on later cannot bring in an unchecked crate |
-| `[advisories]` | Vulnerabilities always fail (cargo-deny 0.22); `unmaintained = "all"`, `unsound = "all"`, `yanked = "deny"`, `unused-ignored-advisory = "deny"`, `ignore = []` | Every advisory kind fails, for direct and transitive crates. An ignore needs a reason and an expiry date, and a stale ignore fails the run. The same ignore must be passed to both cargo audit runs in `supply-chain.sh` (`--ignore`), or cargo audit keeps failing |
+| `[advisories]` | Vulnerabilities always fail (cargo-deny 0.22); `unmaintained = "all"`, `unsound = "all"`, `yanked = "deny"`, `unused-ignored-advisory = "deny"`; what `ignore` holds is in section 6 | Every advisory kind fails, for direct and transitive crates. An ignore needs a reason and an expiry date, and a stale ignore fails the run. The same ignore must be passed to the cargo audit runs in `supply-chain.sh` that it concerns (`--ignore`), or cargo audit keeps failing |
 | `[licenses]` | Allow-list below; MPL-2.0 for five named crates only; `confidence-threshold = 0.93`; build dependencies checked, dev-dependencies not | A license not on the list fails |
 | `[licenses.private] ignore = true` | Our own `publish = false` crates are skipped | They carry no license until D-08's license is chosen. Remove this then |
 | `[bans]` | `multiple-versions = "warn"`; `wildcards = "deny"`; `openssl`, `openssl-sys`, `native-tls` denied; `[[bans.features]]` denies tauri's `devtools` feature | Duplicate versions are reported, not fatal (Tauri has several). `*` version requirements fail. A second TLS and crypto stack through OpenSSL fails (plan section 3.7: rustls with AWS-LC). A build that turns on the web inspector in release fails (spikes/tauri-shell/README.md, F-8); job (f) checks the same with `cargo tree` on each system |
 | `[sources]` | `unknown-registry = "deny"`, `unknown-git = "deny"`, only crates.io allowed | A git dependency or another registry fails: neither has crates.io's lockfile checksums |
 
-A draft listed ten ignores, RUSTSEC-2024-0411 to -0420 (gtk-rs GTK 3 bindings unmaintained, in Tauri's Linux stack). advisory-db withdrew all ten on 2026-08-14 because gtk-rs unarchived the bindings (`crates/gtk/RUSTSEC-2024-0415.md`, `withdrawn = "2026-08-14"`, advisory-db commit `c12b32d9`, read 2026-12-08). cargo-deny reports nothing for a withdrawn advisory, so the list is empty.
+A draft listed ten ignores, RUSTSEC-2024-0411 to -0420 (gtk-rs GTK 3 bindings unmaintained, in Tauri's Linux stack). advisory-db withdrew all ten on 2026-08-14 because gtk-rs unarchived the bindings (`crates/gtk/RUSTSEC-2024-0415.md`, `withdrawn = "2026-08-14"`, advisory-db commit `c12b32d9`, read 2026-12-08). cargo-deny reports nothing for a withdrawn advisory, so none of them is in the list.
 
 cargo-audit (`scripts/ci/supply-chain.sh audit`) reads the same RustSec database but checks every package in each `Cargo.lock`, with no target pruning, so it also covers crates that build only for other targets (in the Tauri lockfile, for example, `jni`, `jni-sys` and `ndk`). `--deny warnings` turns its unmaintained, unsound and yanked warnings into failures, as `deny.toml` does. It was not run on this Mac (it is deliberately not installed here). As a stand-in, cargo deny's advisory check was run with the `[graph] targets` line removed: `advisories ok` for both workspaces (2026-12-08), so cargo audit is expected to pass too [reasoned: the two tools may still differ in details such as the yanked check].
 
@@ -202,7 +202,7 @@ cargo-cyclonedx 0.5.10 always writes next to each package's `Cargo.toml` and ref
 2. Add it to the crate's `Cargo.toml` pinned exactly (`version = "=x.y.z"`), with `default-features = false` and only the features you need. Write one line in the crate's README, "Dependencies", saying why.
 3. Build once so `Cargo.lock` updates. Review the lockfile diff: every new crate in it is a new dependency too.
 4. Run `scripts/ci/supply-chain.sh deny` (and `audit` where cargo-audit is installed; CI always runs it). Then:
-   - advisory: pick a version without it. An `ignore` entry needs a reason, an expiry date and a reviewer, is listed in section 6, and must also be added to both cargo audit commands in `supply-chain.sh` as `--ignore`;
+   - advisory: pick a version without it. An `ignore` entry needs a reason, an expiry date and a reviewer, is listed in section 6, and must also be added to the cargo audit commands in `supply-chain.sh` that it concerns, as `--ignore`;
    - unknown license: if it is permissive and fits section 3.2, add it to `allow` with a line in section 3.2; if it is copyleft, add a per-crate `exceptions` entry only after review, never a global allow;
    - source: only crates.io. Git dependencies are refused;
    - duplicate: a warning; avoid it where you can.
@@ -244,7 +244,7 @@ To bump a tool: download the new archive and its published checksum file (cargo-
 
 | Item | Where | Status |
 |---|---|---|
-| Advisory ignores | `deny.toml` `[advisories] ignore`, and `--ignore` on both cargo audit commands in `scripts/ci/supply-chain.sh` | None. The two lists must stay equal |
+| Advisory ignores | `deny.toml` `[advisories] ignore`, and `--ignore` on the cargo audit commands in `scripts/ci/supply-chain.sh` | One: RUSTSEC-2026-0752 (`zbus`) in the root, desktop and fuzz workspaces, until 2027-01-22 (DECISIONS M3-87). The lists must stay equal; cargo audit knows no end date. RUSTSEC-2026-0543 is ignored for cargo audit alone, see the script |
 | MPL-2.0 for five crates | `deny.toml` `[licenses] exceptions` | Tauri spike only; see section 3.2 |
 | NCSA for `libfuzzer-sys` | `deny.toml` `[licenses] exceptions` | Fuzz workspace only (M1 WP7); see section 3.2 |
 | Duplicate versions (warnings) | cargo deny `bans` | Root: `syn` 2.0.119 and 3.0.10. Tauri (shipping targets): `base64`, `getrandom`, `miniz_oxide`, `syn`, `system-deps`, `windows-link`, `windows-sys` |
@@ -255,7 +255,7 @@ To bump a tool: download the new archive and its published checksum file (cargo-
 | CODEOWNERS not in force | `.github/CODEOWNERS` | Every rule commented out until the repository exists and you name two owners (section 9) |
 | What CI uploads is public | Every job with an upload | Reports, logs and SBOMs hold nothing secret. A crash that the fuzz job finds is public at once: acceptable while nobody uses Arg, to be changed before the beta (DECISIONS M3-69) |
 
-One file serving two workspaces has a consequence: an advisory ignore needed by only one of them fails the other run as "advisory was not encountered" (`unused-ignored-advisory = "deny"`). If that happens, add `-A advisory-not-detected` to the other run in `supply-chain.sh`. Do not relax the setting for both.
+One file serving two workspaces has a consequence: an advisory ignore needed by only one of them fails the other run as "advisory was not encountered" (`unused-ignored-advisory = "deny"`). If that happens, add `-A advisory-not-detected` to the other run in `supply-chain.sh`, as the Tauri spike and the differential tests have it since 2027-01-01. Do not relax the setting for both.
 
 ## 7. Validated on this Mac (2026-12-08)
 

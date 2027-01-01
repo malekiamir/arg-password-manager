@@ -421,7 +421,7 @@ jobs:
         run: |
           actionlint -color -config-file scripts/ci/actionlint.yaml .github/workflows/*.yml
           shellcheck --severity=warning scripts/ci/*.sh spikes/linux-tpm/run-with-swtpm.sh
-      - name: cargo deny, cargo vet and cargo audit, all five workspaces
+      - name: cargo deny, cargo vet and cargo audit, all five workspaces, and npm audit
         run: scripts/ci/supply-chain.sh
       - name: CycloneDX SBOMs, all three workspaces
         run: |

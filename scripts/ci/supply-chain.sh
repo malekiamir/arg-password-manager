@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Dependency policy checks for the five Cargo workspaces in this repository:
+# Dependency policy checks for the five Cargo workspaces in this repository, and for the npm packages:
 #   1. cargo deny: advisories, bans, licenses and sources, against deny.toml (one file for both);
 #   2. cargo vet: every third-party crate is audited (by us or an imported audit set) or exempted;
-#   3. cargo audit: RustSec advisories against the whole Cargo.lock (plan section 7 lists it).
+#   3. cargo audit: RustSec advisories against the whole Cargo.lock (plan section 7 lists it);
+#   4. npm: known vulnerabilities in the packages of the desktop UI and of the browser extension.
 # The root workspace's vet store is supply-chain/; the Tauri spike's is supply-chain/tauri-shell/;
 # the desktop app's (apps/desktop, WP6) is supply-chain/desktop/; the fuzz targets' (fuzz/, WP7) is
 # supply-chain/fuzz/; the differential tests' (tests/differential, WP7) is
@@ -12,9 +13,11 @@
 # checks only the targets in deny.toml [graph] (the seven shipping triples); cargo audit reads every
 # package in the lockfile, including crates that build only for Android or iOS.
 # `--deny warnings` makes unmaintained, unsound and yanked crates fail, as deny.toml does.
-# deny.toml ignores nothing today. An advisory ignored there must also be added to the cargo audit
-# commands below as `--ignore RUSTSEC-YYYY-NNNN`, or cargo audit keeps failing on it.
-# One advisory is ignored for cargo audit alone: RUSTSEC-2026-0543, "chrono is unmaintained"
+# An advisory ignored in deny.toml must also be added to the cargo audit commands below as
+# `--ignore RUSTSEC-YYYY-NNNN`, or cargo audit keeps failing on it. Today that is RUSTSEC-2026-0752
+# (zbus, until 2027-01-22), for the three workspaces that have zbus. cargo audit knows no end date,
+# so remove it here when deny.toml's entry goes.
+# One more advisory is ignored for cargo audit alone: RUSTSEC-2026-0543, "chrono is unmaintained"
 # (2026-09-14). chrono is in the Tauri and desktop lockfiles only as an optional dependency of
 # serde_with that nothing turns on, so no target builds it (`cargo tree --target all -e all -i
 # chrono` prints nothing). If that ever changes, cargo deny reports it. Remove the ignore when
@@ -23,10 +26,11 @@
 # Run from anywhere; needs cargo, cargo-deny 0.22.3, cargo-vet 0.10.4 and cargo-audit 0.23.0 on
 # PATH (scripts/ci/install-tools.sh). Network: cargo deny and cargo audit fetch the RustSec
 # advisory database (cargo audit also reads the crates.io index for its yanked check; it has not
-# been run on the development Mac); cargo vet --locked uses imports.lock and fetches nothing.
+# been run on the development Mac); cargo vet --locked uses imports.lock and fetches nothing. npm
+# sends the names and versions in the lockfiles to its registry and installs nothing.
 # Exit status: 0 if every check passed, 1 otherwise (all checks run either way).
 #
-# Usage: scripts/ci/supply-chain.sh [deny|vet|audit]...   (default: all three)
+# Usage: scripts/ci/supply-chain.sh [deny|vet|audit|npm]...   (default: all four)
 
 set -uo pipefail
 
@@ -38,7 +42,7 @@ fuzz=fuzz/Cargo.toml
 differential=tests/differential/Cargo.toml
 
 what=("$@")
-[ ${#what[@]} -gt 0 ] || what=(deny vet audit)
+[ ${#what[@]} -gt 0 ] || what=(deny vet audit npm)
 
 status=0
 run() { # label, command...
@@ -63,7 +67,7 @@ for w in "${what[@]}"; do
                 check --show-stats -A license-exception-not-encountered
             run "cargo deny (Tauri spike workspace)" \
                 cargo deny --locked --manifest-path "$tauri" --workspace --config deny.toml \
-                check --show-stats
+                check --show-stats -A advisory-not-detected
             run "cargo deny (desktop app workspace)" \
                 cargo deny --locked --manifest-path "$desktop" --workspace --config deny.toml \
                 check --show-stats
@@ -73,7 +77,7 @@ for w in "${what[@]}"; do
                 check --show-stats -A license-exception-not-encountered
             run "cargo deny (differential tests workspace)" \
                 cargo deny --locked --manifest-path "$differential" --workspace --config deny.toml \
-                check --show-stats -A license-exception-not-encountered
+                check --show-stats -A license-exception-not-encountered -A advisory-not-detected
             ;;
         vet)
             run "cargo vet (root workspace)" \
@@ -93,17 +97,23 @@ for w in "${what[@]}"; do
             ;;
         audit)
             run "cargo audit (root workspace)" \
-                cargo audit --file Cargo.lock --deny warnings
+                cargo audit --file Cargo.lock --deny warnings --ignore RUSTSEC-2026-0752
             run "cargo audit (Tauri spike workspace)" \
                 cargo audit --file spikes/tauri-shell/Cargo.lock --deny warnings --ignore RUSTSEC-2026-0543
             run "cargo audit (desktop app workspace)" \
-                cargo audit --file apps/desktop/Cargo.lock --deny warnings --ignore RUSTSEC-2026-0543
+                cargo audit --file apps/desktop/Cargo.lock --deny warnings \
+                --ignore RUSTSEC-2026-0543 --ignore RUSTSEC-2026-0752
             run "cargo audit (fuzz workspace)" \
-                cargo audit --file fuzz/Cargo.lock --deny warnings
+                cargo audit --file fuzz/Cargo.lock --deny warnings --ignore RUSTSEC-2026-0752
             run "cargo audit (differential tests workspace)" \
                 cargo audit --file tests/differential/Cargo.lock --deny warnings
             ;;
-        *) echo "unknown check: $w (deny, vet or audit)" >&2; exit 2 ;;
+        npm)
+            for d in apps/desktop/ui apps/extension; do
+                run "npm audit ($d)" npm --prefix "$d" audit --package-lock-only
+            done
+            ;;
+        *) echo "unknown check: $w (deny, vet, audit or npm)" >&2; exit 2 ;;
     esac
 done
 
