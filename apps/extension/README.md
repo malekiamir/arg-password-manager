@@ -47,6 +47,10 @@ scripts/ci/extension-browser.sh     # everything below, from the repository root
   `chrome.mjs` and `firefox.mjs` drive the two browsers through one interface. CI runs this on Linux
   and Windows, with the browsers of GitHub's machines. On Windows the test writes where the user's
   own browsers look for the helper, so there it runs in CI only.
+- `scripts/top-sites.sh` lets Arg fill a made-up login on the login pages of real sites, in Chrome.
+  Run it by hand, and not often: it visits other people's sites. It sends no form, uses no account
+  and answers no check for robots. `docs/m3/TOP_SITES.md` has the results, and
+  `test/browser/top-sites.mjs` the list.
 
 The shortcuts, where a Mac has Command instead of Ctrl. The browser's settings can change them.
 

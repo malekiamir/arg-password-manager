@@ -4,7 +4,9 @@
 //
 // The argument is the kind of browser, `chromium` or `firefox`. ARG_TEST_CHROME and ARG_TEST_FIREFOX
 // name another program for it. ARG_TEST_WINDOW=1 shows its window. ARG_TEST_ONLY runs the tests
-// whose name contains it. ARG_TEST_PICTURES is a folder for pictures of the popup.
+// whose name contains it. ARG_TEST_PICTURES is a folder for pictures of the popup. ARG_TOP_SITES
+// runs top-sites.mjs instead, against the real sites that it names, and ARG_TOP_SITES_RESULT is the
+// file for what it finds.
 
 import {
   copyFileSync,
@@ -25,9 +27,13 @@ import { Chrome, sleep } from './chrome.mjs';
 import { Firefox } from './firefox.mjs';
 import { serve } from './sites.mjs';
 import * as ordinary from './tests.mjs';
+import * as topSites from './top-sites.mjs';
 
+const real = process.env.ARG_TOP_SITES;
 const pages = { ...ordinary.pages, ...attacks.pages };
-const tests = [...ordinary.tests, ...attacks.tests];
+const tests = real
+  ? [topSites.first, ...topSites.tests(real, process.env.ARG_TOP_SITES_RESULT)]
+  : [...ordinary.tests, ...attacks.tests];
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const kind = process.argv[2];
 const extension = join(root, 'target/extension', kind);
@@ -108,7 +114,7 @@ const home = join(dir, 'home');
 mkdirSync(home);
 const turn = (on) =>
   app('switch', { browser: kind === 'firefox' ? 'firefox' : 'chrome', home, helper, on });
-const sites = await serve(dir, pages);
+const sites = real ? { real, close: () => undefined } : await serve(dir, pages);
 let browser;
 let failed = 0;
 

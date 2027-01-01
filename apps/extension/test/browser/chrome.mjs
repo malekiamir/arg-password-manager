@@ -48,7 +48,8 @@ export class Chrome {
   /**
    * `dir`: a folder for the browser's files, with `home` in it. `extension`: the built extension's
    * folder, and `id` what the browser must call it. `registration`: the file that names the helper.
-   * `env`: what the helper needs. `sites`: what serve() of sites.mjs returned.
+   * `env`: what the helper needs. `sites`: what serve() of sites.mjs returned, or `real` in it for
+   * the sites of the internet.
    */
   static async start({ dir, extension, id, registration, env, sites }) {
     const windows = process.platform === 'win32';
@@ -73,8 +74,12 @@ export class Chrome {
         '--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable',
         '--use-mock-keychain',
         '--password-store=basic',
-        `--host-resolver-rules=${sites.rules}`,
-        `--ignore-certificate-errors-spki-list=${sites.spki}`,
+        ...(sites.real
+          ? []
+          : [
+              `--host-resolver-rules=${sites.rules}`,
+              `--ignore-certificate-errors-spki-list=${sites.spki}`,
+            ]),
         '--window-size=1000,800',
         'about:blank',
       ],
@@ -215,6 +220,20 @@ export class Chrome {
       const all = await this.targets('iframe');
       return this.attach(all.findLast((t) => t.url.startsWith(start)).targetId);
     });
+  }
+
+  /**
+   * Runs an expression in the frame of `page` whose address begins like this, apart from its own
+   * scripts. A frame of the same site, such as of another subdomain, is no target of its own.
+   */
+  async inFrame(page, start, expression) {
+    const walk = ({ frame, childFrames = [] }) => [frame, ...childFrames.flatMap(walk)];
+    const all = walk((await page.send('Page.getFrameTree')).frameTree);
+    const near = all.find((f) => f.url.startsWith(start));
+    if (!near) return (await this.frame(start)).run(`() => ${expression}`);
+    const world = await page.send('Page.createIsolatedWorld', { frameId: near.id });
+    const params = { expression, contextId: world.executionContextId, returnByValue: true };
+    return (await page.send('Runtime.evaluate', params)).result.value;
   }
 
   async closePopup() {

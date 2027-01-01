@@ -436,6 +436,14 @@ As in M2: fmt, clippy on macOS with the Windows and Linux cross-checks, tests, d
 - **Do the tests notice?** 21 rules were broken on purpose, one at a time: 13 in the part for Linux, run on this Mac against real message buses, and 8 in the parts that macOS shares. The tests noticed 20. For the other one, the end of the system's bus while the session goes on, I added a test. The rules that only Windows or Linux can break were not tried this way.
 - **Not tested, even after CI:** KDE, Cinnamon, MATE, Xfce and any Wayland session; Edge, Brave and Vivaldi on Windows and Linux; Windows 10 and 11, since GitHub's machine is a Windows Server; how Arg's icon looks.
 
+**WP12, 2027-01-01.** Arg fills 27 of the 30 real sites of §9.3 correctly, and on none of them was a password in a wrong field. So the criterion is met, with nothing to spare. `TOP_SITES.md` has the result for each site. The spec is unchanged. DECISIONS M3-80 lists the choices.
+
+- **The other three** are PayPal, eBay and Reddit. They ask whether the visitor is a robot, and the test does not answer that. They are still to be done by hand.
+- **User name only on 17 of the 27:** the password comes on a second page that needs an account. On real sites Arg has filled the password on 10. Second pages are covered by form samples only.
+- **No change to Arg:** the run found no fault that needed one. The test at first missed a login that a page had cut because its fields were too short. Now it reports that.
+- **Run it again** with `scripts/top-sites.sh`, by hand only. It takes a few minutes, and about two of them need this Mac's keyboard and mouse to be left alone.
+- **Not tested:** Firefox on these sites, and every page behind a first step.
+
 ## 11. This machine and CI
 
 | Need | Size |
