@@ -19,7 +19,9 @@ use arg_proto::lifecycle::{
     ApprovalOffer, ENROLLMENT_VERSION, EnrollmentHandover, EnrollmentMode, EnrollmentPurpose,
     EnrollmentRequest, Sas, SasContext, check_reveal, sas_commit,
 };
-use arg_proto::logs::{DeviceListPayload, DeviceRecord, KeyPossessionTBS, PossessionPurpose};
+use arg_proto::logs::{
+    Detached, DeviceListPayload, DeviceRecord, KeyPossessionTBS, PossessionPurpose, evidence_hash,
+};
 use arg_proto::registry::{KeyStorage, KeyUsage, LogKind, SUITE_S1, StatementType};
 use arg_proto::transport::{
     EnrollmentList, EnrollmentSubmit, EnrollmentView, ErrorCode, ListAppend, OfferMessage,
@@ -683,7 +685,7 @@ fn append(
         sig_pk: q.sig_pk,
         enc_pk: q.enc_pk,
         key_storage: q.key_storage,
-        attestation: q.attestation.clone(),
+        attestation_hash: evidence_hash(&q.attestation),
         possession,
     };
     let entry = account::sign(
@@ -790,6 +792,10 @@ fn append(
     let path = format!("/v1/devices/{user}/append");
     let body = ListAppend {
         entry: Bytes::new(entry_bytes)?,
+        detached: Detached {
+            wraps: None,
+            evidence: (!q.attestation.is_empty()).then(|| q.attestation.clone()),
+        },
         wraps: List::new(vec![Bytes::new(wrap_bytes)?])?,
         handover: Some(Bytes::new(handover_bytes)?),
     }

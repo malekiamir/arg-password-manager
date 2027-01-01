@@ -1,6 +1,6 @@
 # 00. Overview and conventions
 
-Arg protocol specification v0.12, file 00 of 09. 2027-01-01: unchanged except this line (`CHANGES.md`). v0.11, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.10, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.9, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.8, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.7, 2026-12-26: unchanged except this line (`CHANGES.md`). v0.6, 2026-12-25: unchanged except this line (`CHANGES.md`). v0.5, 2026-12-25: file 08, the browser extension channel, with the label class `noise` and four labels (`CHANGES.md`). v0.4, 2026-12-24: codes that never leave the device. v0.3, 2026-12-13: a format-status note. v0.2, 2026-12-09: unchanged from v0.1 (draft for the M0 review, 2026-11-26) except this line; `CHANGES.md` lists the v0.2 changes. Body text that says "v0.1" means the first protocol version, whose scope v0.2 does not change.
+Arg protocol specification v0.13, file 00 of 09. 2027-01-01: labels for the hash of device evidence and for fill reports, statement type `0x000D`, the code `Unsupported`, and when a fork stops a log (`CHANGES.md`). v0.12, 2027-01-01: unchanged except this line (`CHANGES.md`). v0.11, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.10, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.9, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.8, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.7, 2026-12-26: unchanged except this line (`CHANGES.md`). v0.6, 2026-12-25: unchanged except this line (`CHANGES.md`). v0.5, 2026-12-25: file 08, the browser extension channel, with the label class `noise` and four labels (`CHANGES.md`). v0.4, 2026-12-24: codes that never leave the device. v0.3, 2026-12-13: a format-status note. v0.2, 2026-12-09: unchanged from v0.1 (draft for the M0 review, 2026-11-26) except this line; `CHANGES.md` lists the v0.2 changes. Body text that says "v0.1" means the first protocol version, whose scope v0.2 does not change.
 
 **Format status.** Every structure, label and error code in files 00 to 08 is provisional until the external design review has read it (`docs/DECISIONS.md`, M-13 and M2-08). No real account exists before the family beta, so a change after the review costs test data, not a migration.
 
@@ -356,6 +356,7 @@ These values were computed with Python's `hashlib` and cross-checked with `shasu
 | `arg/S1/hash/sas-commit` | Commitment in the commit-then-reveal comparison | 06 | Assigned |
 | `arg/S1/hash/recovery-kit-checksum` | `kit_check`, the Recovery Kit's typing checksum, truncated by design (06 section 2.1) | 06 | Assigned |
 | `arg/S1/hash/attestation-nonce` | Qualifying data for TPM2_Certify | 07 | Assigned |
+| `arg/S1/hash/attestation-evidence` | `EvidenceHash` of a device's attestation evidence, which its `DeviceRecord` names (07 section 2.3) | 07 | Assigned |
 | `arg/S1/hash/ek-commitment` | Per-device commitment to the TPM endorsement-key certificate (07 section 2.4) | 07 | Assigned |
 | `arg/S1/hash/fingerprint` | Human-comparable key fingerprint | 03 | Assigned |
 | `arg/S1/hash/item-key-commit` | `ik_commit`, commitment to an item key and its `ItemKeyRef` (05 section 2.5) | 05 | Assigned |
@@ -416,7 +417,8 @@ These values were computed with Python's `hashlib` and cross-checked with `shasu
 | `arg/S1/hpke/quick-unlock` | Quick-unlock box: `AK_n` sealed to the chip key `BK` (02 section 2.8) | 02 | Assigned |
 | `arg/S1/hpke/activation-ek` | `EkMaterial` sealed to an activator's `DK_enc` in an `ActivationOffer` (07 section 3.16) | 07 | Assigned |
 | `arg/S1/hpke/vault-key-to-device` | `VK` sealed to a named device's `DK_enc`, for vault-scope device binding; not used in v0.1 (04 section 6.5, question 1) | 04 | Foreseen |
-| `arg/S1/hpke/item-key-to-device-inner` | Inner seal of a device-bound item key to the recipient's `UEK`; not used unless 04 section 6.5, question 11, option (a) is chosen | 04 | Foreseen |
+| `arg/S1/hpke/item-key-to-device-inner` | Inner seal of a device-bound item key to the recipient's `UEK` (04 section 2.4) | 04 | Assigned |
+| `arg/S1/hpke/fill-report` | A fill report sealed to a receiver's `UEK` (04 section 3.14) | 04 | Assigned |
 
 **Signatures** (the statement labels also appear with their types in section 7.2)
 
@@ -434,6 +436,7 @@ These values were computed with Python's `hashlib` and cross-checked with `shasu
 | `arg/S1/sig/recovery-request` | Statement type `0x000A`, recovery statement | 06 | Assigned |
 | `arg/S1/sig/emergency-access-request` | Statement type `0x000B`, emergency-access statement | 06 | Assigned |
 | `arg/S1/sig/invite-acceptance` | Statement type `0x000C`, invite acceptance | 03 | Assigned |
+| `arg/S1/sig/fill-report` | Statement type `0x000D`, fill report, sent only inside a seal (04 section 3.14) | 04 | Assigned |
 | `arg/S1/sig/session-auth` | Device signature that authenticates a session | 02 | Assigned |
 | `arg/S1/sig/request` | Device signature on a request | 02 | Assigned |
 | `arg/S1/sig/key-possession` | A new key proving possession when a log entry introduces it | 03, 06 | Assigned |
@@ -516,6 +519,7 @@ The signed bytes are exactly `EncLabel(label of statement_type) || Encode(tbs)`.
 | `0x000A` | Recovery statement (open, cancel, release) | `arg/S1/sig/recovery-request` | — | 06 | Assigned |
 | `0x000B` | Emergency-access statement | `arg/S1/sig/emergency-access-request` | — | 06 | Assigned |
 | `0x000C` | Invite acceptance | `arg/S1/sig/invite-acceptance` | — | 03 | Assigned |
+| `0x000D` | Fill report | `arg/S1/sig/fill-report` | — | 04 | Assigned |
 
 Codes `0x0000` and `0xFFFF` are invalid, and `0xFF00` to `0xFFFE` are for tests only. An owning section that makes a "—" type into a log entry, for example by putting grants into the vault log, changes this table through section 6.3.
 
@@ -614,7 +618,7 @@ A **pinned head** is the newest head of a log that a client has verified entry b
 
 1. **Fork:** two validly signed entries with the same (`log_kind`, `log_id`, `seq`) and different entry hashes, or an observed head that contradicts a verified chain.
 2. **Equivocation:** two validly signed statements with the same signer key and counter but different `StatementHash` values.
-3. **Response:** the verifier keeps both signed statements as evidence, stops writing to the affected log, and alerts the user. 03 defines how the evidence reaches other members and how a fork is resolved. v0.1 has no automatic resolution.
+3. **Response:** the verifier rejects the later statement, keeps both signed statements as evidence and tells the user. It stops writing to the affected log only if the evidence proves that the server showed two histories, and not merely that one signer says so (03 sections 2.7 and 3.8). 03 defines how the evidence reaches other members and how a fork is resolved. v0.1 has no automatic resolution.
 
 ### 8.5 Observed-head consistency
 
@@ -663,7 +667,7 @@ The verifier MUST have verified `L′` up to `k`; until then `S` is `Pending`. T
 2. On failure, the client never retries with another suite, label, key version, decoder or legacy path.
 3. The client opens an AEAD or HPKE ciphertext only after the statement that carries it inline, or commits to it by `CiphertextHash`, has passed section 7.4. A committed ciphertext must also match its hash. A forged ciphertext is therefore rejected by public checks alone.
 4. Secret values, such as MAC tags and SAS commitments compared with secret inputs, are compared in constant time (`subtle`).
-5. These are rejected, with the codes of section 10.2: an unknown suite, statement type, log kind or wrap kind, and an unlisted value in any other code field or selector (section 4.2). For a log entry, the log stops at its last valid entry, and the user is told that the data is unsupported and may need an update. The client never "upgrades" or "downgrades" its interpretation.
+5. A registered code that this version does not implement gives `Unsupported` and stops a log in the same way, without an alert (03 section 2.10). These are rejected, with the codes of section 10.2: an unknown suite, statement type, log kind or wrap kind, and an unlisted value in any other code field or selector (section 4.2). For a log entry, the log stops at its last valid entry, and the user is told that the data is unsupported and may need an update. The client never "upgrades" or "downgrades" its interpretation.
 
 ### 10.2 Error codes
 
@@ -689,7 +693,7 @@ These names are for local diagnostics and test vectors. Sections add their own c
 | `Expired` | Past expiry |
 | `Stale` | A freshness requirement, such as checkpoint age, was not met |
 
-**Unregistered codes.** An unregistered suite is `UnknownSuite`. An unregistered statement type, log kind or wrap kind (01 section 2.4) is `UnknownType`. An unlisted value in any other code field or selector (section 4.2) is `Malformed`, unless the section that owns the field names a more specific code, as 05 does with `UnsupportedSchema`. A section MUST NOT use `UnknownType` for any other field.
+**Unregistered codes.** An unregistered suite is `UnknownSuite`. An unregistered statement type, log kind or wrap kind (01 section 2.4) is `UnknownType`. An unlisted value in any other code field or selector (section 4.2) is `Malformed`, unless the section that owns the field names a more specific code, as 05 does with `UnsupportedSchema`. A registered value that the version does not implement is `Unsupported` (03 section 2.10). A section MUST NOT use `UnknownType` for any other field.
 
 **One code per check.** Each check has one error code, named by the section that owns the check. A section that runs or cites another section's check reports that section's code and defines no second one. Where several checks fail, the first in the owning section's order decides, so a `reject` vector (section 11, rule 3) has exactly one expected code.
 

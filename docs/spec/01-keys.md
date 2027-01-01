@@ -1,6 +1,6 @@
 # 01. Key hierarchy and derivations
 
-Arg protocol specification v0.12, file 01 of 09. 2027-01-01: unchanged except this line (`CHANGES.md`). v0.11, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.10, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.9, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.8, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.7, 2026-12-26: unchanged except this line (`CHANGES.md`). v0.6, 2026-12-25: rule Z-5 says that a lock does not wait for the server (`CHANGES.md`). v0.5, 2026-12-25: rule Z-2 names the ways in which an item's secret fields may leave the core (`CHANGES.md`). v0.4, 2026-12-24: when section 3.5, rule 5 judges a device (`CHANGES.md`). v0.3, 2026-12-13: M1 implementation notes. v0.2, 2026-12-09: questions decided at the M0 review are marked (`CHANGES.md`). v0.1: draft for the M0 review, 2026-11-28.
+Arg protocol specification v0.13, file 01 of 09. 2027-01-01: a generation record names its two wraps by hash, and they travel beside it (2.6, 3.3, 3.7); the inner layer of device-bound keys (2.4) (`CHANGES.md`). v0.12, 2027-01-01: unchanged except this line (`CHANGES.md`). v0.11, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.10, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.9, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.8, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.7, 2026-12-26: unchanged except this line (`CHANGES.md`). v0.6, 2026-12-25: rule Z-5 says that a lock does not wait for the server (`CHANGES.md`). v0.5, 2026-12-25: rule Z-2 names the ways in which an item's secret fields may leave the core (`CHANGES.md`). v0.4, 2026-12-24: when section 3.5, rule 5 judges a device (`CHANGES.md`). v0.3, 2026-12-13: M1 implementation notes. v0.2, 2026-12-09: questions decided at the M0 review are marked (`CHANGES.md`). v0.1: draft for the M0 review, 2026-11-28.
 
 This file is normative. Paragraphs headed "Reason" or "Note" are not. It applies `docs/PLAN.md` (sections 3.1, 3.2, 3.5, 3.6 and 6) and suite ARG-S1 (`docs/DECISIONS.md`, E-03), and uses every convention of 00-overview.md: notation and functions (00 section 2), encoding (4), identifiers (5), labels (6), the statement envelope (7), logs (8) and errors (10).
 
@@ -193,12 +193,12 @@ Codes `0x0000` and `0xFFFF` are invalid; `0xFF00`–`0xFFFE` are for tests: none
 |---|---|---|---|---|---|---|
 | `0x0001` | ak-to-device | `AccountKeyRef{u, n}` | `DeviceKeyRef` | `HpkeSeal`, `arg/S1/hpke/ak-to-device` | `Encode(inner box)`, 76 → 92 | Body (2.5) in a key-wrap statement (04) |
 | `0x0002` | ak-under-kek | `AccountKeyRef{u, n}` | `UserRef{u}` (class `0x0002`) | `AeadSeal` under `KEK_mp`, `arg/S1/aead/ak-under-kek` | `AK_n`, 32 → 48 | Only as the plaintext of `0x0001` |
-| `0x0003` | ak-chain | `AccountKeyRef{u, n−1}` | `AccountKeyRef{u, n}` | `AeadSeal` under `AWK_n`, `arg/S1/aead/ak-chain` | `AK_(n−1)`, 32 → 48 | Record `n` (2.6) |
-| `0x0004` | ak-to-recovery-kit | `AccountKeyRef{u, n}` | `RecoveryKeyRef` | `HpkeSeal`, `arg/S1/hpke/ak-to-recovery-kit` | `AK_n`, 32 → 48 | Record `n` (2.6) |
+| `0x0003` | ak-chain | `AccountKeyRef{u, n−1}` | `AccountKeyRef{u, n}` | `AeadSeal` under `AWK_n`, `arg/S1/aead/ak-chain` | `AK_(n−1)`, 32 → 48 | `AccountKeyWraps` of `n`, named by record `n` (2.6) |
+| `0x0004` | ak-to-recovery-kit | `AccountKeyRef{u, n}` | `RecoveryKeyRef` | `HpkeSeal`, `arg/S1/hpke/ak-to-recovery-kit` | `AK_n`, 32 → 48 | `AccountKeyWraps` of `n`, named by record `n` (2.6) |
 | `0x0005` | ak-to-recovery-designee | `AccountKeyRef{u, n}` | `UserKeyRef` of the designee | `HpkeSeal`, `arg/S1/hpke/ak-to-recovery-designee` | `AK_n`, 32 → 48 | Body in a key-wrap statement (04); release rules in 06 |
 | `0x0006` | vault-key-under-ak | `VaultKeyRef{vault, v}` | `AccountKeyRef{u, n}` | `AeadSeal` under `AWK_n`, `arg/S1/aead/vault-key-under-ak` | `VK_v`, 32 → 48 | The vault log only (05 section 3.11) |
 
-Codes for kinds that other files define, using the label of the same name: `0x0007` vault-key-chain and `0x0008` item-key (05); `0x0009` vault-key-to-user, `0x000A` vault-key-to-group, `0x000B` group-key-to-user, `0x000C` item-key-to-user and `0x000D` item-key-to-device (04); `0x000E` cache-key and `0x000F` cache-key-to-device (05 section 2.10); `0x0010` ak-to-recovered-device and `0x0011` emergency-access (06 sections 2.7, 2.8). The owners define these contexts; `WrapContext` with their own `key_class` cases is RECOMMENDED (DEP-8).
+Codes for kinds that other files define, using the label of the same name: `0x0007` vault-key-chain and `0x0008` item-key (05); `0x0009` vault-key-to-user, `0x000A` vault-key-to-group, `0x000B` group-key-to-user, `0x000C` item-key-to-user and `0x000D` item-key-to-device (04); `0x000E` cache-key and `0x000F` cache-key-to-device (05 section 2.10); `0x0010` ak-to-recovered-device and `0x0011` emergency-access (06 sections 2.7, 2.8); `0x0012` item-key-to-device-inner, the inner layer of `0x000D` (04 section 2.4). The owners define these contexts; `WrapContext` with their own `key_class` cases is RECOMMENDED (DEP-8).
 
 **Note on the inner box.** It names no device, so it is the same for every device of one (registration, generation). A device holding it can seal it to a newly enrolled device without `KEK_mp` (plan 3.5, step 4; 06). A device unlocked by local unlock obtains it by opening its own device wrap (3.2, steps 3 to 6).
 
@@ -209,7 +209,7 @@ struct {
     u16  box_type;                 // 0x0001 AEAD, 0x0002 HPKE
     select (box_type) {
         case 0x0001: AeadBox;      // ciphertext M = 92
-        case 0x0002: HpkeBox;      // ciphertext M = 92
+        case 0x0002: HpkeBox;      // ciphertext M = 133 (kind 0x000D, 04 section 2.4)
     } box;
 } WrapBox;
 
@@ -227,18 +227,32 @@ The carrying statement's signature covers the body. Checks after the statement p
 
 ### 2.6 Account-key generation record
 
-Carried in a device-list entry (entry type defined by 03), signed with `arg/S1/sig/device-list-entry`. `user_id` is the device list's `log_id`. Encoded size: 297 bytes, or 221 bytes for generation 1, which has no `previous_wrap`.
+Carried in a device-list entry (entry type defined by 03), signed with `arg/S1/sig/device-list-entry`. `user_id` is the device list's `log_id`. Encoded size: 168 bytes, or 136 bytes for generation 1, which has no `previous_wrap_hash`.
 
 ```
 struct {
     u32                generation;          // n ≥ 1; 0 is Malformed at decode (2.3, rule 3), before V-1
     PublicKey          uek_public_key;      // UEK_n public key (00 section 3.3)
     u16                reason;              // RotationReason, below
-    optional<AeadBox>  previous_wrap;       // kind 0x0003; absent iff n = 1; ciphertext M = 48
+    optional<Hash>     previous_wrap_hash;  // CiphertextHash of previous_wrap; absent iff n = 1
     bytes[32]          recovery_key_hash;   // KeyHash(0x0005, RK_enc public key)
-    HpkeBox            recovery_wrap;       // kind 0x0004; ciphertext M = 48
+    Hash               recovery_wrap_hash;  // CiphertextHash of recovery_wrap
 } AccountKeyGeneration;
 ```
+
+The record names its two wraps by hash only. The wraps travel beside the entry, in `Detached` (03 section 2.2):
+
+```
+struct {
+    u32                generation;          // the record's n; 0 is Malformed at decode
+    optional<AeadBox>  previous_wrap;       // kind 0x0003; absent iff n = 1; ciphertext M = 48
+    HpkeBox            recovery_wrap;       // kind 0x0004; ciphertext M = 48
+} AccountKeyWraps;                          // 198 bytes, or 122 for generation 1
+```
+
+**Wraps check.** Before anyone stores or opens a wrap of `AccountKeyWraps`, it checks them against the record of a verified entry: the same `generation`, `previous_wrap` present if and only if the record has `previous_wrap_hash`, and ciphertext lengths as in section 2.4 (`Malformed`); then both hashes (`HashMismatch`). A device that needs a wrap it cannot get reports `BlobMissing`.
+
+**Reason.** A device list is append-only, its entries are verified byte for byte, and the server must keep a list for as long as others need it, even after the account is deleted (03 section 4.1). Anything inside an entry therefore stays for good. With hashes, the list stays verifiable, and the wrapped keys go when the account does (06 section 3.17; M4-05).
 
 `RotationReason`: `0x0001` sign_up, `0x0002` device_removed, `0x0003` registration_changed, `0x0004` recovered, `0x0005` recovery_kit_replaced, `0x0006` designee_removed, `0x0007` manual, `0x0008` designee_exposed. Other codes are `Malformed`.
 
@@ -248,12 +262,12 @@ Checks at 00 section 7.4 step 10, run by every verifier of the device list, in o
 |---|---|---|
 | V-1 | `generation` is 1 for the first record in the log, otherwise the previous record's generation plus 1 | `GenerationOutOfOrder` |
 | V-2 | `uek_public_key` passes 00 section 3.4 and occupies no earlier key slot in the log | `Malformed`, `Duplicate` |
-| V-3 | `previous_wrap` is present if and only if `generation > 1`; ciphertext lengths match section 2.4 | `Malformed` |
+| V-3 | `previous_wrap_hash` is present if and only if `generation > 1` | `Malformed` |
 | V-4 | `reason` is sign_up if and only if `generation = 1` | `Malformed` |
 | V-5 | `recovery_key_hash` equals the `RK_enc` key hash of the Recovery Kit slot that is active once this entry is applied (for the genesis, the slot it introduces) | `WrongRecipient` |
 | V-6 | The signer is an active device or the active Recovery Kit slot in the entry's authorization state (00 section 8.6 rule 1; the genesis follows 00 section 7.4 step 4), or, for 03's `recovery_reset` only, a designee authorized by 03 section 3.2.1 | `Unauthorized` |
 
-Only the user's own devices can confirm the encrypted links (3.3).
+Only the user's own devices can confirm the encrypted links (3.3). Other verifiers of the list see only hashes, and never ask for the wraps.
 
 **How devices learn the current generation:** only from their pinned device list. Server push messages only prompt a refresh.
 
@@ -285,7 +299,7 @@ Party: the first device. 06 owns the flow; these are its key steps, in order.
 5. Inner box: `AeadSeal("arg/S1/aead/ak-under-kek", KEK_mp, Encode(WrapContext{0x0002, AccountKeyRef{u,1}, UserRef{u}}), AK_1)`.
 6. Device wrap: `HpkeSeal("arg/S1/hpke/ak-to-device", DK_enc.pk, Encode(WrapContext{0x0001, AccountKeyRef{u,1}, DeviceKeyRef{u, d, KeyHash(0x0002, DK_enc.pk)}}), Encode(inner box))`.
 7. Recovery wrap: `HpkeSeal("arg/S1/hpke/ak-to-recovery-kit", RK_enc.pk, Encode(WrapContext{0x0004, AccountKeyRef{u,1}, RecoveryKeyRef{u, rk_d, KeyHash(0x0005, RK_enc.pk)}}), AK_1)`.
-8. Build `AccountKeyGeneration{1, UEK_1.pk, sign_up, absent, KeyHash(0x0005, RK_enc.pk), recovery wrap}` for the device-list genesis (03).
+8. Build `AccountKeyWraps{1, absent, recovery wrap}` and `AccountKeyGeneration{1, UEK_1.pk, sign_up, absent, KeyHash(0x0005, RK_enc.pk), CiphertextHash(recovery wrap)}` for the device-list genesis (03).
 9. **Self-check:** open the device wrap through the chip and the inner box with `KEK_mp`, open the recovery wrap with `RK_enc`, and compare both results with `AK_1` in constant time. Any failure aborts sign-up before anything is uploaded.
 10. Personal vault: `VK_1 = Random(32)`, wrapped as kind `0x0006` under `AWK_1`.
 11. Zeroize `KEK_mp`; zeroize `RKS` and the kit's private keys after 06's last use.
@@ -312,7 +326,7 @@ Party: an active device of the user. Preconditions: a pinned device list, and an
 
 Local unlock (02, 07) yields `AK_k` from the local-unlock wrap. The device MUST run steps 8 and 10 on it. If `k` is below the pinned current generation, step 12 applies until it obtains `AK_n`.
 
-**Link check.** A device that still holds `AK_(n−1)` in memory when it first obtains `AK_n` of a generation it did not create MUST, before it zeroizes `AK_(n−1)` or replaces its local-unlock wrap, open record `n`'s `previous_wrap` as in section 3.3 and compare the result with its `AK_(n−1)` in constant time. On failure it alerts the user and keeps the record as evidence. History below `n` then opens only through the Recovery Kit wraps of older records (06 section 3.6, Retention); v0.1 defines no repair of a broken link.
+**Link check.** A device that still holds `AK_(n−1)` in memory when it first obtains `AK_n` of a generation it did not create MUST, before it zeroizes `AK_(n−1)` or replaces its local-unlock wrap, open generation `n`'s `previous_wrap` as in section 3.3 and compare the result with its `AK_(n−1)` in constant time. On failure it alerts the user and keeps the record and the wraps as evidence. History below `n` then opens only through the Recovery Kit wraps of older generations (06 section 3.6, Retention); v0.1 defines no repair of a broken link. A wrap that the server does not send is not a broken link (3.3, "A missing wrap").
 
 ### 3.3 Walking the account-key chain
 
@@ -322,10 +336,12 @@ Party: an unlocked device that needs `AK_k`, `k < n`, to open a wrap made to an 
 a = AK_n
 for j = n down to k + 1:
     rec = AccountKeyGeneration of generation j, from the pinned device list
+    w   = AccountKeyWraps of generation j, checked against rec (2.6)   // BlobMissing, Malformed,
+                                                                       // HashMismatch: stop
     awk = Derive("arg/S1/kdf/ak-wrap", a, "", Encode(AccountKeyRef{u, j}), 32)
     b   = AeadOpen("arg/S1/aead/ak-chain", awk,
                    Encode(WrapContext{0x0003, AccountKeyRef{u, j−1}, AccountKeyRef{u, j}}),
-                   rec.previous_wrap)                       // DecryptFailed: stop
+                   w.previous_wrap)                         // DecryptFailed: stop
     require len(b) = 32                                     // Malformed: stop
     require KeyHash(0x0003, DeriveP256("arg/S1/kdf/uek", b, Encode(AccountKeyRef{u, j−1})).pk)
             = KeyHash(0x0003, uek_public_key of generation j−1)   // KeyMismatch: stop
@@ -334,9 +350,17 @@ for j = n down to k + 1:
 return a                                                    // zeroize after use (3.10)
 ```
 
-On failure, data reachable only below the failing link is unreadable. The device alerts the user and keeps the record as evidence. The chain is one-way: `AK_k` reveals nothing about any generation above `k`.
+On failure, data reachable only below the failing link is unreadable. The device alerts the user and keeps the record and the wraps as evidence. The chain is one-way: `AK_k` reveals nothing about any generation above `k`.
 
-**Retention.** All generations are retained: records are device-list entries kept for the life of the account, and v0.1 defines no pruning. Rotations are rare (3.6) and a record is at most 297 bytes.
+**Where the wraps come from.** A device keeps the `AccountKeyWraps` of its own list in its local cache (05 section 3.13). It asks the server only for the generations from 2 upward that it lacks (03 section 4.3), checks each (2.6) before it keeps it, and drops one that fails.
+
+**A missing wrap.** The server can withhold a wrap or send another one. That is a denial of service, never a wrong key. The device MUST NOT treat it as damage of its own data:
+
+1. A wrap that is missing and not needed changes nothing. The device asks again at its next unlock.
+2. If a needed one is missing or does not match its record, the operation that needs it fails with `BlobMissing` or `HashMismatch`. If the local cache itself needs it, the unlock fails with that code and the cache stays as it is. Reason: building the cache anew would let the server make a device forget its pinned heads and the changes it has not sent yet.
+3. A `recovery_wrap` that the server lost or withholds is noticed only when the Recovery Kit is used.
+
+**Retention.** All generations are retained: a device list keeps its records for its own life, and the server keeps the wraps for the life of the account. v0.1 defines no pruning. Rotations are rare (3.6), a record is at most 168 bytes, and the `AccountKeyWraps` of a generation are at most 198.
 
 ### 3.4 Creating generation n+1
 
@@ -350,7 +374,7 @@ Steps:
 1. `AK_(n+1) = Random(32)`; derive `AWK_(n+1)` and `UEK_(n+1)`.
 2. `previous_wrap = AeadSeal("arg/S1/aead/ak-chain", AWK_(n+1), Encode(WrapContext{0x0003, AccountKeyRef{u,n}, AccountKeyRef{u,n+1}}), AK_n)`.
 3. Seal `AK_(n+1)` to the `RK_enc` of the Recovery Kit slot that is active once the record's entry is applied (kind `0x0004`; V-5). When the same operation replaces the kit (3.5, rule 5; 06 sections 3.7, 3.10), this is the new kit.
-4. Build the record and check it against V-1 to V-5.
+4. Build the `AccountKeyWraps` of the two boxes and the record with their hashes, and check the record against V-1 to V-5.
 5. Make the inner box of `AK_(n+1)` under `KEK_mp`.
 6. For each device that will be active after this operation, seal the inner box to its `DK_enc` (kind `0x0001`). Each recipient gets a separate seal (00 section 2.2, rule 3). Skip any device removed in the same operation; any device awaiting admin approval, that is, neither approved by `device_status` nor implicitly approved in an organization where the user is active and policy `0x0002` is true (03 section 3.3); and any device barred in a business organization where the user is active (06 sections 3.4.6, 3.6). A device awaiting approval receives its wrap once approved (06 section 3.4.7).
 7. **Designees.** For each designation (O, D) active in the user's verified list (03 section 2.2) that meets 03 section 3.2.1, items 1 to 3, at the pinned heads (D active in O's roster and in its `recovery_designees`, the user an active member of O, D's list anchor equal to `designee_anchor`), seal `AK_(n+1)` to D's current `UEK_m`, taken from D's verified device list (kind `0x0005`, 3.8). Never seal to a roster designee without the user's own designation. 03 section 3.7.4 applies. Skip D, and seal later under section 3.6 (row "Designee's generation advances"), while either holds:
@@ -361,8 +385,8 @@ Steps:
 8. Personal vault keys (3.9): for an exposure reason, create a new version of each and wrap it under `AWK_(n+1)`. Otherwise re-wrap the current version under `AWK_(n+1)` (SHOULD).
 9. **Self-check:** open this device's new wrap (chip, then `KEK_mp`) and `previous_wrap`, and confirm the results against `UEK_(n+1)` and `UEK_n`. Abort on failure; nothing is uploaded.
 10. Keep `KEK_mp` only until this operation ends (step 11 commits, it aborts, or the rotation to `n+2` of section 3.5, rule 3, finishes); then zeroize it.
-11. Submit the device-list entry carrying the record (03) and wait until it is committed. Then submit the key-wrap statements (their observed heads name the new head) and the vault-key wraps (05).
-12. On a conflict (03 section 4.2), zeroize `AK_(n+1)`, its derivatives, the record and every wrap made for it. Unlike 03 section 3.5, step 5, the record is not re-signed at the new head: nothing computed at an older head is ever submitted. If the new entries include a generation `n+1`, adopt it (3.2) and apply section 3.5. Otherwise restart from P-1 on the new head, for example after a concurrent removal or kit replacement.
+11. Submit the device-list entry carrying the record, with the `AccountKeyWraps` in its `Detached` (03 section 2.2), and wait until it is committed. Then submit the key-wrap statements (their observed heads name the new head) and the vault-key wraps (05).
+12. On a conflict (03 section 4.2), zeroize `AK_(n+1)`, its derivatives, the record, its `AccountKeyWraps` and every other wrap made for it. Unlike 03 section 3.5, step 5, the record is not re-signed at the new head: nothing computed at an older head is ever submitted. If the new entries include a generation `n+1`, adopt it (3.2) and apply section 3.5. Otherwise restart from P-1 on the new head, for example after a concurrent removal or kit replacement.
 13. Replace the local-unlock wrap (02); zeroize `AK_n` (reachable through the chain).
 14. For reason device_removed, recovered or manual, hand 04 the shared vault keys, group keys and grants reachable from `UEK_k`, `k ≤ n` (3.6). Other reasons hand 04 nothing (5.5, item 7).
 
@@ -415,7 +439,7 @@ Rules:
 | 1 | Decode `RKS` and `user_id` from the kit (06) | 06 |
 | 2 | Derive `RK_sig` and `RK_enc` | — |
 | 3 | Fetch the device list and replay it from its genesis, checking possession signatures (03 section 3.10, steps 1 and 2). `KeyHash(0x0004, RK_sig.pk)` and `KeyHash(0x0005, RK_enc.pk)` MUST equal the active slot's keys at its head | `KeyMismatch` (wrong kit or substituted list): stop |
-| 4 | Take generation `n`'s record; `recovery_key_hash` MUST equal `KeyHash(0x0005, RK_enc.pk)` | `WrongRecipient` |
+| 4 | Take generation `n`'s record; `recovery_key_hash` MUST equal `KeyHash(0x0005, RK_enc.pk)`. Fetch generation `n`'s `AccountKeyWraps` in the recovery session (03 section 4.3) and check them against the record (2.6) | `WrongRecipient`, `BlobMissing`, `Malformed`, `HashMismatch` |
 | 5 | `HpkeOpen("arg/S1/hpke/ak-to-recovery-kit", RK_enc.sk, Encode(WrapContext{0x0004, AccountKeyRef{u,n}, RecoveryKeyRef{u, slot device_id, recovery_key_hash}}), recovery_wrap)` | `DecryptFailed` |
 | 6 | 32 bytes; key confirmation against `UEK_n` | `Malformed`, `KeyMismatch` |
 | 7 | Continue in 06: new device, new registration, generation `n+1` (recovered), all old devices removed | — |
@@ -605,9 +629,9 @@ Stored in `docs/spec/vectors/01-keys/` (00 section 11):
 3. `recovery-keys.json`: KD-4, KD-5, and an RFC 6979 low-S signature by `RK_sig`.
 4. `key-ref-encoding.json`: every `KeyRef` case and `WrapContext` of kinds `0x0001`–`0x0006`; negatives for unknown `key_class`, generation 0, zero ids, truncation.
 5. `ak-to-device.json`: both layers from stated `AK`, `KEK_mp`, nonce and `ikmE`. Negatives: each context field changed, layer labels swapped, inner plaintext of 31 or 33 bytes, wrong `box_type`, 91- or 93-byte ciphertext, another device's wrap, a wrap to a device removed at the verifier's pinned head (`Unauthorized`).
-6. `ak-chain.json`: a walk from generation 3 to 1; a link with another generation's context; a `KeyMismatch` link.
+6. `ak-chain.json`: a walk from generation 3 to 1; a link with another generation's context; a `KeyMismatch` link; a wrap that the record does not name (`HashMismatch`).
 7. `ak-to-recovery-kit.json`, `ak-to-recovery-designee.json`, `vault-key-under-ak.json`. Designee negatives (`Unauthorized`): a wrap to a roster designee for whom the user's list holds no designation, and one whose designation was removed. Positive: a designee wrap that still verifies after the user left a business with P-A true, before the designation is removed.
-8. `account-key-generation.json`: generations 1 (221 bytes) and 2 (297 bytes) accepted; rejected gap, repeat, `previous_wrap` wrongly present or absent, compressed or duplicate key, wrong `recovery_key_hash`, sign_up on generation 2, reason `0x0009`.
+8. `account-key-generation.json`: generations 1 (136 bytes) and 2 (168 bytes) accepted; rejected gap, repeat, `previous_wrap_hash` wrongly present or absent, compressed or duplicate key, wrong `recovery_key_hash`, sign_up on generation 2, reason `0x0009`. Also `AccountKeyWraps` of generations 1 and 2 against their records: accepted; another generation, a chain wrap too many or too few, a ciphertext of another length (`Malformed`); another box in either place (`HashMismatch`).
 9. `rotation-cover.json`: traces with state digests for section 3.5, rules 3 and 5, and section 3.6, rules 4 and 5: a removal covered; not covered because the active kit was introduced by the removed device, or by a since-removed device it added; covered after a remover that the removed device added replaces the kit; a designee exposure and its cover; two users who designate each other, with the skips of section 3.4, step 7.
 
 ### 6.4 Dependencies on other sections
@@ -617,11 +641,11 @@ Stored in `docs/spec/vectors/01-keys/` (00 section 11):
 | DEP-1 | 02 | `export_key` is released only after server authentication and used only for KD-1 |
 | DEP-2 | 02 | Every re-registration is followed by a new generation in the same operation (3.6, rule 2), and the old record is deleted. Each registration SHOULD use a fresh `credential_identifier`, so the OPRF key changes and someone who recorded the old envelope cannot recompute the old `export_key` (RFC 9807 sections 4.1.2, 5.2) |
 | DEP-3 | 02, 07 | The local-unlock wrap's context binds `user_id`, `device_id` and generation |
-| DEP-4 | 03 | A device-list entry type carries `AccountKeyGeneration`; the genesis carries generation 1; V-1 to V-6 apply |
+| DEP-4 | 03 | A device-list entry type carries `AccountKeyGeneration`, and `Detached` beside it the `AccountKeyWraps` it names; the genesis carries generation 1; V-1 to V-6 apply |
 | DEP-5 | 03 | The device list holds each device's `DK_sig` and `DK_enc`, and one active Recovery Kit slot with both kit public keys |
 | DEP-6 | 03, 06 | The user's device list records consent (`recovery_designation`) and the roster records the designee set (`recovery_designees`) and binds designees' device-list anchors; a designee needs both (03 section 3.2.1) |
 | DEP-7 | 04 | The key-wrap statement carries `KeyWrapBody` unchanged and applies section 2.7 |
-| DEP-8 | 04, 05, 06 | They use the wrap kinds `0x0007`–`0x0011` and `key_class` cases that sections 2.3 and 2.4 assign them, and define those contexts and structures |
+| DEP-8 | 04, 05, 06 | They use the wrap kinds `0x0007`–`0x0012` and `key_class` cases that sections 2.3 and 2.4 assign them, and define those contexts and structures |
 | DEP-9 | 04 | Group keys come from `DeriveP256("arg/S1/kdf/group", seed, …)`; what section 3.4, step 14, hands to 04 enters the rotation queue |
 | DEP-10 | 05 | Vault-key versions follow section 3.9, rules 1, 2 and 5 |
 | DEP-11 | 06 | Flows call sections 3.1, 3.4, 3.7 and 3.8; enrollment re-seals the inner box; the kit carries `user_id`. A removal with reason 2 or 3 replaces a kit that the removed device, or a device it added that is no longer active, introduced (3.5, rule 5). Leaving an organization appends designation removals, in a business with P-A true after the successor-handover window (3.6, rule 5) |
@@ -633,13 +657,13 @@ Stored in `docs/spec/vectors/01-keys/` (00 section 11):
 1. *Resolved:* 00 section 6.2 registers `arg/S1/kdf/ak-wrap` and uses `AWK_n` for `ak-chain` and `vault-key-under-ak`.
 2. **Re-registration forces rotation (DEP-2).** Simple, but a server OPAQUE key change would rotate every account at its next login.
 3. *Resolved.* The designee seals `AK_n` to the recovering device as kind `0x0010` in a `RecoveryRelease` (06 sections 2.7, 3.9); kind `0x0001` is signed only by the user's active devices (2.7).
-4. **Extra triggers: decision for the user.** Kit replacement, designee removal and designee exposure MUST rotate (3.6); the plan names only removal, password change and recovery. The cost falls on families: whenever an organizer removes a device, replaces its kit or is recovered, every member who designated that organizer is asked for the master password, and stops personal writes until then (3.5, rule 4). Options:
+4. *Decided 2027-01-01 (M4-15, OQ-01: (a), with no 04 event.)* **Extra triggers.** Kit replacement, designee removal and designee exposure MUST rotate (3.6); the plan names only removal, password change and recovery. The cost falls on families: whenever an organizer removes a device, replaces its kit or is recovered, every member who designated that organizer is asked for the master password, and stops personal writes until then (3.5, rule 4). Options:
    - (a) Keep MUST for all three. This applies the plan's "not optional" rotation after revocation to keys reached through a designee wrap. Applied here.
    - (b) Make designee exposure a SHOULD when the designee's only new exposure events are removals with advisory reason 1 or 4 (retired, other).
 
    A second choice: these rotations do not reach shared vault keys, group keys or grants (5.5, item 7). The alternative is a 04 end-of-access event, under which owners rotate what the user's `UEK_k` reached. Recommendation: (a), with no 04 event in v0.1.
 5. *Resolved:* 03 section 2.2 embeds `AccountKeyGeneration` unchanged, with 01's `RotationReason` (03 D10), in `genesis`, `account_key_generation`, `replace_recovery_kit` and `recovery_reset`. DEP-4 and DEP-13 are met.
-6. **No pruning** of generations in v0.1.
+6. **No pruning** of generations in v0.1. Since v0.13 the wraps of a generation are not part of its record, so that they can be erased with the account (2.6; 03 section 6.5, question 12).
 7. **Quorum.** Admin recovery with two of n (plan section 3.6, M6) is not cryptographic here and needs its own design.
 8. **`KEK_mp` not retained**, so rotation needs the master password, even for Touch ID users. Retaining it while unlocked would let a memory snapshot open later generations' inner boxes while the device keeps chip access.
 9. *Decided 2026-12-09 (P-07, E-07: `hpke =0.15.1` over RustCrypto runs KD-3 to KD-5 in the core on every system.)* **HPKE library.** The spike's `hpke` 0.15.1 uses RustCrypto `p256`, not AWS-LC (`spikes/hpke-core/README.md`, finding 1). KD-3 to KD-5 MUST run in the Rust core with one implementation on every platform, never through a platform API.

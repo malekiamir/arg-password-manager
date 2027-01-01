@@ -20,7 +20,7 @@ use arg_proto::envelope::{
     ChainLink, Checked, Expectation, MemoryState, SignedStatement, StatementTbs,
 };
 use arg_proto::keys::{
-    AccountKeyGeneration, AccountKeyRef, DeviceKeyRef, KeyWrapPayload, RotationReason,
+    AccountKeyRef, AccountKeyWraps, DeviceKeyRef, KeyWrapPayload, RotationReason,
 };
 use arg_proto::lifecycle::{
     ENROLLMENT_VERSION, EnrollmentMode, EnrollmentPurpose, EnrollmentRequest, RecoveryCancel,
@@ -29,7 +29,7 @@ use arg_proto::lifecycle::{
     recovery_session_id,
 };
 use arg_proto::logs::PossessionPurpose;
-use arg_proto::logs::{DeviceList, DeviceListPayload, DeviceRecord, KeyPossessionTBS};
+use arg_proto::logs::{Detached, DeviceList, DeviceListPayload, DeviceRecord, KeyPossessionTBS};
 use arg_proto::registry::{KeyUsage, LogKind, SUITE_S1, StatementType};
 use arg_proto::transport::{
     self, AccountInfo, ErrorCode, LogEntries, RecoveryCancelSubmit, RecoveryCommit,
@@ -38,10 +38,10 @@ use arg_proto::transport::{
 };
 use arg_proto::types::{Bytes, Hash, Id, PublicKey, Set, Signature, Text};
 
-use crate::generation::verify_new;
+use crate::generation::{next_record, verify_new};
 use crate::keys::{
     AccountKey, Device, kek_mp, kit_keys, open_device_wrap, open_recovery_wrap, same_account_key,
-    seal_inner, seal_recovery_wrap, seal_to_device,
+    seal_inner, seal_to_device,
 };
 use crate::kit::NewKit;
 use crate::profile::{Profile, write_atomic};
@@ -546,7 +546,7 @@ impl Recovering {
         // Steps 4 and 5.
         let served = self.read_list(cfg, api, None)?;
         self.anchor = served.anchor;
-        self.current_key(&served.list)?;
+        self.current_key(cfg, api, &served.list)?;
         // Step 6. This device's request continues (H4); another open request, which this
         // user did not start here, is cancelled with the kit first (2.9).
         let reqs = self.requests(cfg, api)?;
@@ -714,9 +714,17 @@ impl Recovering {
     }
 
     /// 01 section 3.7, steps 3 to 6: `AK_n` of the current generation from its recovery wrap,
-    /// confirmed against `UEK_n`.
-    fn current_key(&self, list: &DeviceList) -> Result<AccountKey, Error> {
+    /// which must be the one the list names, confirmed against `UEK_n`.
+    fn current_key(
+        &mut self,
+        cfg: &Config,
+        api: &Api<'_>,
+        list: &DeviceList,
+    ) -> Result<AccountKey, Error> {
         let rec = list.current();
+        let wraps: AccountKeyWraps =
+            decode(&self.call(cfg, api, "GET", "/v1/recovery/wraps", Vec::new())?)?;
+        wraps.check(rec)?;
         let ak = open_recovery_wrap(
             &AccountKeyRef {
                 user_id: self.user,
@@ -724,7 +732,7 @@ impl Recovering {
             },
             &list.active_kit().record.slot_id,
             &self.kit_enc,
-            &rec.recovery_wrap,
+            &wraps.recovery_wrap,
         )?;
         if ak.uek_public()? != rec.uek_public_key {
             return Err(proto(arg_proto::Error::KeyMismatch));
@@ -870,7 +878,7 @@ impl Recovering {
         let user = self.user;
         let anchor = self.anchor;
         let served = self.read_list(cfg, api, Some(&anchor))?;
-        let ak = self.current_key(&served.list)?;
+        let ak = self.current_key(cfg, api, &served.list)?;
         let reqs = self.requests(cfg, api)?;
         let counter = self.next_counter(&served, &reqs)?;
 
@@ -903,7 +911,7 @@ impl Recovering {
         let result = (|| {
             session::same_export_key(&export_reg, &export)?;
             let kek = kek_mp(&export, &user)?;
-            let (reset, wrap, next) = self.build(&served, &ak, &kek, counter)?;
+            let (reset, detached, wrap) = self.build(&served, &ak, &kek, counter)?;
             // Step 7. From here on the server may have it, whatever becomes of its answer.
             self.note_answer(dir, true)?;
             let committed: RecoveryCommitted = decode(
@@ -916,12 +924,12 @@ impl Recovering {
                     "/v1/recovery/commit",
                     RecoveryCommit {
                         reset: Bytes::new(reset)?,
+                        detached,
                         wrap: Bytes::new(wrap)?,
                     }
                     .to_bytes(),
                 )?,
             )?;
-            drop(next);
             Ok((committed, kek))
         })();
         drop((export_reg, export));
@@ -953,14 +961,15 @@ impl Recovering {
     }
 
     /// 06 section 3.10, steps 3 to 6, verified locally (00 section 7.3, step 5): the reset
-    /// signed by the old kit and N's wrap of `n+1`. Returns their bytes and `AK_(n+1)`.
+    /// signed by the old kit and N's wrap of `n+1`. Returns their bytes, and between them what
+    /// the reset names by hash.
     fn build(
         &self,
         served: &Served,
         ak: &AccountKey,
         kek: &arg_crypto::Secret<32>,
         counter: u64,
-    ) -> Result<(Vec<u8>, Vec<u8>, AccountKey), Error> {
+    ) -> Result<(Vec<u8>, Detached, Vec<u8>), Error> {
         let user = self.user;
         let list = &served.list;
         let head = list.head.clone();
@@ -969,14 +978,7 @@ impl Recovering {
         // Step 3.
         let next = ak.generate_next()?;
         let kit_record = new_kit.record(old_kit, head.entry_hash)?;
-        let record = AccountKeyGeneration {
-            generation: next.generation,
-            uek_public_key: next.uek_public()?,
-            reason: RotationReason::Recovered,
-            previous_wrap: Some(next.chain_wrap(ak)?),
-            recovery_key_hash: kit_record.enc_pk.key_hash(KeyUsage::KitEncryption),
-            recovery_wrap: seal_recovery_wrap(&next, &kit_record.slot_id, &kit_record.enc_pk)?,
-        };
+        let (record, wraps) = next_record(&next, ak, RotationReason::Recovered, &kit_record)?;
         // Step 4.
         let d = &self.device;
         let (sig_pk, enc_pk) = (*d.sig.public_key(), *d.enc.public_key());
@@ -995,7 +997,7 @@ impl Recovering {
             sig_pk,
             enc_pk,
             key_storage: d.sig.storage(),
-            attestation: Bytes::new(Vec::new())?,
+            attestation_hash: None,
             possession: Signature(d.sign(reg::SIG_KEY_POSSESSION, &possession.to_bytes())?),
         };
         // Step 5.
@@ -1082,13 +1084,13 @@ impl Recovering {
         // 01 section 3.4, step 9: N's wrap opens to AK_(n+1), the chain to AK_n, the new kit
         // to AK_(n+1).
         let via_device = open_device_wrap(d, &user, next_list.current(), &body, kek)?;
-        let via_chain = next.open_link(next_list.current(), list.current())?;
+        let via_chain = next.open_link(next_list.current(), &wraps, list.current())?;
         let (_, kit_enc) = new_kit.keys()?;
         let via_kit = open_recovery_wrap(
             &next.reference(),
             &new_kit.slot_id,
             &kit_enc,
-            &next_list.current().recovery_wrap,
+            &wraps.recovery_wrap,
         )?;
         if !same_account_key(&next, &via_device)
             || !same_account_key(ak, &via_chain)
@@ -1096,7 +1098,7 @@ impl Recovering {
         {
             return Err(Error::Internal);
         }
-        Ok((reset_bytes, wrap_bytes, next))
+        Ok((reset_bytes, Detached::wraps(wraps), wrap_bytes))
     }
 }
 

@@ -24,9 +24,9 @@ fn round_trip<T: Decode + Encode>(data: &[u8]) {
 /// Top-level Arg structures: every type stored, signed or wrapped (spec 00 to 06).
 pub fn proto(data: &[u8]) {
     use arg_proto::envelope::{SignedStatement, StatementTbs};
-    use arg_proto::keys::{AccountKeyGeneration, KeyWrapBody, KeyWrapPayload};
+    use arg_proto::keys::{AccountKeyGeneration, AccountKeyWraps, KeyWrapBody, KeyWrapPayload};
     use arg_proto::logs::{
-        DeviceListPayload, DeviceRecord, DirectoryEntry, FingerprintInput, ForkEvidence,
+        Detached, DeviceListPayload, DeviceRecord, DirectoryEntry, FingerprintInput, ForkEvidence,
         KeyPossessionTBS, RecoveryKitRecord,
     };
     use arg_proto::platform::ActivationRecord;
@@ -36,10 +36,12 @@ pub fn proto(data: &[u8]) {
     round_trip::<KeyWrapBody>(data);
     round_trip::<KeyWrapPayload>(data);
     round_trip::<AccountKeyGeneration>(data);
+    round_trip::<AccountKeyWraps>(data);
     round_trip::<DeviceRecord>(data);
     round_trip::<RecoveryKitRecord>(data);
     round_trip::<KeyPossessionTBS>(data);
     round_trip::<DeviceListPayload>(data);
+    round_trip::<Detached>(data);
     round_trip::<DirectoryEntry>(data);
     round_trip::<FingerprintInput>(data);
     round_trip::<ForkEvidence>(data);
@@ -139,9 +141,10 @@ pub fn lifecycle(data: &[u8]) {
         RecoveryRequestState,
     };
     use arg_proto::transport::{
-        AccountInfo, EnrollmentList, EnrollmentSubmit, EnrollmentView, ListAppend, OfferMessage,
-        PossessionMessage, RecoveryCancelSubmit, RecoveryCommit, RecoveryCommitted,
-        RecoveryOpenSubmit, RecoveryRequestView, RecoveryRequests, RecoverySessionInfo, SasReveal,
+        AccountInfo, AccountKeyWrapsList, EnrollmentList, EnrollmentSubmit, EnrollmentView,
+        ListAppend, OfferMessage, PossessionMessage, RecoveryCancelSubmit, RecoveryCommit,
+        RecoveryCommitted, RecoveryOpenSubmit, RecoveryRequestView, RecoveryRequests,
+        RecoverySessionInfo, SasReveal,
     };
     round_trip::<EnrollmentRequest>(data);
     round_trip::<EnrollmentQr>(data);
@@ -169,6 +172,7 @@ pub fn lifecycle(data: &[u8]) {
     round_trip::<RecoveryCommit>(data);
     round_trip::<RecoveryCommitted>(data);
     round_trip::<AccountInfo>(data);
+    round_trip::<AccountKeyWrapsList>(data);
     if let Ok(text) = std::str::from_utf8(data) {
         let _ = EnrollmentQr::parse(text);
     }

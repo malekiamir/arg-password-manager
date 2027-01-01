@@ -62,6 +62,7 @@ pub(crate) fn router(state: AppState) -> Router {
         .route("/v1/recovery/hello", post(crate::recovery::hello))
         .route("/v1/recovery/nonce", post(crate::recovery::nonce))
         .route("/v1/recovery/list", get(crate::recovery::list))
+        .route("/v1/recovery/wraps", get(crate::recovery::newest_wraps))
         .route("/v1/recovery/open", post(crate::recovery::open))
         .route("/v1/recovery/cancel", post(crate::recovery::cancel_kit))
         .route("/v1/recovery/stage", post(crate::recovery::stage))
@@ -72,6 +73,7 @@ pub(crate) fn router(state: AppState) -> Router {
             post(crate::recovery::cancel_device),
         )
         .route("/v1/account", get(crate::recovery::account))
+        .route("/v1/account/wraps", get(crate::vaults::account_wraps))
         .route("/v1/account/delete", post(crate::delete::delete))
         .route("/v1/session/end", post(session_end))
         .route("/v1/session/refresh", post(session_refresh))

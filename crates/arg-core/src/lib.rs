@@ -21,6 +21,7 @@ mod account;
 mod address;
 mod browsers;
 mod cache;
+mod chain;
 mod deletion;
 mod devlist;
 mod enroll;
@@ -281,6 +282,8 @@ pub(crate) struct Unlocked {
     pub state: MemoryState,
     /// The replayed device list (03 section 3.1).
     pub list: DeviceList,
+    /// What the list names by hash: the links down to older account keys (01 section 3.3).
+    pub chain: chain::KeyChain,
     /// How the server's last answers left the logs (03 section 3.4).
     pub held: HeldLogs,
     /// The cache was rebuilt at this unlock.
@@ -306,6 +309,7 @@ impl Unlocked {
                 ak: &self.ak,
                 state: &mut self.state,
                 list: &self.list,
+                chain: &self.chain,
                 held: &mut self.held,
                 user: self.profile.user_id,
                 rebuilt: self.rebuilt,
@@ -377,6 +381,7 @@ impl Unlocked {
             ak: &self.ak,
             state: &mut self.state,
             list: &self.list,
+            chain: &self.chain,
             held: &mut self.held,
             user: self.profile.user_id,
             rebuilt: self.rebuilt,

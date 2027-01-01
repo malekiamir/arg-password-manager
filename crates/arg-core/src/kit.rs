@@ -10,7 +10,7 @@ use arg_proto::auth::{SessionClass, StepUpOperation};
 use arg_proto::envelope::{Checked, MemoryState, VerifiedState};
 use arg_proto::keys::RotationReason;
 use arg_proto::lifecycle::{KIT_GROUPS, RecoveryKit};
-use arg_proto::logs::{KeyPossessionTBS, PossessionPurpose, RecoveryKitRecord};
+use arg_proto::logs::{Detached, KeyPossessionTBS, PossessionPurpose, RecoveryKitRecord};
 use arg_proto::registry::{LogKind, SUITE_S1};
 use arg_proto::transport::ListAppend;
 use arg_proto::types::{Bytes, Hash, Id, List, PublicKey, Signature};
@@ -218,6 +218,7 @@ pub(crate) fn replace(
         )?;
         let body = ListAppend {
             entry: Bytes::new(g.entry.0.clone())?,
+            detached: Detached::wraps(g.detached.clone()),
             wraps: List::new(
                 g.wraps
                     .iter()
@@ -252,6 +253,8 @@ pub(crate) fn replace(
         u.state.accept(c);
     }
     u.list = g.list;
+    u.chain.take(&u.list, g.detached);
+    u.chain.store(&mut u.cache)?;
     u.ak = g.ak;
     u.cache.rekey(dir, &u.device, &u.ak)?;
     let (mut env, vault) = u.parts(api)?;

@@ -1,8 +1,8 @@
 # M4 design: family sharing
 
-**Draft of 2027-01-01. It waits for your review.** Nothing of it is built. Section 13 has the decisions, each with a recommendation.
+**Approved on 2027-01-01** with the recommended answer to every decision in section 13 (`docs/DECISIONS.md`, M4-01 to M4-15). Section 11 says what is built.
 
-It applies `docs/PLAN.md` ("Hard limits", sections 3.4 to 3.6, 6, 9 and 10), `docs/DECISIONS.md`, `docs/THREAT_MODEL.md` section 5.8 and the specification v0.12. Where it disagrees with them, they win, until you decide otherwise in section 13. Spec references read "04 §3.7" for section 3.7 of `docs/spec/04-sharing.md`.
+It applies `docs/PLAN.md` ("Hard limits", sections 3.4 to 3.6, 6, 9 and 10), `docs/DECISIONS.md`, `docs/THREAT_MODEL.md` section 5.8 and the specification (v0.12 when this was written; v0.13 since WP1). Where it disagrees with them, they win. Spec references read "04 §3.7" for section 3.7 of `docs/spec/04-sharing.md`.
 
 ## 1. Goal and exit criteria
 
@@ -281,6 +281,17 @@ As in M3 (`docs/m3/DESIGN.md` §9.6): formatting, lints for three systems, all t
 
 I stop after each package, as before.
 
+### As built
+
+**WP1, 2027-01-01.** Specification v0.13 and the device list with hashes are done. `docs/spec/CHANGES.md` lists what changed, and DECISIONS M4-16 to M4-21 list my own choices.
+
+- **Format:** a generation record is 136 or 168 bytes instead of 221 or 297. What it names travels beside the entry (03 §2.2), and the server refuses an entry without it.
+- **Server:** two new tables hold wrapped account keys and device evidence, apart from the list. A deletion empties both. A test then finds every table empty, except the one that counts requests. Today the list goes too, because nobody else needs it yet. So the test also looks into the list before the deletion: no entry holds a wrapped key. The case of a list that must stay gets its test with rosters (WP3).
+- **Client:** it fetches the older keys it lacks, checks each against the list and keeps them in its cache (`arg-core`, new module `chain.rs`).
+- **Accounts made before this package no longer open.** There were only test accounts.
+- **Test cases:** one new file, 66 in all, and 22 changed. A second checker, written in Python from the specification and not part of the repository, agrees with the changed ones. Each new rule was undone once, 14 in all, and a test noticed each time.
+- **Text without code yet:** everything else in v0.13. The later packages build it.
+
 ## 12. What M4 needs from you
 
 | What | By when | Why |
@@ -293,6 +304,8 @@ I stop after each package, as before.
 **This machine and CI:** 8.9 GB are free. Builds stop below 3 GB. M4 needs about 1 GB more, by the experience of M3. CI stays on GitHub's free runners.
 
 ## 13. Decisions
+
+All decided on 2027-01-01 as recommended. Decision *n* of this table is M4-*n* in `docs/DECISIONS.md`, and the paragraph below it is M4-15.
 
 | # | Decision | Options | Recommendation |
 |---|---|---|---|

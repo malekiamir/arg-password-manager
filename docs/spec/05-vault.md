@@ -1,6 +1,6 @@
 # 05. Vault encryption, vault logs and sync
 
-Arg protocol specification v0.12, file 05 of 09. 2027-01-01: unchanged except this line (`CHANGES.md`). v0.11, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.10, 2026-12-28: the item with the names of the user's devices (2.2, rule 8) (`CHANGES.md`). v0.9, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.8, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.7, 2026-12-26: unchanged except this line (`CHANGES.md`). v0.6, 2026-12-25: an export says how many items it leaves out (`CHANGES.md`). v0.5, 2026-12-25: where the rules for `UrlRule` are (`CHANGES.md`). v0.4, 2026-12-24: the genesis signer; the pin of an adopted vault; several queued writes of one item; what any device finishes (`CHANGES.md`). v0.3, 2026-12-13: the local cache follows M-08; box sizes stated; M1 implementation notes. v0.2, 2026-12-09: questions decided at the M0 review are marked (`CHANGES.md`). v0.1: draft for the M0 review, 2026-11-28; revised 2026-12-08 after review round 1.
+Arg protocol specification v0.13, file 05 of 09. 2027-01-01: no edit for a single login (2.9), several personal vaults (3.16), a missing key link never costs the cache (3.13), and the one thing that is sent about fills (5.3) (`CHANGES.md`). v0.12, 2027-01-01: unchanged except this line (`CHANGES.md`). v0.11, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.10, 2026-12-28: the item with the names of the user's devices (2.2, rule 8) (`CHANGES.md`). v0.9, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.8, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.7, 2026-12-26: unchanged except this line (`CHANGES.md`). v0.6, 2026-12-25: an export says how many items it leaves out (`CHANGES.md`). v0.5, 2026-12-25: where the rules for `UrlRule` are (`CHANGES.md`). v0.4, 2026-12-24: the genesis signer; the pin of an adopted vault; several queued writes of one item; what any device finishes (`CHANGES.md`). v0.3, 2026-12-13: the local cache follows M-08; box sizes stated; M1 implementation notes. v0.2, 2026-12-09: questions decided at the M0 review are marked (`CHANGES.md`). v0.1: draft for the M0 review, 2026-11-28; revised 2026-12-08 after review round 1.
 
 This file is normative, except paragraphs headed "Reason" or "Note". It applies `docs/PLAN.md` sections 3.3, 3.4, 4 and 6 and suite ARG-S1 (`docs/DECISIONS.md`, E-03), and uses every convention of 00-overview.md. Where it contradicts them, they win.
 
@@ -252,7 +252,7 @@ Box sizes (v0.3): `metadata` in `genesis` and `rename_vault` has M = 4,112 and `
 |---|---|---|
 | Created | At sign-up (01 section 3.1, step 10), or later by the owner | By an authorized member (2.9) |
 | `VK` held by | The owner's devices, through `AK_n` (kind `0x0006` in the log) | Users and groups sealed by 04 |
-| Grants | Item-level only (04); emergency access is 06's | Vault-level and item-level |
+| Grants | Item-level only, view or fill-only (04 C-7); emergency access is 06's | Vault-level; item-level, view or fill-only |
 | Logs in `R(S)` (00 section 8.6) | Vault log, signer's device list; for an item entry on an item with a grant active in `VA`, also the roster of each such grant's `org_id` | Vault log, signer's device list, roster |
 | Before pushing content | `Fresh(O)` (03 section 3.7.3) for an item with a grant in organization `O` active in `VA`; otherwise no freshness test exists (03 section 6.5, question 2) | `Fresh` (03 section 3.7.3) |
 
@@ -326,7 +326,8 @@ struct {
 | manage | In a personal vault, being the owner. In an organization vault, being 04's Manager: the root holder through the root grant, or a user covered by a vault-level edit grant with `reshare = true` (04 section 1.3; DEP-4) |
 | edit | A vault-level edit grant |
 | read | A vault-level view or fill-only grant |
-| item edit on `X` | An item-level edit grant on `X` |
+
+An item-level grant gives no right to write anything into the log except `access_change` and a fence notice: no grant gives edit for a single item (04 C-7; M4-03).
 
 A grant covers `U` if it names `U`, or a group with `U` as a member in the roster at `A(E)`, it is active in `VA`, and, if device-bound, it names the signing device. In organization vaults, and for a personal-vault write that a grant authorizes, three more conditions hold at `A(E)` in the roster of the owner or of the grant's `org_id`: `U` is an active member, the signing device is org-eligible (03 section 1.3), and 04's role rules allow `U`'s roles that permission.
 
@@ -354,7 +355,7 @@ A password change (account-key generation with reason registration_changed) ends
 |---|---|---|
 | `genesis` | A device of the signer that is active at the head of the signer's list the genesis names (3.4 then checks that the signer is the owner) | Family: Organizer or Adult. Business: Owner, Admin or Vault manager. Org-eligible device |
 | `create_item`, `delete_item`, `restore_item` | Owner | edit or manage |
-| `update_item` | Owner, or item edit on that item | edit, manage, or item edit on that item |
+| `update_item` | Owner | edit or manage |
 | `rotate_vault_key` | Owner | manage; or edit while `needs_rotation` |
 | `rewrap_vault_key` | Owner | Never |
 | `rename_vault` | Owner | manage |
@@ -408,9 +409,9 @@ This has the account key's own shape (01 section 2.4, kinds `0x0001` and `0x0002
 
 ### 3.2 Writing an item (writing device)
 
-1. Pull (3.5). The device MUST hold the current `AK_n` (01 section 3.2, step 12) and the current `VK`. An item editor's update needs only the current `IK`.
+1. Pull (3.5). The device MUST hold the current `AK_n` (01 section 3.2, step 12) and the current `VK`.
 2. Check against `VA` and refuse locally on failure: authorization; `needs_rotation` false (`RotationPending`); item state; supported schema.
-3. A fresh `IK` with the next serial is REQUIRED in four cases: on create; when `rekey_required` is set; when the IK's `vk_version` is below `VA.vk_version`; or when the device chooses one. Otherwise the device MAY keep the current `IK`. An item editor without `VK` that needs a fresh key stops with `RekeyRequired`.
+3. A fresh `IK` with the next serial is REQUIRED in four cases: on create; when `rekey_required` is set; when the IK's `vk_version` is below `VA.vk_version`; or when the device chooses one. Otherwise the device MAY keep the current `IK`.
 4. Set `item_version = current + 1` and `base_version` to the version the user edited. Pad and seal (2.3, 2.4). Compute `blob_hash` and `blob_size`, plus `ik_wrap` and `ik_commit` for a fresh key.
 5. Sign (00 section 7.3), verify locally, and push the entry with its blob (3.6).
 
@@ -459,7 +460,7 @@ Steps 1 to 8 of 00 section 7.4 run as written, with type `0x0008`, `chain.log_ki
 
 **Embedded statements** (`access_change`, step 4). Each check depends only on this log and on the heads that `E` and the statement name, never on time or on statements held outside the log, so replay stays deterministic (03 section 3.1).
 
-- **EM-1.** The statement is type `0x0005` or `0x0006`, passes 00 section 7.4 steps 1 to 8 and decodes strictly (for a grant, 04 R-2 with C-1 to C-6). An earlier stand-alone acceptance of it is not a failure. The vault-log head it names is at most `seq − 1`. A grant's object is this vault or an item in it; a personal vault takes item-level grants only.
+- **EM-1.** The statement is type `0x0005` or `0x0006`, passes 00 section 7.4 steps 1 to 8 and decodes strictly (for a grant, 04 R-2 with C-1 to C-7). An earlier stand-alone acceptance of it is not a failure. The vault-log head it names is at most `seq − 1`. A grant's object is this vault or an item in it; a personal vault takes item-level grants only.
 - **EM-2.** Not checked: GV-1, GV-2, GV-10, R-3, R-4, R-7, the local-clock part of 04 section 2.8, rule 1, and the clock part of the liveness GA-2 asks of the authority grant. Revocation and expiry reach `VA` only through embedded revocations and notices.
 - **EM-3. Grant.** GV-3 to GV-6, GV-8, GV-9, GA-1 and GA-3 hold with every log of the grant's authorization state (04 section 2.9) taken at `A(E)` (2.11), not at the heads the grant names. GA-2 holds with the authority grant active in `VA`, so an authority grant is embedded before its delegates. GA-4 holds for revision 1 against `VA` as it stood just before `E`: the root grant is not active and no user holds manage; the signer's role is taken at `A(E)`. A later revision needs only a signer who is a business Owner or family Organizer. A `0x0005` whose `grant_id` equals `root_grant_id` is `InvalidGrant` (04 GV-9), and no grant's `authority` names `root_grant_id`. Against `VA` (04 R-5): a second revision 1 of a `grant_id` is `Duplicate` (04 section 2.2, rule 1). A higher `revision` keeps the fields that 04 section 2.2, rule 2, fixes and a `key_version` that is not lower (`InvalidGrant`, `RolledBack`). An equal revision above 1 with another `StatementHash` and the same fixed fields is accepted and marks the grant conflicted: neither revision covers anyone until a higher one is embedded (04 section 2.2, rule 3). An ended `grant_id` is `Revoked`. A statement already embedded in this log, or a lower revision, is `Duplicate`.
 - **EM-4. Revocation.** `VA` holds `grant_id`, and `last_revision` is a revision of it embedded earlier in this log, or the genesis entry hash for the root grant (04 section 2.3); otherwise `InvalidGrantEnd`. For the root grant only RA-2 and RA-5 apply (04 section 2.10, item 4). An ended `grant_id` is `Duplicate`. RA-1, RA-2, RA-4 and RA-5 hold at the heads the revocation names; RA-1 counts the signers of revisions embedded in this log. RA-3 holds with the signer's manage in `VA` as it stood at the vault-log head the revocation names. Within 04 section 2.9's bound, the revocation's roster head, and its signer's device-list head where `last_revision` names that list, are at or after the heads `last_revision` names; and at `A(E)` the signing device is active and the signer still meets the rule it relied on (`Unauthorized`). The revocation ends every revision, whichever one `last_revision` names (04 section 2.2, rule 4).
@@ -559,7 +560,7 @@ An editor MAY ask the server to purge a tombstoned item's blobs early, for erasu
 1. **Lazy: no re-wrap of item keys.** Old `ik_wrap`s stay under old versions and are reached through the chain. Re-wrapping protects nothing that the departed party did not already hold ("delivered means assume known").
 2. **Eager: re-key on the next write.** Keeping an `IK` is valid only while its wrap is under the current version (3.4). So after a rotation, each item's next content write uses a fresh `IK`.
 3. **When items must be re-encrypted:** on their next write after a rotation or after `rekey_required`. This includes the new version that a credential change from the rotation queue writes. Old versions are never re-encrypted.
-4. A rotating device MAY re-key at once. It SHOULD do so for items with item-level edit grants, then re-seal the new `IK` through 04, so their editors are not blocked.
+4. A rotating device MAY re-key at once.
 5. While `needs_rotation` is set, content writes are invalid for every verifier. From the first entry that names an exposure, directly or through the roster (2.9), a removed party cannot read new content, even with the server's help; before it, 5.5 item 3 applies.
 
 ### 3.11 Personal vault keys after an account-key generation
@@ -604,13 +605,14 @@ Reason (M-08, which replaced SQLCipher on 2026-12-10): SQLCipher needed OpenSSL 
 |---|---|
 | Entries of followed logs; anchors; pinned heads; entry hashes per `seq` (00 section 8.3) | Item plaintext, titles, URLs, a search index: these are built in memory at unlock and zeroized at lock |
 | Its own next counter; `(key hash, counter, StatementHash)` per accepted statement; apart from those, the own-signature record: every `(counter, StatementHash)` this device signed | `AK`, `AWK`, `VK`, `IK`, `CK`, `KEK_mp`, private keys |
-| Grants, revocations, key-wrap statements, checkpoints, fork evidence | The local-unlock record (02 keeps it outside); the vault pin (3.16), which must outlive the cache |
+| Grants, revocations, key-wrap statements, checkpoints, fork evidence | The local-unlock record (02 keeps it outside); the vault pins (3.16), which must outlive the cache |
+| The `AccountKeyWraps` of the user's own list, each checked against its record (01 sections 2.6, 3.3); fill reports that wait to be sent, and those received (04 section 3.14) | Attestation evidence of any device |
 | Blobs within retention; queued operations (3.8); held logs with their times (03 section 3.4); the versions at which conflict marks were dismissed (3.7) | |
 
 **Opening** (after unlock):
 
 1. Read `CacheKeyFile`. Check `format`, and that `ref` is this user and device. Failure: `WrongRecipient`; go on as after a failure in step 2. Then check `generation ≤` the current generation (01 section 2.3, rule 2). Failure: `RolledBack`, because the server served an older account-key generation than the one this device last used. The unlock ends and changes nothing: building a new cache would delete the pins that show the rollback. After a local or quick unlock, which reads no served state, the same check gives `LocalRecordInvalid` (02 section 3.9, step 6).
-2. Run `HpkeOpen` whose key agreement with `DK_enc` runs inside the chip (00 section 2.3, item 4; 07); the result decodes as a 48-byte `AeadBox`. Then run `AeadOpen` with `AWK_generation`, through 01 section 3.3 if the generation is older; the result is 32 bytes. Failure (`DecryptFailed`, `Malformed`): build a new cache from the server, and tell the user that queued edits are lost and that rollback protection restarts from the server's view, as for a new device (plan section 2, residual risk 8). The vault pin of 3.16 stays, so the new cache takes back only the vault this device had. Statements under this device's key that the rebuild fetches enter the own-signature record without an alert. Before its next signature, the device sets its counter 2³² above the floor of 00 section 7.5, rule 2, so a statement the server withheld is not reused.
+2. Run `HpkeOpen` whose key agreement with `DK_enc` runs inside the chip (00 section 2.3, item 4; 07); the result decodes as a 48-byte `AeadBox`. Then run `AeadOpen` with `AWK_generation`, through 01 section 3.3 if the generation is older; the result is 32 bytes. The links of that walk come from the server, because this cache is still closed. If one is missing or is not the one its record names (`BlobMissing`, `HashMismatch`), the unlock ends with that code and changes nothing: the cache is sound, and building a new one would let the server make this device forget its pins and its queued edits (01 section 3.3, "A missing wrap"). Failure (`DecryptFailed`, `Malformed`): build a new cache from the server, and tell the user that queued edits are lost and that rollback protection restarts from the server's view, as for a new device (plan section 2, residual risk 8). The vault pins of 3.16 stay, so the new cache takes back only the vaults this device had. Statements under this device's key that the rebuild fetches enter the own-signature record without an alert. Before its next signature, the device sets its counter 2³² above the floor of 00 section 7.5, rule 2, so a statement the server withheld is not reused.
 3. Key the database, then zeroize the local copy of `CK`.
 4. If `generation` is older than current, rewrite the file under the current `AWK`: write a temporary file, sync it, rename it.
 5. After the pull that precedes any signature (3.2, step 1), apply the counter floor (00 section 7.5, rule 2). Otherwise a database restored from a copy would reuse counters.
@@ -647,7 +649,7 @@ On losing access to one vault, delete that vault's blobs, entries, grants, revoc
 
 These rules meet 00 section 8.6 ("Fencing"): the first write to a vault log after a removal names the head that contains it.
 
-1. **Remover.** After `U`'s device list gains `remove_device` or `recovery_reset`, the device that appended it (for a reset, the new device, 06 section 3.10; after a self-removal, the next device of `U` to come online) MUST, in the same operation and before anything else to these vaults, append a fence notice (`subjects = {U}`, naming that head of `U`'s list) to every personal vault of `U` it has adopted (3.16), and to every vault where `U` holds edit, manage or item edit. This needs no password, so it does not wait for the rotation of 3.11 (06 section 3.5, step 1). Each removal gets its own fence, also while an earlier one still waits for its rotation, because `needs_rotation` does not say which removals the log names. A fence needs no vault key either: a device that cannot open the current `VK`, because another device rotated it after this one was unlocked, still appends it.
+1. **Remover.** After `U`'s device list gains `remove_device` or `recovery_reset`, the device that appended it (for a reset, the new device, 06 section 3.10; after a self-removal, the next device of `U` to come online) MUST, in the same operation and before anything else to these vaults, append a fence notice (`subjects = {U}`, naming that head of `U`'s list) to every personal vault of `U` it has adopted (3.16), and to every vault where `U` holds edit or manage. This needs no password, so it does not wait for the rotation of 3.11 (06 section 3.5, step 1). Each removal gets its own fence, also while an earlier one still waits for its rotation, because `needs_rotation` does not say which removals the log names. A fence needs no vault key either: a device that cannot open the current `VK`, because another device rotated it after this one was unlocked, still appends it.
 2. **Other writers.** A device that has verified such an entry for a user `U` who owns the vault or holds a grant in `VA`, and is about to append to that vault log while no entry names the removal, directly or through the roster (2.9), MUST first append a fence notice for `U`, in the same batch or earlier. In an organization vault, any entry that names a roster head holding the `device_list_notice` already fences. A device never fences an unconfirmed vault (3.16).
 3. **Grant ends.** A device that handles the end of a grant still active in `VA`, whether revoked, expired or ended unreissued after its signer lost authority (04 sections 3.8, 3.10 and 3.13, item 3), MUST first embed its revocation (`access_change`; for a grant ended unreissued, a device of a Manager (04 section 1.3) signs one with reason `0x0004` or `0x0006`, 04 sections 2.3, 3.13) or a grant-expiry notice, in the batch of the rotation or re-key or earlier. Until one is embedded, the grant keeps its write authority in `VA` (04 section 3.1).
 
@@ -660,9 +662,15 @@ A device of user `U` pins the anchor of a personal vault of `U` that it did not 
 3. The genesis passes 3.4, its signer is removed at that pinned head, and a later entry of the log, signed by a device active there, names a head of `U`'s list that contains the removal (3.15, item 1, or a rotation, 3.11).
 4. The device was added by `recovery_reset` and has no other source. It adopts the vaults the server lists whose genesis passes 3.4, after showing them to the user, then rotates them (3.11). This trusts the server as plan section 2, residual risk 8, accepts.
 
+**Several vaults.** A user may own any number of personal vaults up to 256. Everything in this section holds for each of them by itself: its source, its pin, whether it is confirmed, its fences and its held state. What is wrong with one vault closes that vault, is shown with its name, and leaves the others alone. In particular:
+
+- A vault that the user creates later reaches their other devices under case 2, and a device that is enrolled later under case 1. The handover lists only vaults that the approving device holds as confirmed.
+- The vault created at sign-up (01 section 3.1, step 10) is the **first vault**. Logins go there unless the user picks another one, and the item that holds the names of devices (2.2, rule 8) counts only there. Every device finds it in the same way: among the confirmed vaults, the one whose genesis names the lowest head of `U`'s list, then the one with the lowest `created_at`, then the one with the lowest id.
+- A vault that the server leaves out is not missed by a device that never saw it. A device that holds a pin of it reports it as withheld (3.5; 03 section 3.4), and the others stay usable.
+
 A vault adopted under case 2 becomes **unconfirmed** when this device's pinned list shows the genesis signer removed, until case 1 or 3 holds. An unconfirmed vault is shown as such and is not used for fill, and this device appends nothing to it. The exception is the device that appended the removal: for the vaults it adopted before that entry, it appends the fences of 3.15, item 1, which confirm them for every device. The user MAY confirm an unconfirmed vault after being told that a removed device created it; the device then appends a fence notice.
 
-**The pin.** The device stores the head at which it came by its personal vault: its own genesis (3.1), the head the handover listed (case 1), or the head it first accepted (cases 2 to 4). It keeps this pin outside the cache, with the references to its keys, and never moves it. At every unlock the vault's log MUST contain it (`RolledBack` or `Fork`, 00 section 8.3). So a device that lost its cache takes back that vault and no other, although its protection against a rollback of later entries starts again from the server's view (3.13). A log that fails is refused and not kept. A pin from case 2 does not confirm the vault. With no pin, a vault that no case covers is `Unauthorized`.
+**The pin.** For each personal vault, the device stores the head at which it came by it: its own genesis (3.1), the head the handover listed (case 1), or the head it first accepted (cases 2 to 4). The pin also records whether it is from case 2. It is kept outside the cache, with the references to the device's keys, and never moves. At every unlock the vault's log MUST contain it (`RolledBack` or `Fork`, 00 section 8.3). So a device that lost its cache takes back its pinned vaults as its own, although its protection against a rollback of later entries starts again from the server's view (3.13). A log that fails is refused and not kept. A pin from case 2 does not confirm the vault: if the genesis signer is removed by then, the vault is unconfirmed until case 1 or 3 holds or the user confirms it, and the pin then loses that mark. With no pin, a vault that no case covers is `Unauthorized`.
 
 **Reason.** A genesis has no earlier entries, so fencing never reaches a log that a removed device creates after its removal and backdates to a head where it was active (landscape 1P03). A device whose view was frozen may adopt such a vault under case 2; only a device that knew the vault before the removal can vouch for it, which the remover's fence does. The pin does the same for one device over time: without it, a device that builds a new cache could not tell its vault from one that a removed device made under the same id.
 
@@ -745,13 +753,14 @@ Expiry rests on the server only until a revocation or notice commits (plan secti
 | Each write's signer device, `created_at`, receipt time, IP address and entry type | Item type |
 | Item ids, versions, per-item edit frequency, item counts, tombstones | Vault names |
 | Blob sizes in eight buckets; re-keys; rotations; conflicts | Which field changed |
+| That a device sent a fill report, to whom and when; so that it used some fill-only login within the hours before | Which login, how often, at what time; how many logins the report names |
 | Fetch patterns per device and vault | The plaintext link between a moved item's copies |
 
 Minimization (normative):
 
 1. Human text and the item type stay inside the AEAD.
 2. Padding has a 512-byte floor. Tombstones and rotations carry no content or reason.
-3. URL matching runs locally. The client MUST NOT send URLs, URL hashes or item ids when it fills.
+3. URL matching runs locally. When it fills, the client sends nothing: no URL, no URL hash, no item id. The only thing it may send about fills is a sealed report about fill-only logins, later and not at a time that follows from the fill (04 section 3.14).
 4. Clients sync whole vaults and fill from the cache.
 5. Clients MAY batch and delay pushes.
 6. Older blobs expire (3.9).
@@ -850,7 +859,7 @@ Each file also carries the negative vectors of 00 section 11, rule 6.
 3. *Resolved:* X-2 fires on removals, recoveries and generations with reason manual (01 section 3.4, step 14), never on a password change (2.9).
 4. **Key commitment by hash** puts `IK` and `VK` into both an AEAD and SHA-256. The alternative is an HKDF split into an encryption key and a commitment, the approach of 01's `AWK`.
 5. **The `IK` wrap binds the serial, not the item version.** This refines the plan's "same binding".
-6. **Item-level grantees see the owner's log metadata.** A per-item sub-chain would hide it, at the cost of weaker checks.
+6. *Decided 2027-01-01 (M4-03; 04 section 6.5, question 2): item-level grants stay, for view and fill-only, without edit.* **Item-level grantees see the owner's log metadata.** A per-item sub-chain would hide it, at the cost of weaker checks.
 7. *Decided 2026-12-09 (P-08 (a): default D-20.)* **Retention defaults** (32 versions; 30 days) need sign-off. If retention becomes a roster policy, because the server must read it, its codes come from `0x0200`–`0x02FF`, which 03 section 2.4 reserves for 05.
 8. **No compaction:** logs grow forever. Signed snapshots are a v0.2 topic.
 9. *Resolved:* 01 sections 2.4 and 2.7 carry kind `0x0006` only in the vault log (3.11).

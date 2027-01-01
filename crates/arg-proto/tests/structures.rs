@@ -9,13 +9,13 @@ use std::sync::OnceLock;
 use arg_crypto::keys::SoftwareKeyPair;
 use arg_proto::envelope::HeadRef;
 use arg_proto::keys::{
-    AccountKeyGeneration, AccountKeyRef, BoxType, DeviceKeyRef, GroupKeyRef, KeyClass, KeyRef,
-    KeyWrapBody, RecoveryKeyRef, RotationReason, UserKeyRef, UserRef, VaultKeyRef, WrapBox,
-    WrapContext, WrapKind,
+    AccountKeyGeneration, AccountKeyRef, AccountKeyWraps, BoxType, DeviceKeyRef, GroupKeyRef,
+    KeyClass, KeyRef, KeyWrapBody, RecoveryKeyRef, RotationReason, UserKeyRef, UserRef,
+    VaultKeyRef, WrapBox, WrapContext, WrapKind,
 };
 use arg_proto::logs::{
-    DesignationAction, DeviceListEntryType, DeviceListPayload, DeviceRecord, DirectoryEntry,
-    DirectoryEntryKind, FingerprintInput, FingerprintKind, ForkEvidence, ForkKind,
+    DesignationAction, Detached, DeviceListEntryType, DeviceListPayload, DeviceRecord,
+    DirectoryEntry, DirectoryEntryKind, FingerprintInput, FingerprintKind, ForkEvidence, ForkKind,
     KeyPossessionTBS, PossessionPurpose, RecoveryKitRecord, RemoveDeviceReason, fingerprint_text,
 };
 use arg_proto::platform::ActivationRecord;
@@ -95,9 +95,9 @@ fn record(n: u32) -> AccountKeyGeneration {
         } else {
             RotationReason::Manual
         },
-        previous_wrap: (n > 1).then(|| aead(48)),
+        previous_wrap_hash: (n > 1).then_some(Hash([2; 32])),
         recovery_key_hash: Hash([3; 32]),
-        recovery_wrap: hpke(48),
+        recovery_wrap_hash: Hash([4; 32]),
     }
 }
 
@@ -107,7 +107,7 @@ fn device_record() -> DeviceRecord {
         sig_pk: g(),
         enc_pk: g(),
         key_storage: KeyStorage::SecureEnclave,
-        attestation: Bytes::default(),
+        attestation_hash: None,
         possession: Signature([5; 64]),
     }
 }
@@ -173,17 +173,17 @@ fn key_ref_example_00_4_5_item_6() {
     assert_eq!(KeyRef::from_bytes(&enc).unwrap(), k);
 }
 
-/// 01 section 2.6: 221 bytes for generation 1, 297 otherwise. 03 section 2.2 embeds it
+/// 01 section 2.6: 136 bytes for generation 1, 168 otherwise. 03 section 2.2 embeds it
 /// unchanged.
 #[test]
 fn account_key_generation_sizes() {
-    assert_eq!(record(1).to_bytes().len(), 221);
-    assert_eq!(record(2).to_bytes().len(), 297);
+    assert_eq!(record(1).to_bytes().len(), 136);
+    assert_eq!(record(2).to_bytes().len(), 168);
     for n in [1, 2] {
         let r = record(n);
         assert_eq!(AccountKeyGeneration::from_bytes(&r.to_bytes()).unwrap(), r);
         let entry = DeviceListPayload::AccountKeyGeneration { record: r };
-        assert_eq!(entry.to_bytes().len(), 2 + if n == 1 { 221 } else { 297 });
+        assert_eq!(entry.to_bytes().len(), 2 + if n == 1 { 136 } else { 168 });
     }
 }
 
@@ -403,18 +403,14 @@ fn account_key_generation_rejects() {
         AccountKeyGeneration::from_bytes(&patch(&r, 4, &[2])),
         Err(Malformed)
     );
-    // previous_wrap's ciphertext over M = 48.
-    let mut over = record(2);
-    over.previous_wrap = None;
-    let mut b = over.to_bytes();
-    let tail = b.split_off(71 + 1);
-    b.truncate(71);
+    // The chain wrap's ciphertext over M = 48, in the wraps that travel beside the record.
+    let mut b = nz(2).get().to_be_bytes().to_vec();
     b.extend_from_slice(&[1]);
     b.extend_from_slice(&[7; 24]);
     b.extend_from_slice(&hex("00000031"));
     b.extend_from_slice(&[9; 49]);
-    b.extend_from_slice(&tail);
-    assert_eq!(AccountKeyGeneration::from_bytes(&b), Err(Malformed));
+    b.extend_from_slice(&hpke::<48>(48).to_bytes());
+    assert_eq!(AccountKeyWraps::from_bytes(&b), Err(Malformed));
 }
 
 #[test]
@@ -895,29 +891,44 @@ fn any_record() -> impl Strategy<Value = AccountKeyGeneration> {
         any_nz(),
         any_pk(),
         any_code(RotationReason::ALL),
-        proptest::option::of(any_aead(48)),
+        proptest::option::of(any_hash()),
         any_hash(),
-        any_hpke(48),
+        any_hash(),
     )
         .prop_map(
             |(
                 generation,
                 uek_public_key,
                 reason,
-                previous_wrap,
+                previous_wrap_hash,
                 recovery_key_hash,
-                recovery_wrap,
+                recovery_wrap_hash,
             )| {
                 AccountKeyGeneration {
                     generation,
                     uek_public_key,
                     reason,
-                    previous_wrap,
+                    previous_wrap_hash,
                     recovery_key_hash,
-                    recovery_wrap,
+                    recovery_wrap_hash,
                 }
             },
         )
+}
+
+fn any_detached() -> impl Strategy<Value = Detached> {
+    let wraps = (any_nz(), proptest::option::of(any_aead(48)), any_hpke(48)).prop_map(
+        |(generation, previous_wrap, recovery_wrap)| AccountKeyWraps {
+            generation,
+            previous_wrap,
+            recovery_wrap,
+        },
+    );
+    (
+        proptest::option::of(wraps),
+        proptest::option::of(any_bytes(40)),
+    )
+        .prop_map(|(wraps, evidence)| Detached { wraps, evidence })
 }
 
 fn any_device_record() -> impl Strategy<Value = DeviceRecord> {
@@ -926,16 +937,16 @@ fn any_device_record() -> impl Strategy<Value = DeviceRecord> {
         any_pk(),
         any_pk(),
         any_code(KeyStorage::ALL),
-        any_bytes(40),
+        proptest::option::of(any_hash()),
         any_sig(),
     )
         .prop_map(
-            |(device_id, sig_pk, enc_pk, key_storage, attestation, possession)| DeviceRecord {
+            |(device_id, sig_pk, enc_pk, key_storage, attestation_hash, possession)| DeviceRecord {
                 device_id,
                 sig_pk,
                 enc_pk,
                 key_storage,
-                attestation,
+                attestation_hash,
                 possession,
             },
         )
@@ -1362,8 +1373,13 @@ proptest! {
     }
 
     #[test]
-    fn logs_round_trip(p in any_device_list_payload(), t in any_possession()) {
+    fn logs_round_trip(
+        p in any_device_list_payload(),
+        d in any_detached(),
+        t in any_possession(),
+    ) {
         round_trip(&p)?;
+        round_trip(&d)?;
         round_trip(&t)?;
     }
 

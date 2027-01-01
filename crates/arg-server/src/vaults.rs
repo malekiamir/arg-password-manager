@@ -9,7 +9,9 @@ use arg_proto::envelope::Checked;
 use arg_proto::envelope::SignedStatement;
 use arg_proto::logs::DeviceList;
 use arg_proto::registry::{LogKind, StatementType};
-use arg_proto::transport::{ErrorCode, LogEntries, PushKind, VaultAppend, VaultLog};
+use arg_proto::transport::{
+    AccountKeyWrapsList, ErrorCode, LogEntries, PushKind, VaultAppend, VaultLog,
+};
 use arg_proto::types::{Bytes, Id, List};
 use arg_proto::vault::{ITEM_BUCKETS, ItemBox, ItemVersion, VaultPayload};
 use arg_proto::vaultlog::VaultState;
@@ -103,6 +105,22 @@ pub(crate) async fn devices(
     Ok(encoded(&entries(
         range(&st, LogKind::DeviceList, &user, after(&uri)?).await?,
     )?))
+}
+
+/// `GET /v1/account/wraps?after=<generation>`: what the user's own list names by hash (03
+/// section 4.3), in a `full` session only. A `pending_device` session reads the list but gets
+/// no wrapped key.
+pub(crate) async fn account_wraps(
+    State(st): State<AppState>,
+    uri: Uri,
+    a: Authed,
+) -> Result<Response, ApiError> {
+    full(&a.session)?;
+    let after = after(&uri)?.unwrap_or(0);
+    let wraps = crate::devlist::wraps_after(st.db(), &a.session.user_id, after, PAGE).await?;
+    Ok(encoded(&AccountKeyWrapsList {
+        wraps: List::new(wraps)?,
+    }))
 }
 
 /// `GET /v1/wraps/{device}`: only to the addressed device, in a `full` session (01 S-2).

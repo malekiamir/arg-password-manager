@@ -1,6 +1,6 @@
 # 03. Device lists, rosters and freshness
 
-Arg protocol specification v0.12, file 03 of 09. 2027-01-01: unchanged except this line (`CHANGES.md`). v0.11, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.10, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.9, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.8, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.7, 2026-12-26: unchanged except this line (`CHANGES.md`). v0.6, 2026-12-25: unchanged except this line (`CHANGES.md`). v0.5, 2026-12-25: unchanged except this line (`CHANGES.md`). v0.4, 2026-12-24: checks and codes for fingerprints, fork evidence, designations and activations; how a held log is recorded; a question for the external review (`CHANGES.md`). v0.3, 2026-12-13: an error-code order fixed; a question decided at the M2 design review. v0.2, 2026-12-09: questions decided at the M0 review are marked (`CHANGES.md`). v0.1: draft for the M0 review, 2026-11-26; revised 2026-12-08 after review round 1.
+Arg protocol specification v0.13, file 03 of 09. 2027-01-01: what travels beside a device-list entry and who gets it (2.2, 4.1, 4.3), what proves a fork (2.7, 3.8), what a version does not support (2.10), an organizer who hears nothing from the others (3.7.3), and the question before somebody joins (3.9.4) (`CHANGES.md`). v0.12, 2027-01-01: unchanged except this line (`CHANGES.md`). v0.11, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.10, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.9, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.8, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.7, 2026-12-26: unchanged except this line (`CHANGES.md`). v0.6, 2026-12-25: unchanged except this line (`CHANGES.md`). v0.5, 2026-12-25: unchanged except this line (`CHANGES.md`). v0.4, 2026-12-24: checks and codes for fingerprints, fork evidence, designations and activations; how a held log is recorded; a question for the external review (`CHANGES.md`). v0.3, 2026-12-13: an error-code order fixed; a question decided at the M2 design review. v0.2, 2026-12-09: questions decided at the M0 review are marked (`CHANGES.md`). v0.1: draft for the M0 review, 2026-11-26; revised 2026-12-08 after review round 1.
 
 This file is normative except paragraphs headed "Reason" or "Note". It uses the conventions of `00-overview.md` (cited as "00 section X.Y") and applies `docs/PLAN.md` sections 3.1, 3.4, 3.5 and 6 and suite ARG-S1 (`docs/DECISIONS.md`, E-03). Where this file contradicts the plan, DECISIONS.md or 00, those win and this file has a bug.
 
@@ -55,7 +55,8 @@ struct {
     PublicKey     sig_pk;          // DK_sig, usage 0x0001
     PublicKey     enc_pk;          // DK_enc, usage 0x0002
     u16           key_storage;     // code field: KeyStorage, 07 section 2.1
-    bytes<32768>  attestation;     // AttestationEvidence (07); zero length if none
+    optional<Hash> attestation_hash; // EvidenceHash of the AttestationEvidence (07 section 2.3);
+                                   // absent if none
     Signature     possession;      // over KeyPossessionTBS, purpose 0x0001
 } DeviceRecord;
 
@@ -120,7 +121,21 @@ select (DeviceListEntryType) {
 
 `device_id` and `slot_id` values share one namespace within a list and are never reused. The genesis fixes the user's suite (00 section 3.2). The suite is the genesis envelope's `suite` field.
 
-`AccountKeyGeneration` is 01's record, embedded unchanged (01 section 2.6): 221 bytes in a genesis, 297 bytes otherwise. Its `reason` is 01's `RotationReason`. The entry types accept these reasons:
+**What travels beside an entry.** An entry names wrapped keys and attestation evidence only by hash. Their content is sent beside it, unsigned, because the signed hash authenticates it:
+
+```
+struct {
+    optional<AccountKeyWraps>  wraps;      // 01 section 2.6; present iff the entry carries a record
+    optional<bytes<32768>>     evidence;   // Encode(AttestationEvidence) (07); present iff the entry's
+                                           // DeviceRecord has an attestation_hash
+} Detached;
+```
+
+An entry brings at most one generation and one device, so one `Detached` is enough. Whoever accepts both together checks, in order: each part is present if and only if the entry names it (`Malformed`); the wraps against the record (01 section 2.6); `EvidenceHash(evidence) = attestation_hash` (`HashMismatch`). `evidence` of zero bytes is `Malformed`. The validity of a log never depends on a `Detached`: a verifier without it accepts the same entries.
+
+**Reason.** An entry can never be changed or erased, and other members keep a user's list after the account is gone. What must be erasable therefore stays outside (4.1, item 3; M4-05). The `activation` of `device_activation` stays inside: it holds no key, and it is what other members judge the device by. Whether it must be erasable is decided with attestation (M6).
+
+`AccountKeyGeneration` is 01's record, embedded unchanged (01 section 2.6): 136 bytes in a genesis, 168 bytes otherwise. Its `reason` is 01's `RotationReason`. The entry types accept these reasons:
 
 | Entry | Reasons |
 |---|---|
@@ -295,7 +310,14 @@ Kinds `0x0001` and `0x0002` are made only from the anchor (`seq = 0`) of a devic
    - `0x0002`: both have the same `signer_key_hash` and the same `signer_counter`;
    - `0x0003`: `first` names a head of a log, and `second` is an entry of that log at that `seq` with another entry hash.
 
-The evidence concerns the log that kind `0x0001` or `0x0003` shows, and for kind `0x0002` the logs that the two statements extend, which may be none. The check does not ask whether a signer had any rights in the log (5.3, item 7).
+**What the evidence proves.** Evidence that passes is either a *proven fork* or a *contradiction*. The receiver first brings its own view of the log up to date. The evidence proves a fork if one of its statements is an entry `E′` that is not on the receiver's verified chain, and:
+
+4. `E′` is valid at its position: its `prev` is the entry hash that the receiver verified for `seq − 1` (for `seq = 0`, it is a valid genesis of that `log_id`), and it passes the replay of 3.1 (05 section 3.4 for a vault log) on the receiver's state after `seq − 1`; and
+5. somebody else vouches that the server had accepted it. Either its signer could stop the log anyway: an Organizer, Owner or Admin in a roster, a Manager in an organization vault (04 section 1.3), or the user in their own device list and personal vault. Or a statement by another user names `E′`, in `observed_heads` or as `chain.prev`. The receiver may hold that statement already, from evidence of kind `0x0003`.
+
+Everything else is a contradiction. It names one signer: of `first` for kind `0x0003`, of both statements for kind `0x0002`, and of `E′` for kind `0x0001`. What follows from each is in 3.8.
+
+**Reason for item 5.** A valid signature shows what somebody wrote, not that the server took it. Whoever loses a race for a `seq` keeps a valid entry that was never part of the log, and every member may write some entry, such as a notice (3.3), at any past position too. Without item 5, each member could make a fork out of nothing.
 
 ### 2.8 Statement-type rules (00 section 1.5, item 2)
 
@@ -322,6 +344,24 @@ struct {
 ```
 
 A `DirectoryEntry` is the content of one item in the organization's directory vault (05), which policy `0x000C` names. Its use is defined in 3.11.
+
+### 2.10 What a version does not support
+
+A version may implement only a part of the registered codes. Such a code is known, so it is not `Malformed`, and a signer who uses it does nothing wrong. A version MUST answer as follows, and MUST NOT skip the entry or guess its effect:
+
+1. An entry or statement that passes 00 section 7.4, steps 1 to 8, and uses a registered code that the version does not implement gives `Unsupported`, before any role rule or precondition.
+2. A log stops before such an entry, as in 00 section 10.1, rule 5. What was verified before stays usable for reading and filling. Nothing is appended to the log, and nothing is signed whose authorization depends on it. The user is told that the family uses something that needs a newer Arg. It is no sign of an attack and gives no alert; the report to the server is `unsupported` (00 section 10.3).
+3. The server applies the same rule to what it is sent, and refuses it. So an old client meets such an entry only after somebody used a newer client on a newer server.
+
+The first version with organizations (M4) supports families only. It answers `Unsupported` to:
+
+- a roster genesis with `org_kind = 0x0002` (business);
+- the roster entries `group_created`, `group_changed`, `group_deleted`, `group_key_set`, `device_status` and `device_activation`;
+- every policy other than `0x000C` (organization directory), in a genesis or a `policy_set`; the others keep their defaults (2.4);
+- a grant to a group, and the wrap kinds `0x000A` and `0x000B` (04 section 2.4);
+- emergency-access statements (06 section 2.8).
+
+A role of the other kind of organization is not `Unsupported` but wrong in any version (2.4).
 
 ## 3. Procedures
 
@@ -548,7 +588,14 @@ An invalid entry is reported at once. In both cases the valid entries before it 
 
 #### 3.7.3 Freshness test
 
-`Fresh(org, now)` holds if and only if an accepted checkpoint `c` exists that is still authorized at the pinned roster, with `now − c.created_at ≤ M` and `c.created_at ≤ now + T_skew`. `M` is policy `0x0001` in the pinned roster state. `T_skew` is defined in 00 section 9. An admin device's own checkpoints count.
+`Fresh(org, now)` holds if and only if an accepted checkpoint `c` exists that is still authorized at the pinned roster, with `now − c.created_at ≤ M` and `c.created_at ≤ now + T_skew`. `M` is policy `0x0001` in the pinned roster state. `T_skew` is defined in 00 section 9. In a family, an admin device's own checkpoints count.
+
+**An admin device that hears nothing from the others.** If the pinned roster lists another org-eligible admin device, of any user, and no checkpoint of another admin device meets the conditions above, an admin device cannot tell a quiet family from a server that holds it apart. Then:
+
+- in a family, it warns its user: "This computer has heard nothing from the family's other organizers for 7 days", with the number of days of `M` and the advice to ask one of them to open Arg. Sharing goes on (M4-11). **Reason:** an old laptop in a drawer would otherwise stop the sharing of a whole family;
+- in a business, its own checkpoints do not count, so the organization is not Fresh for it (built with M6).
+
+The warning comes at most once a day, and ends when such a checkpoint arrives or the roster lists no other admin device.
 
 Freshness uses only the local clock (00 section 9, rule 4). Re-delivering an old checkpoint gains the server nothing. A checkpoint dated in the future counts only once `now` has reached `created_at − T_skew`, and it is judged at the verifier's pinned roster, so a compromised admin device can sign future-dated checkpoints in advance (5.3, item 6).
 
@@ -577,14 +624,27 @@ Detection points:
 3. Two statements with the same signer key and counter (00 section 8.4).
 4. A user compares fingerprints of kind `0x0003` out of band and finds that they differ.
 
-Response, in order:
+The statement that shows the contradiction is rejected in every case, and the pinned head does not move. What follows depends on what the evidence proves (2.7).
+
+**A proven fork.** The server took two different entries for the same place, and showed different histories to different people. In order:
 
 1. Store `ForkEvidence` without moving the pinned head, in one transaction.
 2. Mark the log forked. Append nothing to it, and sign nothing whose authorization depends on it. For a roster, that covers wraps, grants, roster entries and checkpoints. For another user's list, it covers wraps to that user. Verified data stays readable.
 3. Alert the user, showing both heads' fingerprints.
 4. Send the evidence to the server for every member, or every follower of the list, and offer it for export as a file or QR code.
-5. On receiving evidence, check it as 2.7 says. Valid evidence for a followed log triggers steps 1 to 3. Invalid evidence is dropped.
-6. v0.1 resolves forks only by hand (6.5, question 1).
+5. v0.1 resolves forks only by hand (6.5, question 1).
+
+**A contradiction.** It may come from the server, or from the one member whom it names, who can make any number of them. The log goes on. In order:
+
+1. Store `ForkEvidence`, in one transaction: at most one for each (signer, log), the first.
+2. Warn the user. The warning names the member and the device, says that either this member's Arg or the server is not telling the truth, and recommends comparing log-state fingerprints (2.7, kind `0x0003`) in person or by phone.
+3. For kind `0x0003`, ask the server for the other history, from the first entry that differs, at once and then at each synchronization for `M`. If it comes and proves a fork (2.7), continue above. If not, the warning says that the server does not show it.
+4. Send and offer the evidence as for a proven fork. The member it names, if honest, holds the other history: their device adds the first entry that differs, as evidence of kind `0x0001`.
+5. No checkpoint of that signer counts for freshness (3.7.3) while its newest statement contradicts the verified chain.
+
+**On receiving evidence,** check it as 2.7 says, and respond to what it proves for a log that this device follows. Invalid evidence is dropped.
+
+**Reason (M4-10).** If every contradiction stopped the log, each member could stop a family's sharing for good with one false statement, a Restricted member included. With this rule, a server that forks a log and withholds the second entry causes a warning and no stop. It gains little by that: the two partitions reject each other's statements from then on, so neither takes anything from the other, and without a checkpoint that agrees with its own chain a device stops sharing after `M` (3.7.4), except an admin device, which warns (3.7.3). The external review is asked to confirm this (6.5, question 18).
 
 ### 3.9 Invites and first contact
 
@@ -610,14 +670,19 @@ Response, in order:
 
 The server stores the acceptance against the open invite and notifies the inviter. It cannot check the tag.
 
+The server keeps at most one acceptance for each invite, the first, and never replaces it. A second device that uses the same token gets `InviteClosed`.
+
 #### 3.9.4 Inviter device completes the join
 
 1. Decode the acceptance (00 section 7.4 steps 1 to 3). Check that `org_id` and `roster_anchor` match, and that the invite is open and unexpired.
 2. Replay the joiner's list from `joiner_anchor` to the named head. Check that the signer is active there and that the signature verifies.
 3. Check that the named roster head agrees with the pinned roster (00 section 8.5) and contains the invite.
 4. Recompute `joiner_tag` and compare in constant time. On failure: `InviteMismatch`. Reject, warn the inviter of possible key substitution, and recommend revoking the invite.
-5. Check that the organization is Fresh. Append `member_joined` with the acceptance's exact bytes, then sign a checkpoint. If the roster names a directory (policy `0x000C`), write the joiner's directory entry with the name and email of the person who received the token (3.11).
-6. Zeroize the secret.
+5. **Ask the inviter.** Show the name they gave when they made the invite, the role, and the joiner's identity fingerprint (2.7, kind `0x0001`), which the joiner's Arg shows too. Say that whoever held the link could accept, and wait for a yes. On a no, append `invite_revoked` and go to step 7. Without an answer, nothing happens until the invite expires.
+6. Check that the organization is Fresh. Append `member_joined` with the acceptance's exact bytes, then sign a checkpoint. If the roster names a directory (policy `0x000C`), write the joiner's directory entry with the name and email of the person who received the token (3.11).
+7. Zeroize the secret.
+
+**Reason for step 5.** The tags prove that the joiner's device held the secret, not that the right person did. The link may have been read or forwarded on its way. Only the inviter can ask the person "was that you?", and after `member_joined` a stranger would already see the family.
 
 Other verifiers check embedded acceptances as in steps 2 and 3. They cannot check the tag. A client MAY defer these checks for a member until it wraps to that member, uses the entry as an anchor (3.10), or signs a checkpoint. Deferring does not change the result, because the head is fixed (2.8).
 
@@ -659,7 +724,7 @@ Clients SHOULD let users compare fingerprints out of band for every member and o
 
 Rosters and device lists bind keys to `user_id`s, not to people. Names and the email-to-`user_id` map that the server supplies (02) are not authenticated, so this section fixes where names come from.
 
-**Directory.** An organization's directory is an organization vault (05) that policy `0x000C` names by `vault_id` and anchor; its creator sets the policy after the vault genesis (06 section 3.2). Each item holds one `DirectoryEntry` (2.9). Every member has view access, and Organizers, Owners and Admins have edit access (04). The device that completes a join writes the joiner's entry (3.9.4, step 5). A client uses an entry only if:
+**Directory.** An organization's directory is an organization vault (05) that policy `0x000C` names by `vault_id` and anchor; its creator sets the policy after the vault genesis (06 section 3.2). Each item holds one `DirectoryEntry` (2.9). Every member has view access, and Organizers, Owners and Admins have edit access (04). The device that completes a join writes the joiner's entry (3.9.4, step 6). A client uses an entry only if:
 
 1. the vault-log write that last set it is valid (05) and was signed by a device of an Organizer (family) or an Owner or Admin (business) at that write's authorization state; and
 2. its `id` names a member, group or the organization of this roster.
@@ -679,7 +744,7 @@ Rosters and device lists bind keys to `user_id`s, not to people. Names and the e
 
 1. The server stores the exact bytes of each entry by (`log_kind`, `log_id`, `seq`). It never modifies, reorders or deletes single entries. A roster is deleted only with its organization. The server MUST keep every device list that a stored roster names, or whose keys signed any statement it still stores (log entries, embedded acceptances, grants, revocations, queue entries, wraps), for as long as those are stored, including after the account is deleted: otherwise no new device, joiner or recovered device could replay them (00 section 7.4, step 4). Account deletion (06 section 3.17) removes the OPAQUE record, handle map, wraps, ciphertext and sessions, not those lists. Members keep their pinned copies.
 2. It also keeps, at least, the checkpoints that 3.7.2, step 5, keeps per signer key, judged by its own clock; invite status; pending acceptances; and fork evidence.
-3. A list kept under item 1 still holds the user's public keys, attestation evidence, and each generation's `previous_wrap` and `recovery_wrap` (01 section 2.6). Those wraps open only through keys that deletion destroys, or through the Recovery Kit, which the user holds (6.5, questions 5 and 12).
+3. It stores each `Detached` (2.2) apart from its entry: the `AccountKeyWraps` by (`user_id`, `generation`), the evidence by (`user_id`, `device_id`). Account deletion erases both, in the same transaction and also where item 1 makes it keep the list. A kept list then holds the user's ids, public keys, `key_storage` codes, designations, activation records, times, signatures, and hashes of what is gone. It holds no wrapped key and no evidence.
 
 ### 4.2 Compare-and-swap append
 
@@ -689,14 +754,24 @@ The statement's `chain` field is the precondition. The server, in order:
 2. Checks that `log_id` is unused (genesis) or that the log exists (any other entry).
 3. Checks `chain.seq = head.seq + 1` and `chain.prev = head.entry_hash`. Otherwise it returns `conflict` with the newer entries.
 4. Checks that the session's device is the signer, or that the entry is a `recovery_reset` committed by step-up `0x0008` in the `staged_confirmation` session of a recovery commit (02 section 3.13).
-5. Runs this file's validation with the shared protocol crate, as defence in depth.
-6. Stores the entry atomically, advances the head and notifies subscribers.
+5. Runs this file's validation with the shared protocol crate, as defence in depth, and checks the `Detached` against a device-list entry (2.2). It refuses an entry with a part too many, too few or changed: a wrap missing now would be missing at the next recovery.
+6. Stores the entry and its `Detached` atomically, advances the head and notifies subscribers.
 
 The server never holds two entries at one `seq` and never assigns a protocol identifier.
 
 ### 4.3 Reads and delivery
 
-The server serves log ranges in `seq` order, heads, checkpoints and evidence. It lets an invitee read a roster only for an open `invite_id`. It rate-limits invite lookups and enforces invite expiry and single use.
+The server serves log ranges in `seq` order, heads, checkpoints and fork evidence. It lets an invitee read a roster only for an open `invite_id`. It rate-limits invite lookups and enforces invite expiry and single use.
+
+What an entry names by hash, it serves apart from the entry and to few:
+
+| Content | To | Call |
+|---|---|---|
+| `AccountKeyWraps` of the user's own generations above a given one, by rising generation, at most 1,024 | A `full` session of the same user (02 section 2.5.1). A `pending_device` session reads the list and gets no wrapped key | `GET /v1/account/wraps?after=<generation>`, answered with `AccountKeyWrapsList` |
+| `AccountKeyWraps` of the newest generation only | A recovery session that the user's active Recovery Kit has proven (06 section 3.8) | `GET /v1/recovery/wraps` |
+| Attestation evidence | Nobody, until other clients verify it (M6, tier A; 07 section 3.9) | — |
+
+Nobody else gets any of them, also not a member who follows the list.
 
 To a user who follows a device list holding a designee `recovery_reset`, the server serves the designation's roster from `roster_anchor`, the designee's list from `designee_anchor`, and the device lists of that roster's signers, each up to the heads the reset and those logs name (3.2.1). This shows that organization's roster to members of the user's other organizations (5.1, SC-10).
 
@@ -721,12 +796,12 @@ A key-transparency (KT) log (draft-ietf-keytrans-architecture-12) would commit t
 | SC-02 Inject | Each entry is authorized at its position. Acceptances need `joiner_tag`. Designee resets need consent in both logs and a `recovery_started` that the roster authorizes at its own position. | Admins can do what their role allows, visibly. A designee removed after starting a recovery (5.3, item 2) |
 | SC-03 Roll back | Pinned heads and `RolledBack`; offer and handover heads for new devices | Kit-recovered devices, joiners, and rosters a designee does not pin trust served freshness |
 | SC-04 Freeze | Checkpoints, maximum age `M`, refusal when stale, `Pending`, fence alerts (3.6, rule 5) | Up to `M`, relative to the signers' views and clocks, once a removal is fenced in the roster; not bounded for an admin device that counts its own checkpoints (6.5, question 13), for a member kept fresh by future-dated checkpoints (5.3, item 6), or for personal accounts outside an organization (6.5, question 2). A refused fence is detected only by the removing user's devices (5.3, item 5) |
-| SC-05 Fork | CAS, observed heads, checkpoints, evidence, fingerprints | A partition stays hidden until a statement crosses it, or until KT (4.5) |
-| SC-06 Withhold | A withheld entry blocks every later one. Notices carry removals into rosters; rotations and vault writes naming the new head do too, and never wait for the notice (3.6). | Withholding the newest entries is a freeze. Withholding a notice hides a removal from other members until 3.6, rule 5, alerts the removing user |
+| SC-05 Fork | CAS, observed heads, checkpoints, evidence, fingerprints | A partition stays hidden until a statement crosses it, or until KT (4.5). A server that then withholds the second entry causes a warning, not a stop (3.8) |
+| SC-06 Withhold | A withheld `Detached` stops only what needs it, and never changes the log (2.2; 01 section 3.3). A withheld entry blocks every later one. Notices carry removals into rosters; rotations and vault writes naming the new head do too, and never wait for the notice (3.6). | Withholding the newest entries is a freeze. Withholding a notice hides a removal from other members until 3.6, rule 5, alerts the removing user |
 | SC-07 Reorder | `seq`, `prev` and counters fix order. Signers re-check after a conflict. | The server picks the winner of concurrent appends |
 | SC-08 Downgrade | Suite fixed by genesis. Tiers derived by verifiers (07). Policies signed, and owner-only where they weaken security. | None known |
 | SC-09 Swap | Chain links, possession, MAC inputs and acceptances each bind their context. | None known |
-| SC-10 Metadata | Not prevented. The server sees members, roles, groups, devices, `key_storage`, attestation evidence (TPM endorsement certificates, which identify hardware, only in enrollment requests: 07 section 3.14), timing and invites. Names and emails in the directory are encrypted (3.11). | Accepted (plan section 2, residual risk 3). A designee reset also shows the designation's roster to members of the user's other organizations (4.3; 6.5, question 15) |
+| SC-10 Metadata | Not prevented. The server sees members, roles, groups, devices, `key_storage`, attestation evidence (TPM endorsement certificates, which identify hardware, only in enrollment requests: 07 section 3.14), timing and invites. Members see of each other's devices only the key storage, the activation records and a hash of the evidence. Names and emails in the directory are encrypted (3.11). | Accepted (plan section 2, residual risk 3). A designee reset also shows the designation's roster to members of the user's other organizations (4.3; 6.5, question 15) |
 | SC-11 Replay | De-duplication, unique positions, single-use invites, dated checkpoints | None known |
 | SC-12 Guess passwords | Not applicable. Invite secrets and kits are random. | — |
 
@@ -745,7 +820,8 @@ A key-transparency (KT) log (draft-ietf-keytrans-architecture-12) would commit t
 4. Large business rosters cost every member a replay of all signers' device lists. Acceptance checks may be deferred (3.9.4).
 5. A server that refuses a member's fence (3.6) hides the removal from the organization's other members for as long as it refuses: they keep sharing with the member's current `UEK`, and the removed device keeps roster authority. Only the member's own devices detect it (3.6, rule 5; plan section 2, residual risk 8).
 6. A compromised admin device can sign checkpoints dated in the future. A server that froze a member before that device's removal can release them one by one and keep the member Fresh until the last such date plus `M`.
-7. A fork is judged by signatures, not by rights in the log (00 section 8.5, rule 1; 2.7; 3.8). So one member can make every other member's client stop writing to a log: by naming, in a statement they may send, a head that never existed, or by signing two entries of a log in which they have no rights. Nothing is exposed, and the signature names the culprit, but the stop ends only by hand (6.5, questions 1 and 18).
+7. One member can cause warnings that name them, by naming a head that never existed or by signing an entry for a place that is taken (2.7, 3.8). That stops no log, and an Organizer can remove them. Two things still stop a log: an Organizer, Owner, Admin or Manager who signs a second valid entry for one `seq` and gives it away, and two members who work together. The evidence names them, and the stop ends only by hand (6.5, question 1). The server can keep such an entry from a lost race and show it later; it can deny service in simpler ways.
+8. Whoever gets an invite link before the right person can accept in their place. The inviter's question (3.9.4, step 5) is the only thing between them and the family.
 
 ### 5.4 Where this section composes primitives
 
@@ -784,6 +860,7 @@ Labels requested: none; every label above is in 00 section 6.2.
 | `RotationRequired` | A wrap targets a group that is unkeyed or marked `needs_rotation` |
 | `InvalidTransition` | The payload contradicts the state, for example removing a non-member, or a reason the entry type does not accept (2.2) |
 | `RecoveryKitMismatch` | Withdrawn: the kit check (3.10, step 2) uses 01's `KeyMismatch` |
+| `Unsupported` | A registered code that this version does not implement (2.10) |
 
 ### 6.3 Test vectors to provide in M1 (`docs/spec/vectors/03-logs/`)
 
@@ -798,10 +875,12 @@ Each file also carries the negative vectors of 00 section 11, rule 6.
 7. `fence.json`: a removed device's roster entry before and after a notice.
 8. `checkpoint.json`: acceptance; freshness at several `now` values and beyond `T_skew`; a future-dated checkpoint that does not displace a qualifying one.
 9. `invite.json`: token, `K_inv`, both tags, acceptance; wrong anchor, swapped `invite_id`, truncated tag.
-10. `fork-evidence.json`, `fingerprint.json` and `rollback.json`.
+10. `fork-evidence.json`, `fingerprint.json` and `rollback.json`. With rosters (M4 WP3), `fork-evidence.json` also gives what each piece of evidence proves (2.7, items 4 and 5): two valid entries; an entry by a member without the right; another `prev`; a member's valid notice at a taken place, alone and then with another user's statement that names it; a contradicted head alone, and then with its entry.
 11. `sender-checks.json`: traces of 3.7.4: a seal refused while a removal is uncovered and made after the covering generation is fenced; a group seed sealed to an uncovered generation (rejected).
 12. `directory-entry.json`: encodings of each kind; an entry last written by a Member's device (unverified).
 13. `code-fields.json`: one negative vector (`Malformed`) per code field, each with an unlisted value: device-list and roster entry types, `remove_device.reason`, `recovery_designation.action`, `genesis.org_kind`, role, policy code, `device_status.status`, `member_removed.reason`, `key_storage`, possession `purpose`, `FingerprintInput.kind`, `ForkEvidence.kind`, `InviteToken.version`.
+14. `detached.json`: a genesis with its wraps and evidence; a device without evidence; an entry that names nothing. Rejected: a part missing, a part that is not named, evidence of zero bytes (`Malformed`); other evidence (`HashMismatch`). The checks of the wraps are in `01-keys/account-key-generation.json`.
+15. `unsupported.json` (M4 WP3): each item of 2.10.
 
 ### 6.4 Dependencies on other sections
 
@@ -814,9 +893,9 @@ Each file also carries the negative vectors of 00 section 11, rule 6.
 | D5 | Wraps and grants name the recipient's device-list head and the roster head, apply 3.7.4, including its third sender check, and refuse groups that are unkeyed or marked `needs_rotation`; only a device of a group member draws a group seed (`group_key_set`) | 04 |
 | D6 | Vault logs fence removed devices (00 section 8.6) | 05 |
 | D7 | The approval offer carries the subject's anchor and head, authenticated by `offer_tag` or the SAS; the handover carries every roster's anchor and head; the `RecoveryRelease` carries the designee's roster pins. 06 defines recovery requests and waiting periods, sequences removal, notice and rotation, has the designee append `recovery_started` with its `RecoveryOpen`, and checks each reset's `recovery_request` at signing and commit. | 06 |
-| D8 | `key_storage` codes are exactly those listed in `KeyStorage` (07 section 2.1); its hardware and keystore ranges classify listed codes and list no others, so 07 section 3.9 sees only listed codes (3.4, item 5). `AttestationEvidence` of at most 32,768 bytes, and tier codes. `ActivationRecord` is 170 bytes and carries `sig_key_hash` and `enc_key_hash` (07 section 2.5); the two `device_activation` entries are 07 section 3.17's request, and whether one counts towards a tier is 07 section 3.9's decision. Policy `0x0003` as 07 section 2.10 | 07 |
+| D8 | `key_storage` codes are exactly those listed in `KeyStorage` (07 section 2.1); its hardware and keystore ranges classify listed codes and list no others, so 07 section 3.9 sees only listed codes (3.4, item 5). `AttestationEvidence` of at most 32,768 bytes, its `EvidenceHash` (07 section 2.3), and tier codes. `ActivationRecord` is 170 bytes and carries `sig_key_hash` and `enc_key_hash` (07 section 2.5); the two `device_activation` entries are 07 section 3.17's request, and whether one counts towards a tier is 07 section 3.9's decision. Policy `0x0003` as 07 section 2.10 | 07 |
 | D9 | Statement type `0x000C` is 03's, as foreseen | 00 |
-| D10 | `AccountKeyGeneration`, `RotationReason` and checks V-1 to V-6 as in 01 section 2.6; for `recovery_reset`, V-6 admits a designee authorized by 3.2.1; a kit replacement is one `replace_recovery_kit` entry carrying its generation | 01 |
+| D10 | `AccountKeyGeneration`, `AccountKeyWraps` with its check, `RotationReason` and checks V-1 to V-6 as in 01 section 2.6; for `recovery_reset`, V-6 admits a designee authorized by 3.2.1; a kit replacement is one `replace_recovery_kit` entry carrying its generation | 01 |
 | D11 | The directory is an organization vault whose items carry a `DirectoryEntry` (2.9), with view access for every member and edit access for Organizers, Owners and Admins | 05, 04 |
 | D12 | 00 section 8.3, rule 5, lists as anchor sources the kit match (3.10), the authenticated offer and release (06), and a `recovery_designation` in a verified list, from which a verifier of a designee reset takes the designation's roster and the designee's list (3.2.1, 4.3) | 00 |
 
@@ -826,20 +905,20 @@ Each file also carries the negative vectors of 00 section 11, rule 6.
 2. *Decided 2026-12-13 (M2-04: accepted for v0.1; a freeze is caught only against a device's pins, and user-scoped checkpoints go to the external review as a proposal.)* **Personal accounts outside any organization** have no checkpoint, so a freeze of their own device list has no bound. One option: user-scoped checkpoints from the user's other devices, producing warnings only.
 3. **Partitioned admins (5.3, item 1) and refused fences (5.3, item 5).** Going further needs gossip of checkpoints between members, or KT. A smaller step (`docs/research/landscape.md`, G-3 and Q-6): checkpoints that also commit to members' device-list heads, so that a member's device can compare its own head. On its own this does not stop a server that serves admins the old head, and it needs a label.
 4. *Resolved.* Display names are resolved by the organization directory (2.9, 3.11). `arg/S1/aead/org-metadata` is unused and retired (00 section 6.2); a later directory format registers its own label.
-5. **Attestation evidence kept after account deletion.** *Partly resolved by 07 section 3.14:* device lists hold no endorsement-key (EK) data; the TPM is named only by a blinded `ek_commit` (07 section 2.4), the TPM attestation key is new for each device, and the manufacturer and firmware version are not unique, so members who replay a list no longer see the EK certificate. Open: a list kept after account deletion (4.1, item 3) still holds this per-device evidence. Should `DeviceRecord` carry a hash of it instead, with the evidence travelling beside the entry so that it can be erased? This needs matching changes in 07 and in 06's `EnrollmentRequest`, and a label. Decide with question 12 (the same erasure for wraps) and 06 section 6.5, question 10.
+5. *Decided 2027-01-01 (M4-05): `DeviceRecord` carries a hash, and the evidence travels beside the entry (2.2, 4.1).* **Attestation evidence kept after account deletion.** Device lists never held endorsement-key (EK) data (07 section 3.14). Since v0.13 they hold no evidence at all, so none remains after a deletion.
 6. *Decided 2026-12-09 (P-08 (a): an `arg:` link or a QR code in v0.1; the plan's split form is not used.)* **Invite links.** The plan's "URL fragment" in an `https://` link would reach scripts the server serves, so this file uses `arg:`. The plan's "a link and a code" split form is not defined here.
 7. **Designee resets** let another user's device sign entries in a user's list. 06 and the external review should confirm this composition. Quorum is deferred to M6 as a new entry type.
 8. *Resolved:* 00 section 6.2 states the exception for embedded possession signatures, which use their chain position in place of a fresh challenge.
 9. **Plan section 4** lists a server "checkpoint signing key". This file never trusts server signatures for freshness. The key is presumably for audit-log checkpoints, and the integrator should confirm.
 10. *Decided 2026-12-09 (P-08 (a): defaults D-15 and D-16.)* **Defaults** need product sign-off: maximum checkpoint ages of 7 days and 72 hours, and an invite expiry of 7 days.
 11. **Invitee roster access.** An invitee can read the roster before joining (4.3). Businesses may want a reduced view.
-12. **Decision for the user: wraps kept after account deletion (4.1, item 3).** A kept list holds each generation's `previous_wrap` and `recovery_wrap`, which plan section 8 ("deletion removes ciphertext and wrapped keys") does not foresee. Options: (a) 01 commits to both wraps by hash in the record, and they travel beside the entry, only to the user's own devices, so they can be erased; this changes 01 section 2.6. (b) Keep them, and amend plan section 8 for wraps that open only through destroyed keys or the user's own kit. Recommendation: (a), decided in M1 together with 06 section 6.5, question 10.
-13. **Decision for the user: admin devices' own checkpoints.** An admin device's own checkpoints count, so a frozen admin device is never stale (5.1, SC-04). Options: (a) when the pinned roster lists another org-eligible admin device, an admin device SHOULD count its own checkpoint only alongside a qualifying one from another device within `M`, and warn otherwise; (b) keep the rule and the residual. Recommendation: (a).
+12. *Decided 2027-01-01 (M4-05): the record commits to both wraps by hash (01 section 2.6), and they travel beside the entry, only to the user's own devices (2.2, 4.3).* **Wraps kept after account deletion.** A kept list would have held each generation's wrapped keys, against plan section 8 ("deletion removes ciphertext and wrapped keys").
+13. *Decided 2027-01-01 (M4-11): in a family, it warns and goes on; in a business, its own checkpoints do not count (3.7.3).* **Admin devices' own checkpoints.** They counted without any condition, so a frozen admin device was never stale and never knew it.
 14. **Decision for the user: approving Organizer and Owner devices.** Under policy `0x0002`, 3.3 now requires approval of every role's devices, and an approval of an Organizer's or Owner's device by a different Organizer or Owner; only a sole one is exempt (5.2, item 4). Two points: (a) whether an Owner's own approved device may instead approve that Owner's new device, which is faster but drops the separation of duties of plan section 6; (b) while the other Owners are unreachable, the new device waits, and the Owner's approved devices still act. Recommendation: keep the rule as written.
-15. **Decision for the user: roster exposure through designee resets.** Verifying a designee reset needs the designation's roster, so members of the user's other organizations read it (4.3; 5.1, SC-10). Options: (a) accept; (b) allow designations only while the user is active in one organization, which removes designee recovery for users in several families. Recommendation: (a).
-16. **Decision for the user: checking `recovery_request`.** Verifiers check it only for designee resets, through `recovery_started` (3.2). For every verifier to check it, `recovery_reset` would embed the open's bytes, judged at the head they name as acceptances are (2.8), with `request_id` and `mode` so that `request_hash` can be recomputed: a format change. Recommendation: keep v0.1 as written, since waiting periods rest on the server anyway (plan section 2, residual risk 7).
+15. *Decided 2027-01-01 (M4-15, OQ-18: (a), accept).* **Roster exposure through designee resets.** Verifying a designee reset needs the designation's roster, so members of the user's other organizations read it (4.3; 5.1, SC-10). Options: (a) accept; (b) allow designations only while the user is active in one organization, which removes designee recovery for users in several families. Recommendation: (a).
+16. *Decided 2027-01-01 (M4-15, OQ-19: v0.1 stays as written).* **Checking `recovery_request`.** Verifiers check it only for designee resets, through `recovery_started` (3.2). For every verifier to check it, `recovery_reset` would embed the open's bytes, judged at the head they name as acceptances are (2.8), with `request_id` and `mode` so that `request_hash` can be recomputed: a format change. Recommendation: keep v0.1 as written, since waiting periods rest on the server anyway (plan section 2, residual risk 7).
 17. *Resolved:* a device of any member of a group keys it with `group_key_set` (2.3, 3.3); an admin who is not a member creates groups unkeyed and removes members without a new key, which marks the group (04 section 3.9).
-18. **External review: false fork evidence (5.3, item 7).** A real fork leaves two entries at one `seq` whose signers both had rights in the log there, and the member who names the second head holds its entry. Options: (a) only two such entries mark a log forked; a contradicted head alone rejects the statement, warns about its signer and the server, and asks for the entry it names; (b) keep the present rule, which reports every fork but lets one member stop a log. Recommendation: (a), if the reviewers confirm what a server gains by withholding the second entry: the user would see a warning, not a stopped log.
+18. **External review: false fork evidence.** *Option (a) is in force since v0.13 (M4-10; 2.7, 3.8); the reviewers are asked to confirm it.* A real fork leaves two entries at one `seq` whose signers both had rights in the log there, and the member who names the second head holds its entry. Options: (a) only two such entries mark a log forked; a contradicted head alone rejects the statement, warns about its signer and the server, and asks for the entry it names; (b) the rule until v0.12, which reported every fork but let one member stop a log. v0.13 adds item 5 of 2.7 to (a), because a member without other rights can still sign valid notices for a place that is taken (M4-16). To confirm: what a server gains by withholding the second entry or the witness, when the user sees a warning and not a stopped log.
 
 ### 6.6 References (accessed 2026-11-26)
 

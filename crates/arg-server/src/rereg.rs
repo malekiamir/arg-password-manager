@@ -26,7 +26,7 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use sqlx::Row;
 
-use crate::db::{self, NewEntry, Tx};
+use crate::db::{self, Tx};
 use crate::error::ApiError;
 use crate::limits::{self, Bucket};
 use crate::login::decode;
@@ -351,21 +351,7 @@ pub(crate) async fn commit(State(st): State<AppState>, a: Authed) -> Result<Resp
         .bind(i64::from(n))
         .execute(&mut *tx)
         .await?;
-    let t = &c.statement.tbs;
-    db::insert_entry(
-        &mut tx,
-        &NewEntry {
-            kind: LogKind::DeviceList.code(),
-            log: &user,
-            seq: list.head.seq,
-            entry_hash: c.statement_hash.0,
-            signer: t.signer_key_hash.0,
-            counter: t.signer_counter,
-            statement: &req.entry,
-        },
-    )
-    .await
-    .map_err(dup)?;
+    crate::devlist::append(&mut tx, &user, &c, &req.entry, &req.detached).await?;
     for (recipient, wc, bytes) in &checked {
         store_wrap(&mut tx, &user, recipient, n, wc, bytes).await?;
     }

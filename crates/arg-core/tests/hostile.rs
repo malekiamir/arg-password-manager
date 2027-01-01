@@ -16,7 +16,9 @@ use arg_proto::codec::Reader;
 use arg_proto::envelope::{ChainLink, HeadRef, SignedStatement, StatementTbs};
 use arg_proto::logs::{DesignationAction, DeviceListPayload};
 use arg_proto::registry::{KeyStorage, KeyUsage, LogKind, SUITE_S1, StatementType};
-use arg_proto::transport::{EnrollmentView, ErrorCode, LogEntries, RecoveryRequests, VaultLog};
+use arg_proto::transport::{
+    AccountKeyWrapsList, EnrollmentView, ErrorCode, LogEntries, RecoveryRequests, VaultLog,
+};
 use arg_proto::{Bytes, Decode, Encode, Hash, Id, List, PublicKey, Set, Text};
 use common::{Harness, groups, harness, sign_up};
 
@@ -410,6 +412,95 @@ fn older_lists_generations_and_vault_heads_are_rolled_back() {
         Err(proto(arg_proto::Error::RolledBack))
     );
     assert_eq!(n.status().phase, Phase::Locked);
+}
+
+/// M4 WP1 (03 section 2.2): the links to older account keys come beside the list, so the server
+/// can now leave one out or send another. Neither opens, and neither makes the device throw away
+/// its local copy, with its pins and what was not yet sent. The next unlock asks again.
+#[test]
+fn links_to_older_keys_that_the_server_keeps_back_or_changes() {
+    let Some(h) = harness() else { return };
+    let email = "links@example.org";
+    let mut a = common::core_in(&h, "a");
+    sign_up(&h, &mut a, email, PW).unwrap();
+    let (mut b, hooks) = h.hostile_core("b");
+    common::enroll(&mut a, &mut b, email, PW);
+    // Something that only B has.
+    h.set_offline(true);
+    b.save_item(&note("not yet sent")).unwrap();
+    h.set_offline(false);
+    b.lock();
+    // B's cache key is under generation 1. The password moves to generation 2.
+    a.change_password(PW, NEW_PW).unwrap();
+    let key_file = h.dir.join("b").join("cache.key");
+    let before = std::fs::read(&key_file).unwrap();
+
+    let links = |path: &str| path.starts_with("/v1/account/wraps");
+    let asked = Arc::new(Mutex::new(0));
+    let n = asked.clone();
+    hooks.on_response(move |path, body| {
+        if links(path) {
+            *n.lock().unwrap() += 1;
+            rewrite::<AccountKeyWrapsList>(body, |l| l.wraps = List::default());
+        }
+    });
+    let kept_back = Err(proto(arg_proto::Error::BlobMissing));
+    assert_eq!(b.unlock(NEW_PW), kept_back);
+    assert_eq!(*asked.lock().unwrap(), 1);
+    hooks.on_response(move |path, body| {
+        if links(path) {
+            rewrite::<AccountKeyWrapsList>(body, |l| {
+                let mut v = std::mem::take(&mut l.wraps).into_vec();
+                for w in &mut v {
+                    let b = w.previous_wrap.as_mut().unwrap();
+                    b.ciphertext = Bytes::new(flip_last(&b.ciphertext)).unwrap();
+                }
+                l.wraps = List::new(v).unwrap();
+            });
+        }
+    });
+    assert_eq!(b.unlock(NEW_PW), kept_back);
+    assert_eq!(b.status().phase, Phase::Locked);
+    assert_eq!(std::fs::read(&key_file).unwrap(), before);
+
+    hooks.clear();
+    b.unlock(NEW_PW).unwrap();
+    assert_ne!(std::fs::read(&key_file).unwrap(), before);
+    a.sync().unwrap();
+    assert_eq!(local_titles(&mut a), ["not yet sent"]);
+    // B holds the link now, and asks no more.
+    let asked = Arc::new(Mutex::new(0));
+    let n = asked.clone();
+    hooks.on_response(move |path, _| {
+        if links(path) {
+            *n.lock().unwrap() += 1;
+        }
+    });
+    b.lock();
+    b.unlock(NEW_PW).unwrap();
+    assert_eq!(*asked.lock().unwrap(), 0);
+}
+
+/// The same for what the Recovery Kit opens: another wrap than the list names is refused before
+/// the kit's key touches it, and the recovery works once the server sends the right one.
+#[test]
+fn a_recovery_wrap_that_the_list_does_not_name_is_refused() {
+    let Some(h) = harness() else { return };
+    let mut a = common::core_in(&h, "a");
+    let kit = sign_up(&h, &mut a, "kit-wrap@example.org", PW).unwrap();
+    let (mut n, hooks) = h.hostile_core("n");
+    hooks.on_response(|path, body| {
+        if path == "/v1/recovery/wraps" {
+            *body = flip_last(body);
+        }
+    });
+    assert_eq!(
+        n.recover_begin(&kit, None).unwrap_err(),
+        proto(arg_proto::Error::HashMismatch)
+    );
+    assert_eq!(count(&h, "SELECT count(*) FROM recoveries"), 0);
+    hooks.clear();
+    n.recover_begin(&kit, None).unwrap();
 }
 
 /// Row 6: entries withheld from a device that has not seen them go unnoticed for a personal
@@ -816,7 +907,9 @@ impl Signer {
 /// vault, under a vault key it chose, placed before its removal.
 fn forged_vault(h: &Harness, dir: &str, kit: &str) -> Vec<u8> {
     use arg_crypto::{Secret, kdf, reg};
-    use arg_proto::keys::{AccountKeyRef, KeyRef, KeyWrapBody, RecoveryKeyRef, UserRef};
+    use arg_proto::keys::{
+        AccountKeyRef, AccountKeyWraps, KeyRef, KeyWrapBody, RecoveryKeyRef, UserRef,
+    };
     use arg_proto::keys::{VaultKeyRef, WrapBox, WrapContext, WrapKind};
     use arg_proto::types::AeadBox;
     use arg_proto::vault::{
@@ -837,14 +930,21 @@ fn forged_vault(h: &Harness, dir: &str, kit: &str) -> Vec<u8> {
             .unwrap()
     });
     let genesis = SignedStatement::from_bytes(&genesis).unwrap();
-    let DeviceListPayload::Genesis {
-        recovery_kit,
-        record,
-        ..
-    } = DeviceListPayload::from_bytes(&genesis.tbs.payload).unwrap()
+    let DeviceListPayload::Genesis { recovery_kit, .. } =
+        DeviceListPayload::from_bytes(&genesis.tbs.payload).unwrap()
     else {
         panic!("no genesis")
     };
+    let wraps: Vec<u8> = h.rt.block_on(async {
+        sqlx::query_scalar(
+            "SELECT wraps FROM account_key_wraps WHERE user_id = $1 AND generation = 1",
+        )
+        .bind(&user.as_bytes()[..])
+        .fetch_one(&h.db)
+        .await
+        .unwrap()
+    });
+    let wraps = AccountKeyWraps::from_bytes(&wraps).unwrap();
     let rks = arg_proto::lifecycle::RecoveryKit::parse(kit).unwrap().rks;
     let user_ref = UserRef { user_id: user }.to_bytes();
     let kit_enc = kdf::derive_p256(reg::KDF_RECOVERY_ENC, rks.expose(), &user_ref).unwrap();
@@ -865,7 +965,7 @@ fn forged_vault(h: &Harness, dir: &str, kit: &str) -> Vec<u8> {
         reg::HPKE_AK_TO_RECOVERY_KIT,
         &kit_enc,
         &to_kit.to_bytes(),
-        &record.recovery_wrap.to_crypto(),
+        &wraps.recovery_wrap.to_crypto(),
     )
     .unwrap();
     let awk = kdf::derive32(reg::KDF_AK_WRAP, &ak, &[], &ak_ref.to_bytes()).unwrap();

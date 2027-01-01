@@ -14,19 +14,22 @@ use arg_proto::envelope::{
     ChainLink, Checked, Expectation, HeadRef, MemoryState, SignedStatement, StatementTbs, Verdict,
     VerifiedState, verify,
 };
-use arg_proto::keys::{AccountKeyGeneration, DeviceKeyRef, KeyWrapPayload, RotationReason};
+use arg_proto::keys::{
+    AccountKeyGeneration, AccountKeyWraps, DeviceKeyRef, KeyWrapPayload, RotationReason,
+};
 use arg_proto::logs::{
     DesignationAction, DeviceList, DeviceListPayload, DeviceRecord, KeyPossessionTBS,
     PossessionPurpose, RecoveryKitRecord, RemoveDeviceReason,
 };
 use arg_proto::platform::ActivationRecord;
 use arg_proto::registry::{KeyStorage, KeyUsage, LogKind, SUITE_S1, StatementType};
-use arg_proto::types::{Bytes, Hash, Id, PublicKey, Set, Signature};
+use arg_proto::types::{AeadBox, Bytes, Hash, Id, PublicKey, Set, Signature};
 use serde_json::Value;
 
 use super::{
     CREATED_AT, File, Fx, V, det, det32, file, hex, id, kit_keys_of, kp, ok, pk, scripted, u64s,
 };
+use crate::chain::KeyChain;
 use crate::keys::{AccountKey, same_account_key, seal_device_wrap, seal_recovery_wrap};
 
 fn nz(n: u32) -> NonZeroU32 {
@@ -57,6 +60,8 @@ pub(super) struct ListFx {
     pub entries: Vec<Vec<u8>>,
     /// `AK_1` up to the current generation.
     pub aks: Vec<AccountKey>,
+    /// What each generation's record names by hash.
+    pub wraps: Vec<AccountKeyWraps>,
     /// The kit slot and `RK_enc` public key currently active.
     kit: (Id, PublicKey),
     /// Its tag: the kit's secret is `det(tag)`.
@@ -74,6 +79,7 @@ pub(super) struct NewKeys {
     kit: (Id, PublicKey),
     kit_tag: String,
     ak: AccountKey,
+    wraps: AccountKeyWraps,
 }
 
 fn expect(genesis_key: Option<PublicKey>, user: Id) -> Expectation<'static> {
@@ -88,7 +94,7 @@ fn expect(genesis_key: Option<PublicKey>, user: Id) -> Expectation<'static> {
 impl ListFx {
     pub fn new() -> Self {
         let fx = Fx::new();
-        let (record, _) = fx.record();
+        let (record, wraps, _) = fx.record();
         let tbs = fx.genesis(
             fx.device_record(fx.device_hash()),
             fx.kit_record(fx.kit_enc_pk(), fx.device_hash()),
@@ -122,6 +128,7 @@ impl ListFx {
                 enc: kp("device-enc"),
             }],
             aks: vec![fx.ak()],
+            wraps: vec![wraps],
             kit: (fx.slot_id, fx.kit_enc_pk()),
             kit_tag: "rks".into(),
             fx,
@@ -348,7 +355,7 @@ impl ListFx {
             sig_pk: pk(&d.sig),
             enc_pk: pk(&d.enc),
             key_storage: KeyStorage::SecureEnclave,
-            attestation: Bytes::new(Vec::new()).expect("empty"),
+            attestation_hash: None,
             possession: Signature(
                 arg_crypto::ecdsa::sign(&d.sig, reg::SIG_KEY_POSSESSION, &tbs.to_bytes())
                     .expect("sign"),
@@ -410,7 +417,7 @@ impl ListFx {
         tag: &str,
         reason: RotationReason,
         kit: &(Id, PublicKey),
-    ) -> (AccountKeyGeneration, AccountKey) {
+    ) -> (AccountKeyGeneration, AccountKeyWraps, AccountKey) {
         let prev = self.aks.last().expect("AK_1");
         let next = AccountKey::from_parts(
             self.user(),
@@ -423,23 +430,30 @@ impl ListFx {
         let (recovery_wrap, _) = scripted(&[&det(&format!("{tag}-recovery-ikme"), 32)], || {
             seal_recovery_wrap(&next, &kit.0, &kit.1)
         });
+        let wraps = AccountKeyWraps {
+            generation: next.generation,
+            previous_wrap: Some(previous_wrap.expect("chain wrap")),
+            recovery_wrap: recovery_wrap.expect("recovery wrap"),
+        };
+        let (previous_wrap_hash, recovery_wrap_hash) = wraps.hashes();
         let record = AccountKeyGeneration {
             generation: next.generation,
             uek_public_key: next.uek_public().expect("KD-3"),
             reason,
-            previous_wrap: Some(previous_wrap.expect("chain wrap")),
+            previous_wrap_hash,
             recovery_key_hash: kit.1.key_hash(KeyUsage::KitEncryption),
-            recovery_wrap: recovery_wrap.expect("recovery wrap"),
+            recovery_wrap_hash,
         };
-        (record, next)
+        (record, wraps, next)
     }
 
     pub fn generation(&mut self, by: usize, tag: &str, reason: RotationReason) {
         let kit = self.kit;
-        let (record, ak) = self.record(tag, reason, &kit);
+        let (record, wraps, ak) = self.record(tag, reason, &kit);
         self.append(by, DeviceListPayload::AccountKeyGeneration { record })
             .expect("account_key_generation");
         self.aks.push(ak);
+        self.wraps.push(wraps);
     }
 
     /// Kit `tag` and its record, introduced by `introducer` at the current head.
@@ -471,7 +485,7 @@ impl ListFx {
     /// `replace_recovery_kit` with kit `tag`, introduced by `by`, and its generation.
     pub fn replace_kit(&mut self, by: usize, tag: &str, reason: RotationReason) {
         let (recovery_kit, kit) = self.new_kit(tag, self.devs[by].hash());
-        let (record, ak) = self.record(&format!("{tag}-ak"), reason, &kit);
+        let (record, wraps, ak) = self.record(&format!("{tag}-ak"), reason, &kit);
         self.append(
             by,
             DeviceListPayload::ReplaceRecoveryKit {
@@ -485,6 +499,7 @@ impl ListFx {
             kit,
             kit_tag: tag.into(),
             ak,
+            wraps,
         });
     }
 
@@ -495,7 +510,8 @@ impl ListFx {
         let (dev, device) = self.device(tag, introducer);
         let kit_tag = format!("{tag}-kit");
         let (recovery_kit, kit) = self.new_kit(&kit_tag, introducer);
-        let (record, ak) = self.record(&format!("{tag}-ak"), RotationReason::Recovered, &kit);
+        let (record, wraps, ak) =
+            self.record(&format!("{tag}-ak"), RotationReason::Recovered, &kit);
         (
             DeviceListPayload::RecoveryReset {
                 device,
@@ -508,6 +524,7 @@ impl ListFx {
                 kit,
                 kit_tag,
                 ak,
+                wraps,
             },
         )
     }
@@ -517,6 +534,7 @@ impl ListFx {
         self.kit = new.kit;
         self.kit_tag = new.kit_tag;
         self.aks.push(new.ak);
+        self.wraps.push(new.wraps);
         self.devs.push(new.device?);
         Some(self.devs.len() - 1)
     }
@@ -585,19 +603,23 @@ impl ListFx {
     }
 }
 
-/// Item 6: a walk from generation 3 to 1 (01 section 3.3), a link with another generation's
-/// context, and a `KeyMismatch` link.
+/// Item 6: a walk from generation 3 to 1 (01 section 3.3); a link that the record does not
+/// name; one that it names, made in another generation's context; and a `KeyMismatch` link.
 pub(super) fn ak_chain() -> File {
     let mut lf = ListFx::new();
     lf.generation(0, "ak-2", RotationReason::RegistrationChanged);
     lf.generation(0, "ak-3", RotationReason::RegistrationChanged);
     let records = lf.list.generations.clone();
     let ak3 = &lf.aks[2];
-    let ak2 = ok("ak-chain-001", ak3.walk(2, &records));
-    let ak1 = ok("ak-chain-001", ak3.walk(1, &records));
+    let chain = |ws: &[AccountKeyWraps]| KeyChain::unchecked(ws.iter().cloned());
+    let held = chain(&lf.wraps);
+    let ak2 = ok("ak-chain-001", ak3.walk(2, &records, &held));
+    let ak1 = ok("ak-chain-001", ak3.walk(1, &records, &held));
     assert!(same_account_key(&ak2, &lf.aks[1]) && same_account_key(&ak1, &lf.aks[0]));
     let rec_hex =
         |rs: &[AccountKeyGeneration]| Value::Array(rs.iter().map(|r| hex(&r.to_bytes())).collect());
+    let wraps_hex =
+        |ws: &[AccountKeyWraps]| Value::Array(ws.iter().map(|w| hex(&w.to_bytes())).collect());
     let base = |id_: &str, d: &str| {
         V::new(id_, d)
             .ih("user_id", lf.user().as_bytes())
@@ -610,20 +632,33 @@ pub(super) fn ak_chain() -> File {
             "Walk from AK_3 down to AK_1, each link key-confirmed",
         )
         .i("records", rec_hex(&records))
+        .i("wraps", wraps_hex(&lf.wraps))
         .mh("awk_3", ak3.awk().unwrap().expose())
         .mh("awk_2", lf.aks[1].awk().unwrap().expose())
         .oh("ak_2", &det32("ak-2"))
         .oh("ak_1", &det32("ak")),
     ];
-    let mut swapped = records.clone();
-    swapped[2].previous_wrap = records[1].previous_wrap.clone();
+    let mut other = lf.wraps.clone();
+    other[2].previous_wrap = lf.wraps[1].previous_wrap.clone();
+    v.push(
+        base(
+            "ak-chain-other-wrap",
+            "Generation 3's chain wrap replaced by generation 2's, which record 3 does not name",
+        )
+        .i("records", rec_hex(&records))
+        .i("wraps", wraps_hex(&other))
+        .reject("HashMismatch", ak3.walk(1, &records, &chain(&other))),
+    );
+    let mut named = records.clone();
+    named[2].previous_wrap_hash = records[1].previous_wrap_hash;
     v.push(
         base(
             "ak-chain-other-context",
-            "Record 3's previous_wrap replaced by record 2's (made under generation 2's context)",
+            "The same wraps, and record 3 names that wrap too: it was made under generation 2's context",
         )
-        .i("records", rec_hex(&swapped))
-        .reject("DecryptFailed", ak3.walk(1, &swapped)),
+        .i("records", rec_hex(&named))
+        .i("wraps", wraps_hex(&other))
+        .reject("DecryptFailed", ak3.walk(1, &named, &chain(&other))),
     );
     let mut wrong = records.clone();
     wrong[1].uek_public_key = pk(&kp("other-uek"));
@@ -633,18 +668,19 @@ pub(super) fn ak_chain() -> File {
             "Generation 2's published uek_public_key is not UEK_2 of the AK_2 that link 3 yields",
         )
         .i("records", rec_hex(&wrong))
-        .reject("KeyMismatch", ak3.walk(1, &wrong)),
+        .i("wraps", wraps_hex(&lf.wraps))
+        .reject("KeyMismatch", ak3.walk(1, &wrong, &held)),
     );
     file("ak-chain", "01-keys.md", "3.3", v)
 }
 
-/// Item 8's generation 2 (297 bytes), in an `account_key_generation` entry after the genesis.
+/// Item 8's generation 2 (168 bytes), in an `account_key_generation` entry after the genesis.
 pub(super) fn generation_2() -> Vec<V> {
     let lf = ListFx::new();
     let kit = lf.kit;
-    let (record, _) = lf.record("ak-2", RotationReason::RegistrationChanged, &kit);
+    let (record, wraps, _) = lf.record("ak-2", RotationReason::RegistrationChanged, &kit);
     let bytes = record.to_bytes();
-    assert_eq!(bytes.len(), 297, "generation 2 record");
+    assert_eq!(bytes.len(), 168, "generation 2 record");
     let check = |r: AccountKeyGeneration| {
         let mut l = ListFx::new();
         let e = l.sign_entry(0, &DeviceListPayload::AccountKeyGeneration { record: r });
@@ -662,10 +698,11 @@ pub(super) fn generation_2() -> Vec<V> {
     let mut v = vec![
         base(
             "account-key-generation-002",
-            "Generation 2's record (297 bytes), accepted in an account_key_generation entry",
+            "Generation 2's record (168 bytes), accepted in an account_key_generation entry",
         )
         .ih("entry", &entry)
-        .oh("record", &bytes),
+        .oh("record", &bytes)
+        .oh("wraps", &wraps.to_bytes()),
     ];
     let mut push = |name: &str, d: &str, code: &str, r: AccountKeyGeneration| {
         let (res, entry) = check(r);
@@ -687,10 +724,10 @@ pub(super) fn generation_2() -> Vec<V> {
     r.generation = nz(1);
     push("repeat", "Generation 1 again", "GenerationOutOfOrder", r);
     let mut r = record.clone();
-    r.previous_wrap = None;
+    r.previous_wrap_hash = None;
     push(
         "previous-wrap-absent",
-        "Generation 2 without previous_wrap",
+        "Generation 2 without previous_wrap_hash",
         "Malformed",
         r,
     );
@@ -727,7 +764,94 @@ pub(super) fn generation_2() -> Vec<V> {
         "InvalidTransition",
         r,
     );
+    v.extend(wraps_cases("2", &record, &wraps));
     v
+}
+
+/// What the server hands out for a record (01 section 2.6): accepted only if it is exactly what
+/// the record names.
+pub(super) fn wraps_cases(
+    generation: &str,
+    record: &AccountKeyGeneration,
+    wraps: &AccountKeyWraps,
+) -> Vec<V> {
+    let case = |name: &str, d: &str, w: &AccountKeyWraps| {
+        let v = V::new(format!("account-key-wraps-{generation}-{name}"), d)
+            .ih("record", &record.to_bytes())
+            .ih("wraps", &w.to_bytes());
+        (v, w.check(record))
+    };
+    let (v, accepted) = case("001", "The wraps that the record names", wraps);
+    ok("account-key-wraps", accepted);
+    let mut out = vec![v];
+    let mut push = |name: &str, d: &str, code: &str, w: AccountKeyWraps| {
+        let (v, res) = case(name, d, &w);
+        out.push(v.reject(code, res));
+    };
+    let mut w = wraps.clone();
+    w.recovery_wrap.ciphertext = flipped(&w.recovery_wrap.ciphertext);
+    push(
+        "other-recovery-wrap",
+        "One bit of the recovery wrap changed",
+        "HashMismatch",
+        w,
+    );
+    let mut w = wraps.clone();
+    w.recovery_wrap.ciphertext =
+        Bytes::new(w.recovery_wrap.ciphertext[..47].to_vec()).expect("shorter");
+    push(
+        "recovery-wrap-47",
+        "47-byte recovery_wrap ciphertext",
+        "Malformed",
+        w,
+    );
+    let mut w = wraps.clone();
+    w.generation = nz(w.generation.get() + 1);
+    push(
+        "other-generation",
+        "The right wraps under another generation number",
+        "Malformed",
+        w,
+    );
+    let mut w = wraps.clone();
+    match &mut w.previous_wrap {
+        Some(b) => {
+            b.ciphertext = flipped(&b.ciphertext);
+            push(
+                "other-previous-wrap",
+                "One bit of the chain wrap changed",
+                "HashMismatch",
+                w,
+            );
+            let mut w = wraps.clone();
+            w.previous_wrap = None;
+            push(
+                "previous-wrap-absent",
+                "The chain wrap that the record names is missing",
+                "Malformed",
+                w,
+            );
+        }
+        none => {
+            *none = Some(AeadBox {
+                nonce: [0; 24],
+                ciphertext: Bytes::new(det("previous", 48)).expect("48 bytes"),
+            });
+            push(
+                "previous-wrap-present",
+                "A chain wrap beside generation 1, whose record names none",
+                "Malformed",
+                w,
+            );
+        }
+    }
+    out
+}
+
+fn flipped(b: &Bytes<48>) -> Bytes<48> {
+    let mut b = b.to_vec();
+    b[0] ^= 1;
+    Bytes::new(b).expect("the same length")
 }
 
 /// Item 5's last negative: a wrap whose recipient the verifier's pinned list has removed

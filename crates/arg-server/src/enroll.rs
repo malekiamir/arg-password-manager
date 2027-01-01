@@ -13,7 +13,7 @@ use arg_proto::envelope::SignedStatement;
 use arg_proto::lifecycle::{
     ENROLLMENT_VERSION, EnrollmentHandover, EnrollmentMode, EnrollmentPurpose, EnrollmentRequest,
 };
-use arg_proto::logs::DeviceListPayload;
+use arg_proto::logs::{DeviceListPayload, evidence_hash};
 use arg_proto::registry::{LogKind, StatementType};
 use arg_proto::transport::{
     EnrollmentList, EnrollmentSubmit, EnrollmentView, ErrorCode, ListAppend, OfferMessage,
@@ -27,7 +27,7 @@ use axum::response::{IntoResponse, Response};
 use sqlx::postgres::PgRow;
 use sqlx::{PgConnection, Row};
 
-use crate::db::{self, NewEntry, Tx};
+use crate::db::{self, Tx};
 use crate::error::ApiError;
 use crate::limits::{self, Bucket, Net};
 use crate::login::decode;
@@ -506,7 +506,7 @@ pub(crate) async fn append(
     if q.sig_pk != device.sig_pk
         || q.enc_pk != device.enc_pk
         || q.key_storage != device.key_storage
-        || q.attestation != device.attestation
+        || evidence_hash(&q.attestation) != device.attestation_hash
     {
         return Err(code(ErrorCode::Integrity));
     }
@@ -542,22 +542,7 @@ pub(crate) async fn append(
     {
         return Err(code(ErrorCode::Integrity));
     }
-
-    let et = &c.statement.tbs;
-    db::insert_entry(
-        &mut tx,
-        &NewEntry {
-            kind: LogKind::DeviceList.code(),
-            log: &user,
-            seq: list.head.seq,
-            entry_hash: c.statement_hash.0,
-            signer: et.signer_key_hash.0,
-            counter: et.signer_counter,
-            statement: &req.entry,
-        },
-    )
-    .await
-    .map_err(dup)?;
+    crate::devlist::append(&mut tx, &user, &c, &req.entry, &req.detached).await?;
     // The login check's copy of the list (02 section 3.2, S3).
     sqlx::query(
         "INSERT INTO devices (user_id, device_id, sig_pk, enc_pk, active) VALUES ($1, $2, $3, $4, TRUE)",

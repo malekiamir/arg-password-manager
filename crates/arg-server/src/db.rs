@@ -180,6 +180,21 @@ CREATE TABLE IF NOT EXISTS recoveries (
     cancel         BYTEA
 );
 CREATE INDEX IF NOT EXISTS recoveries_user ON recoveries (user_id, created_at);
+-- M4 WP1 (03 sections 2.2 and 4.1): what device-list entries name by hash only. Apart from the
+-- entries, so that an account deletion erases them even where the list itself must be kept.
+-- `wraps` is an encoded AccountKeyWraps, `evidence` an encoded AttestationEvidence.
+CREATE TABLE IF NOT EXISTS account_key_wraps (
+    user_id     BYTEA NOT NULL,
+    generation  BIGINT NOT NULL,
+    wraps       BYTEA NOT NULL,
+    PRIMARY KEY (user_id, generation)
+);
+CREATE TABLE IF NOT EXISTS device_evidence (
+    user_id    BYTEA NOT NULL,
+    device_id  BYTEA NOT NULL,
+    evidence   BYTEA NOT NULL,
+    PRIMARY KEY (user_id, device_id)
+);
 -- The candidate key a recovery staged this record for (02 section 3.13, Commit).
 ALTER TABLE staged_records ADD COLUMN IF NOT EXISTS candidate_key BYTEA;
 "#;

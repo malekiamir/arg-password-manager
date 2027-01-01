@@ -11,6 +11,8 @@ use arg_core::{
     ApproveProgress, Core, EnrollProgress, Error, Field, FieldDraft, FieldKind, FieldValue,
     ImportFormat, ItemDraft, ItemKind, ItemView, Phase, SecretEdit, TotpEdit, UrlMatch, UrlView,
 };
+use arg_proto::Decode;
+use arg_proto::keys::AccountKeyWraps;
 use common::{Harness, harness, sign_up};
 use zeroize::Zeroizing;
 
@@ -223,6 +225,43 @@ fn deletion_removes_the_account() {
     h.set_offline(false);
     assert_eq!(a.status().phase, Phase::Unlocked);
     assert_eq!(a.devices().unwrap().len(), 2);
+
+    // Two generations of wrapped account keys. The device list, which has to stay where others
+    // must still verify it (03 section 4.1), holds none of them.
+    a.reregister(PW).unwrap();
+    let (wraps, entries): (Vec<Vec<u8>>, Vec<Vec<u8>>) = h.rt.block_on(async {
+        let all = |q| sqlx::query_scalar(q).fetch_all(&h.db);
+        (
+            all("SELECT wraps FROM account_key_wraps ORDER BY generation")
+                .await
+                .unwrap(),
+            all("SELECT statement FROM log_entries").await.unwrap(),
+        )
+    });
+    let mut secret = Vec::new();
+    for w in &wraps {
+        let w = AccountKeyWraps::from_bytes(w).unwrap();
+        secret.extend(w.previous_wrap.map(|b| b.ciphertext.to_vec()));
+        secret.push(w.recovery_wrap.ciphertext.to_vec());
+    }
+    assert_eq!(secret.len(), 3);
+    for c in &secret {
+        assert!(
+            !entries.iter().any(|e| e.windows(c.len()).any(|w| w == c)),
+            "a log entry holds a wrapped account key"
+        );
+    }
+
+    // No client sends evidence about its chip yet (M6), but the server would keep it, and the
+    // check below must see it go.
+    h.rt.block_on(async {
+        sqlx::raw_sql(
+            "INSERT INTO device_evidence SELECT user_id, device_id, 'evidence' FROM devices",
+        )
+        .execute(&h.db)
+        .await
+        .unwrap()
+    });
 
     a.delete_account(PW).unwrap();
     let st = a.status();

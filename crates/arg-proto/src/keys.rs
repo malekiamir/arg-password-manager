@@ -344,8 +344,9 @@ code_enum! {
 
 arg_struct! {
     /// `AccountKeyGeneration` (01 section 2.6), carried in a device-list entry (03 section 2.2).
-    /// 297 bytes, or 221 for generation 1, which has no `previous_wrap`. Checks V-1 to V-6 run
-    /// at 00 section 7.4, step 10.
+    /// 168 bytes, or 136 for generation 1, which has no chain wrap. It names the two wraps of
+    /// the generation by hash only; [`AccountKeyWraps`] holds them. Checks V-1 to V-6 run at 00
+    /// section 7.4, step 10.
     pub struct AccountKeyGeneration {
         /// `n ≥ 1`: 0 is `Malformed` at decode (01 section 2.3, rule 3), before V-1
         /// (`GenerationOutOfOrder`) runs.
@@ -354,12 +355,57 @@ arg_struct! {
         pub uek_public_key: PublicKey,
         /// Why this generation was created.
         pub reason: RotationReason,
-        /// Kind `0x0003`; absent iff `n = 1`; ciphertext `M = 48`.
-        pub previous_wrap: Option<AeadBox<48>>,
+        /// `CiphertextHash` of the chain wrap, kind `0x0003`; absent iff `n = 1`.
+        pub previous_wrap_hash: Option<Hash>,
         /// `KeyHash(0x0005, RK_enc public key)`.
         pub recovery_key_hash: Hash,
+        /// `CiphertextHash` of the recovery wrap, kind `0x0004`.
+        pub recovery_wrap_hash: Hash,
+    }
+}
+
+arg_struct! {
+    /// `AccountKeyWraps` (01 section 2.6): the two wraps that generation `n`'s record names by
+    /// hash. They travel beside the device-list entry, to the user's own devices and to a
+    /// session of the user's Recovery Kit, so that an account deletion can erase them where the
+    /// list itself is kept (03 section 4.1).
+    pub struct AccountKeyWraps {
+        /// The record's generation.
+        pub generation: NonZeroU32,
+        /// Kind `0x0003`; absent iff `n = 1`; ciphertext `M = 48`.
+        pub previous_wrap: Option<AeadBox<48>>,
         /// Kind `0x0004`; ciphertext `M = 48`.
         pub recovery_wrap: HpkeBox<48>,
+    }
+}
+
+impl AccountKeyWraps {
+    /// The record's two hashes for these wraps.
+    pub fn hashes(&self) -> (Option<Hash>, Hash) {
+        (
+            self.previous_wrap.as_ref().map(AeadBox::ciphertext_hash),
+            self.recovery_wrap.ciphertext_hash(),
+        )
+    }
+
+    /// The checks of 01 section 2.6 before either wrap is opened or stored: the same
+    /// generation, a chain wrap exactly if the record names one, both ciphertexts 48 bytes
+    /// (`Malformed`), and both hashes (`HashMismatch`).
+    pub fn check(&self, record: &AccountKeyGeneration) -> Result<(), Error> {
+        if self.generation != record.generation
+            || self.previous_wrap.is_some() != record.previous_wrap_hash.is_some()
+            || self
+                .previous_wrap
+                .as_ref()
+                .is_some_and(|w| w.ciphertext.len() != 48)
+            || self.recovery_wrap.ciphertext.len() != 48
+        {
+            return Err(Error::Malformed);
+        }
+        if self.hashes() != (record.previous_wrap_hash, record.recovery_wrap_hash) {
+            return Err(Error::HashMismatch);
+        }
+        Ok(())
     }
 }
 

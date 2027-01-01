@@ -6,7 +6,7 @@
   "generator": {
     "name": "arg-vectorgen",
     "version": "0.1.0",
-    "commit": "7a9195183922fbedbfbe9fe85f7d5e48b115516b"
+    "commit": "76a4f31baaa063d947a776fc1f6edcfd00d51855"
   },
   "vectors": [
     {
@@ -304,7 +304,7 @@
       "id": "key-possession-compressed-key",
       "description": "DeviceRecord whose sig_pk has first byte 0x02",
       "inputs": {
-        "device_record": "6602d43a7985604c626aac3d8375dded023d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36000400000000c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
+        "device_record": "6602d43a7985604c626aac3d8375dded023d32ce613ebfcefd55774884f0cee2ac5934bced9a52d1d5e088c8c9732149cd37e0c3da6e3732796383fa6b22a7cc841d93b601741dea3541cf283a6e0dc05804ebcf1e7aa00e3f48fa88f0874d8677b46bc12e457f5d02dc284500dcd0fc6d74bb9db10d88a1c482f7bba57fb658db5a6d310d729d049263d321e431f65d4f36000400c1b8972fe152c40bea18f7e695bd17e2c41821c24fcfd73324208115868e18e078f72c41e6c99e9dbbe4ed04e9cea29ed9b99956bf0b39ebd424ff4c5e410cc5"
       },
       "randomness": [],
       "intermediates": {},

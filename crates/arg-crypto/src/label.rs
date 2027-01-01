@@ -139,6 +139,9 @@ pub mod reg {
     pub const HASH_VAULT_KEY_COMMIT: HashLabel = HashLabel::new("arg/S1/hash/vault-key-commit");
     pub const HASH_PAIRING_CODE_CHECKSUM: HashLabel =
         HashLabel::new("arg/S1/hash/pairing-code-checksum");
+    // M4-05: a device list keeps only this hash of the evidence (07 section 2.3; spec v0.13).
+    pub const HASH_ATTESTATION_EVIDENCE: HashLabel =
+        HashLabel::new("arg/S1/hash/attestation-evidence");
 
     // Key derivation. Retired: arg/S1/kdf/cache-key.
     pub const KDF_KEK_MP: KdfLabel = KdfLabel::new("arg/S1/kdf/kek-mp");

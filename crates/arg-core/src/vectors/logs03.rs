@@ -1,5 +1,5 @@
 //! 03 section 6.3: items 1 (`key-possession`) and 2 (`device-list-genesis`) from M1, and item 13
-//! (`code-fields`) for the fields built so far. Items 3 (replay of later entries) and 10 (fork
+//! (`code-fields`) for the fields built so far, and item 14 (`detached`). Items 3 (replay of later entries) and 10 (fork
 //! evidence, fingerprints, rollback) are in `replay03`; rosters, checkpoints and invites wait
 //! for M4.
 
@@ -7,18 +7,24 @@ use arg_crypto::reg;
 use arg_proto::Encode;
 use arg_proto::envelope::{HeadRef, SignedStatement};
 use arg_proto::logs::{
-    DesignationAction, DeviceListPayload, DeviceRecord, FingerprintInput, FingerprintKind,
-    ForkEvidence, ForkKind, KeyPossessionTBS, PossessionPurpose, RemoveDeviceReason,
+    DesignationAction, Detached, DeviceListPayload, DeviceRecord, FingerprintInput,
+    FingerprintKind, ForkEvidence, ForkKind, KeyPossessionTBS, PossessionPurpose,
+    RemoveDeviceReason, evidence_hash,
 };
 use arg_proto::registry::{KeyUsage, LogKind};
-use arg_proto::types::{Hash, Signature};
+use arg_proto::types::{Bytes, Hash, Signature};
 
 use super::{
-    File, Fx, Tweak, V, bad_signatures, decode, det32, file, flip, id, kit_keys_of, kp, ok, pk,
+    File, Fx, Tweak, V, bad_signatures, decode, det, det32, file, flip, id, kit_keys_of, kp, ok, pk,
 };
 
 pub(super) fn files() -> Vec<File> {
-    vec![key_possession(), device_list_genesis(), code_fields()]
+    vec![
+        key_possession(),
+        device_list_genesis(),
+        detached(),
+        code_fields(),
+    ]
 }
 
 fn key_possession() -> File {
@@ -161,9 +167,123 @@ fn key_possession() -> File {
     file("key-possession", "03-logs.md", "2.1", v)
 }
 
+/// Item 14: what comes beside an entry (2.2) is accepted only if it is exactly what the entry
+/// names. 01's `account-key-generation.json` has the cases of the wraps themselves.
+fn detached() -> File {
+    let fx = Fx::new();
+    let (record, wraps, _) = fx.record();
+    let evidence = det("evidence", 200);
+    let with = |hash| DeviceRecord {
+        attestation_hash: hash,
+        ..fx.device_record(fx.device_hash())
+    };
+    let named = evidence_hash(&evidence);
+    let genesis = |device| DeviceListPayload::Genesis {
+        first_device: device,
+        recovery_kit: fx.kit_record(fx.kit_enc_pk(), fx.device_hash()),
+        record: record.clone(),
+    };
+    let both = Detached {
+        wraps: Some(wraps.clone()),
+        evidence: Some(Bytes::new(evidence.clone()).expect("short")),
+    };
+    let case = |name: &str, d: &str, p: &DeviceListPayload, x: &Detached| {
+        let v = V::new(format!("detached-{name}"), d)
+            .ih("payload", &p.to_bytes())
+            .ih("detached", &x.to_bytes());
+        (v, p.check_detached(x))
+    };
+    let mut v = Vec::new();
+    for (name, d, p, x) in [
+        (
+            "001",
+            "A genesis with evidence, and both parts it names. The evidence is a placeholder: its bytes are hashed and not read",
+            genesis(with(named)),
+            both.clone(),
+        ),
+        (
+            "no-evidence",
+            "A genesis without evidence: attestation_hash is absent",
+            genesis(with(None)),
+            Detached::wraps(wraps.clone()),
+        ),
+        (
+            "remove-device",
+            "An entry that names nothing",
+            DeviceListPayload::RemoveDevice {
+                device_id: id("device-2"),
+                reason: RemoveDeviceReason::Lost,
+            },
+            Detached::none(),
+        ),
+    ] {
+        let (case, r) = case(name, d, &p, &x);
+        ok("detached", r);
+        v.push(match (name, named) {
+            ("001", Some(h)) => case.ih("evidence", &evidence).oh("attestation_hash", &h.0),
+            _ => case,
+        });
+    }
+    let mut push = |name: &str, d: &str, code: &str, p: DeviceListPayload, x: Detached| {
+        let (case, r) = case(name, d, &p, &x);
+        v.push(case.reject(code, r));
+    };
+    let mut other = evidence.clone();
+    other[0] ^= 1;
+    push(
+        "other-evidence",
+        "One bit of the evidence changed",
+        "HashMismatch",
+        genesis(with(named)),
+        Detached {
+            evidence: Some(Bytes::new(other).expect("short")),
+            ..both.clone()
+        },
+    );
+    push(
+        "evidence-missing",
+        "The evidence that the entry names is missing",
+        "Malformed",
+        genesis(with(named)),
+        Detached::wraps(wraps.clone()),
+    );
+    push(
+        "evidence-not-named",
+        "Evidence beside an entry that names none",
+        "Malformed",
+        genesis(with(None)),
+        both.clone(),
+    );
+    push(
+        "evidence-empty",
+        "Zero bytes of evidence, which mean none, where the entry names some",
+        "HashMismatch",
+        genesis(with(named)),
+        Detached {
+            evidence: Some(Bytes::default()),
+            ..both.clone()
+        },
+    );
+    push(
+        "wraps-missing",
+        "The wraps of the generation are missing",
+        "Malformed",
+        genesis(with(None)),
+        Detached::none(),
+    );
+    push(
+        "wraps-not-named",
+        "Wraps beside an add_device, which brings no generation",
+        "Malformed",
+        DeviceListPayload::AddDevice { device: with(None) },
+        Detached::wraps(wraps.clone()),
+    );
+    file("detached", "03-logs.md", "2.2", v)
+}
+
 fn device_list_genesis() -> File {
     let fx = Fx::new();
-    let (record, draws) = fx.record();
+    let (record, _, draws) = fx.record();
     let device = fx.device_record(fx.device_hash());
     let kit = fx.kit_record(fx.kit_enc_pk(), fx.device_hash());
     let signed = fx.sign(fx.genesis(device.clone(), kit.clone(), record.clone(), Vec::new()));

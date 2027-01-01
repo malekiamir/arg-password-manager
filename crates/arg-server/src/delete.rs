@@ -3,8 +3,8 @@
 //!
 //! The deleting device R has already removed every other device (step 4), so the server
 //! refuses with `Conflict` while another device is active. Then, in one transaction: every
-//! session of the user, the OPAQUE and staged records, the login email, every wrap, the personal
-//! vaults' logs and blobs, the recovery sessions and requests, the enrollment runs, the queued
+//! session of the user, the OPAQUE and staged records, the login email, every wrap (those that
+//! the device list names by hash included) and the devices' evidence, the personal vaults' logs and blobs, the recovery sessions and requests, the enrollment runs, the queued
 //! notifications, the rate events keyed by the user, the failure counts of its devices, the
 //! `(signer, counter)` records of its keys, and the device list. With no organizations in M2,
 //! no roster names the user and no remaining statement was signed by its keys, so 06's "What is
@@ -93,6 +93,8 @@ pub(crate) async fn delete(State(st): State<AppState>, a: Authed) -> Result<Resp
         "DELETE FROM staged_records WHERE user_id = $1",
         "DELETE FROM registration_ids WHERE user_id = $1",
         "DELETE FROM key_wraps WHERE user_id = $1",
+        "DELETE FROM account_key_wraps WHERE user_id = $1",
+        "DELETE FROM device_evidence WHERE user_id = $1",
         "DELETE FROM enrollments WHERE user_id = $1",
         "DELETE FROM outbox WHERE user_id = $1",
         "DELETE FROM recovery_sessions WHERE user_id = $1",

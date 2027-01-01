@@ -327,7 +327,7 @@ fn device_list_replay() -> File {
 
     // 6: account_key_generation.
     let kit = lf.kit();
-    let (record, _) = lf.record("replay-ak-2", R::RegistrationChanged, &kit);
+    let (record, _, _) = lf.record("replay-ak-2", R::RegistrationChanged, &kit);
     let generation = |change: &dyn Fn(&mut arg_proto::keys::AccountKeyGeneration)| {
         let mut record = record.clone();
         change(&mut record);

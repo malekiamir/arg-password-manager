@@ -36,6 +36,7 @@ use zeroize::Zeroizing;
 use crate::Error;
 use crate::account;
 use crate::cache::{Cache, Row, log_key, table};
+use crate::chain::KeyChain;
 use crate::fill::Permission;
 use crate::held::HeldLogs;
 use crate::keys::{AccountKey, Device, ctx_vault_key_under_ak};
@@ -438,6 +439,8 @@ pub(crate) struct Env<'a> {
     pub state: &'a mut MemoryState,
     /// The owner's replayed device list (05 section 2.9: the tracked log).
     pub list: &'a DeviceList,
+    /// The links to the owner's older account keys (01 section 3.3).
+    pub chain: &'a KeyChain,
     /// How the last answers left the logs (03 section 3.4).
     pub held: &'a mut HeldLogs,
     pub user: Id,
@@ -567,7 +570,7 @@ impl Vault {
                 u64::from_be_bytes(version),
             );
         }
-        v.open_keys(env.ak, &env.list.generations)?;
+        v.open_keys(env.ak, &env.list.generations, env.chain)?;
         v.rebuild_plain(env)?;
         // After a local or quick unlock there is no session: the cached log is all there is,
         // and the queue waits for an online unlock (02 section 3.9, step 8).
@@ -643,6 +646,7 @@ impl Vault {
         &mut self,
         current: &AccountKey,
         records: &[arg_proto::keys::AccountKeyGeneration],
+        chain: &KeyChain,
     ) -> Result<(), Error> {
         let s = &self.state;
         let WrapBox::Aead(b) = &s.owner_wrap.r#box else {
@@ -653,7 +657,7 @@ impl Vault {
         let ak = if s.owner_wrap_generation == current.generation.get() {
             current
         } else {
-            older = current.walk(s.owner_wrap_generation, records)?;
+            older = current.walk(s.owner_wrap_generation, records, chain)?;
             &older
         };
         let cur_ref = vault_key_ref(s.vault_id, s.vk_version)?;
@@ -1271,7 +1275,7 @@ impl Vault {
             if self.state.owner_wrap_generation > env.ak.generation.get() {
                 return Err(Error::Conflict);
             }
-            self.open_keys(env.ak, &env.list.generations)?;
+            self.open_keys(env.ak, &env.list.generations, env.chain)?;
         }
         if self.stale.is_empty() && self.queue.is_empty() {
             return Ok(());

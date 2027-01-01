@@ -14,6 +14,7 @@ use arg_proto::{Decode, Encode};
 
 use crate::account::{self, Stored, apply_floor, max_counter};
 use crate::cache::{Cache, OpenError};
+use crate::chain::KeyChain;
 use crate::devlist;
 use crate::held::HeldLogs;
 use crate::keys::{AccountKey, Device, kek_mp, open_device_wrap};
@@ -160,7 +161,20 @@ pub(crate) fn finish(
     }
 
     // C12: the cache.
-    let (mut cache, created) = match Cache::open(dir, &device, &ak, &list.generations) {
+    let mut chain = KeyChain::default();
+    let opened = Cache::open(dir, &device, &ak, |g| {
+        chain
+            .complete(&mut session, api, &list)
+            .map_err(OpenError::Failed)?;
+        ak.walk(g, &list.generations, &chain).map_err(|e| match e {
+            // The server kept a link back: nothing says that the key file is broken.
+            Error::Protocol(arg_proto::Error::BlobMissing | arg_proto::Error::HashMismatch) => {
+                OpenError::Failed(e)
+            }
+            _ => OpenError::Unreadable,
+        })
+    });
+    let (mut cache, created) = match opened {
         Ok(c) => (c, false),
         Err(OpenError::Missing) | Err(OpenError::Unreadable) => {
             (Cache::create(dir, &device, &ak)?, true)
@@ -198,6 +212,13 @@ pub(crate) fn finish(
         floor = floor.saturating_add(REBUILD_JUMP);
     }
     apply_floor(&mut cache, floor)?;
+    // The links to older account keys, for what is still wrapped under one of them. If the
+    // server leaves one out, only what needs it fails, and the next unlock asks again.
+    let cached = chain.merge(KeyChain::load(&cache, &list)?);
+    let _ = chain.complete(&mut session, api, &list);
+    if chain.len() > cached {
+        chain.store(&mut cache)?;
+    }
     // The served list verified to its end.
     let mut held = HeldLogs::load(&cache)?;
     held.note(&mut cache, LogKind::DeviceList, user, list.head.seq, Ok(()))?;
@@ -210,6 +231,7 @@ pub(crate) fn finish(
         cache,
         state,
         list,
+        chain,
         held,
         rebuilt,
         clone_alert,
@@ -251,7 +273,7 @@ pub(crate) fn offline(
     let g = std::num::NonZeroU32::new(generation)
         .ok_or(Error::Protocol(arg_proto::Error::LocalRecordInvalid))?;
     let ak = AccountKey::from_local(user, g, key);
-    let cache = match Cache::open(dir, &device, &ak, &[]) {
+    let cache = match Cache::open(dir, &device, &ak, |_| Err(OpenError::Unreadable)) {
         Ok(c) => c,
         Err(OpenError::Failed(e)) => return Err(e),
         // 02 section 3.9, step 6: the record is older than the cache.
@@ -287,6 +309,7 @@ pub(crate) fn offline(
         return Err(Error::AwaitingWrap);
     }
     let held = HeldLogs::load(&cache)?;
+    let chain = KeyChain::load(&cache, &list)?;
     Ok(Unlocked {
         profile,
         device,
@@ -295,6 +318,7 @@ pub(crate) fn offline(
         cache,
         state,
         list,
+        chain,
         held,
         rebuilt: false,
         clone_alert: false,

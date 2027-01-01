@@ -9,11 +9,12 @@ use arg_platform::{KeyRole, Platform};
 use arg_proto::auth::SessionClass;
 use arg_proto::envelope::{ChainLink, Expectation, HeadRef, MemoryState, Verdict, verify};
 use arg_proto::keys::{
-    AccountKeyGeneration, DeviceKeyRef, KeyWrapBody, KeyWrapPayload, RotationReason,
+    AccountKeyGeneration, AccountKeyWraps, DeviceKeyRef, KeyWrapBody, KeyWrapPayload,
+    RotationReason,
 };
 use arg_proto::logs::{
-    DeviceListPayload, DeviceRecord, KeyPossessionTBS, PossessionPurpose, RecoveryKitRecord,
-    check_genesis,
+    Detached, DeviceListPayload, DeviceRecord, KeyPossessionTBS, PossessionPurpose,
+    RecoveryKitRecord, check_genesis,
 };
 use arg_proto::registry::{KeyStorage, KeyUsage, LogKind, SUITE_S1, StatementType};
 use arg_proto::transport::SignupCommit;
@@ -128,6 +129,7 @@ pub(crate) fn finish(
         statements,
         state,
         genesis,
+        wraps,
         profile,
     } = built;
     let mut cache = cache;
@@ -140,6 +142,7 @@ pub(crate) fn finish(
                 .map(|(b, _)| Bytes::new(b.clone()))
                 .collect::<Result<_, _>>()?,
         )?,
+        detached: Detached::wraps(wraps),
     };
     if let Err(e) = staged.call(api, "POST", "/v1/signup/commit", body.to_bytes()) {
         drop(cache);
@@ -174,6 +177,7 @@ pub(crate) fn finish(
         cache,
         state,
         list,
+        chain: Default::default(),
         held: Default::default(),
         rebuilt: false,
         clone_alert,
@@ -195,6 +199,7 @@ struct Built {
     statements: Vec<(Vec<u8>, arg_proto::envelope::Checked)>,
     state: MemoryState,
     genesis: arg_proto::logs::Genesis,
+    wraps: AccountKeyWraps,
     profile: Profile,
 }
 
@@ -303,6 +308,7 @@ fn prepare(
         statements,
         state,
         genesis,
+        wraps: built.wraps,
         profile,
     })
 }
@@ -324,6 +330,8 @@ pub(crate) struct Inputs<'a> {
 /// of the self-check needs.
 pub(crate) struct Assembled {
     pub record: AccountKeyGeneration,
+    /// What the record names by hash.
+    pub wraps: AccountKeyWraps,
     pub wrap_body: KeyWrapBody,
     pub vault_id: Id,
     pub statements: [SignedStatement; 3],
@@ -354,16 +362,21 @@ pub(crate) fn assemble(
         key_hash: i.enc_pk.key_hash(KeyUsage::DeviceEncryption),
     };
     let wrap_body = seal_device_wrap(ak, i.kek, device_ref, &i.enc_pk)?;
-    let recovery_wrap = seal_recovery_wrap(ak, &i.slot_id, &kit_enc_pk)?;
+    let wraps = AccountKeyWraps {
+        generation: GENERATION_1,
+        previous_wrap: None,
+        recovery_wrap: seal_recovery_wrap(ak, &i.slot_id, &kit_enc_pk)?,
+    };
+    let (previous_wrap_hash, recovery_wrap_hash) = wraps.hashes();
     let record = AccountKeyGeneration {
         generation: GENERATION_1,
         uek_public_key: ak.uek_public()?,
         reason: RotationReason::SignUp,
-        previous_wrap: None,
+        previous_wrap_hash,
         recovery_key_hash: kit_enc_pk.key_hash(KeyUsage::KitEncryption),
-        recovery_wrap,
+        recovery_wrap_hash,
     };
-    let via_kit = open_recovery_wrap(&ak.reference(), &i.slot_id, &kit_enc, &record.recovery_wrap)?;
+    let via_kit = open_recovery_wrap(&ak.reference(), &i.slot_id, &kit_enc, &wraps.recovery_wrap)?;
     if !same_account_key(ak, &via_kit) {
         return Err(Error::Internal);
     }
@@ -384,7 +397,7 @@ pub(crate) fn assemble(
         sig_pk: i.sig_pk,
         enc_pk: i.enc_pk,
         key_storage: i.key_storage,
-        attestation: Bytes::new(Vec::new())?,
+        attestation_hash: None,
         possession: Signature(sign_possession(
             &KeyPossessionTBS::genesis(
                 PossessionPurpose::Device,
@@ -470,6 +483,7 @@ pub(crate) fn assemble(
     )?;
     Ok(Assembled {
         record,
+        wraps,
         wrap_body,
         vault_id,
         statements: [genesis, wrap, vault],

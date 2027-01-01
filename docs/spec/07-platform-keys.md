@@ -1,6 +1,6 @@
 # 07. Platform keys, attestation and assurance tiers
 
-Arg protocol specification v0.12, file 07 of 09. 2027-01-01: unchanged except this line (`CHANGES.md`). v0.11, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.10, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.9, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.8, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.7, 2026-12-26: unchanged except this line (`CHANGES.md`). v0.6, 2026-12-25: unchanged except this line (`CHANGES.md`). v0.5, 2026-12-25: unchanged except this line (`CHANGES.md`). v0.4, 2026-12-24: unchanged except this line (`CHANGES.md`). v0.3, 2026-12-13: M1 implementation notes; two engineering questions added. v0.2, 2026-12-09: v0.1 (2026-12-07, revised 2026-12-08 after review round 2) updated for the decisions of the M0 review (`docs/DECISIONS.md`, P-01 to P-15; `CHANGES.md`).
+Arg protocol specification v0.13, file 07 of 09. 2027-01-01: a device record names its evidence by hash (2.3, 3.9) (`CHANGES.md`). v0.12, 2027-01-01: unchanged except this line (`CHANGES.md`). v0.11, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.10, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.9, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.8, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.7, 2026-12-26: unchanged except this line (`CHANGES.md`). v0.6, 2026-12-25: unchanged except this line (`CHANGES.md`). v0.5, 2026-12-25: unchanged except this line (`CHANGES.md`). v0.4, 2026-12-24: unchanged except this line (`CHANGES.md`). v0.3, 2026-12-13: M1 implementation notes; two engineering questions added. v0.2, 2026-12-09: v0.1 (2026-12-07, revised 2026-12-08 after review round 2) updated for the decisions of the M0 review (`docs/DECISIONS.md`, P-01 to P-15; `CHANGES.md`).
 
 This file is normative except paragraphs headed "Reason" or "Note". It uses the conventions of `00-overview.md` (cited as "00 section X.Y") and applies `docs/PLAN.md` ("Hard limits", sections 2, 3.2, 3.5, 7) and suite ARG-S1 (`docs/DECISIONS.md`, E-03, D-04, D-11). Where this file contradicts them, they win; the conflicts found are listed in section 6.4. Source tags such as "platforms.md [W1]" point to section 6.5.
 
@@ -112,11 +112,11 @@ struct {
 struct {
     u16                         ek_kind;     // 0x0001 ECC P-256 (NV 0x01C0000A), 0x0002 RSA 2048 (NV 0x01C00002)
     bytes[32]                   ek_commit;   // 2.4
-    optional<EkMaterial>        ek;          // EnrollmentRequest only; absent in DeviceRecord (3.14)
+    optional<EkMaterial>        ek;          // EnrollmentRequest only; absent in a record's evidence (3.14)
     bytes<1024>                 ak_public;   // TPM2B_PUBLIC of the AK
     CertifyStatement            certify_sig;
     CertifyStatement            certify_enc;
-    optional<ActivationRecord>  activation;  // DeviceRecord only, set by the approver E (3.8, step 11)
+    optional<ActivationRecord>  activation;  // a record's evidence only, set by the approver E (3.8, step 11)
 } TpmKeyEvidence;
 
 struct {
@@ -135,7 +135,13 @@ struct {
 
 Rules:
 
-1. `DeviceRecord.attestation` and `EnrollmentRequest.attestation` hold `Encode(AttestationEvidence)`, at most 32,768 bytes (03 D8), or zero bytes for "none".
+1. `EnrollmentRequest.attestation` holds `Encode(AttestationEvidence)`, at most 32,768 bytes (03 D8), or zero bytes for "none". A `DeviceRecord` holds only its hash, and the evidence itself travels beside the entry (03 section 2.2), so that it can be erased with the account (M4-05):
+
+   ```
+   EvidenceHash(e) = LH("arg/S1/hash/attestation-evidence", e)      // e = Encode(AttestationEvidence)
+   ```
+
+   `attestation_hash` is absent if and only if there is no evidence. Below, "the record's evidence" means the evidence with this hash. Evidence with another hash is never used (`HashMismatch`).
 2. A TPM device (`0x0001`–`0x0003`) MUST send a `TpmEvidence`, even without keys, so that its DA settings are known. SE and keystore devices send none in v0.1.
 3. A user MAY switch attestation off; `keys` is then absent and the device is at most tier B.
 4. The AK MUST be ECC P-256 with ECDSA-SHA256. A platform that only offers an RSA AK sends no `keys` (tier B).
@@ -450,14 +456,14 @@ Parties: activator A (approver E during enrollment; later, a device that 3.16 al
 
 9. `challenge_id` matches an open challenge younger than 10 minutes and `tag` matches in constant time; else `ActivationFailed`: tier B, and the user sees "could not confirm this device's security chip".
 10. Build the `ActivationRecord`; zeroize `s`; discard `EkMaterial` (3.14).
-11. In enrollment, E builds `DeviceRecord.attestation` as N's evidence with `ek` absent and `activation` set (06 section 3.4.4, step 2), and applies the tier gate of 06 section 3.4.6 to N's local tier, now derived with this activation, before it appends `add_device`. E keeps the record until `add_device` commits or the enrollment aborts, and reuses it for a re-offer after `conflict`, which carries no challenge (06 section 3.4.4, step 2). Elsewhere A keeps the record in its cache (3.9, step 7.1) and MAY record it in a log (3.17).
+11. In enrollment, E builds the record's evidence as N's evidence with `ek` absent and `activation` set (06 section 3.4.4, step 2), puts its `EvidenceHash` into the `DeviceRecord`, and applies the tier gate of 06 section 3.4.6 to N's local tier, now derived with this activation, before it appends `add_device`. E keeps the record and the evidence until `add_device` commits or the enrollment aborts, and reuses it for a re-offer after `conflict`, which carries no challenge (06 section 3.4.4, step 2). Elsewhere A keeps the record in its cache (3.9, step 7.1) and MAY record it in a log (3.17).
 
 ### 3.9 Deriving a device's tier (verifier)
 
-Inputs: the `DeviceRecord` from verified state, activation entries in logs (3.17), the verifier's activation cache, its compiled-in roots and firmware list. Evidence never makes a log entry invalid; it only decides the tier. Steps, in order:
+Inputs: the `DeviceRecord` from verified state, its evidence if the verifier has it, activation entries in logs (3.17), the verifier's activation cache, its compiled-in roots and firmware list. Evidence never makes a log entry invalid; it only decides the tier. Steps, in order:
 
 1. Keystore code: tier C; stop.
-2. Hardware code with empty `attestation`: candidate B ("unattested"); go to step 8 with DA unknown.
+2. Hardware code without `attestation_hash`: candidate B ("unattested"); go to step 8 with DA unknown. With a hash whose evidence the verifier does not have: candidate B ("evidence not seen"); go to step 8 with DA unknown. Until M6 that is so for every verifier outside the enrollment, because the server serves evidence to nobody (03 section 4.3). Shared tiers are then B or C only, as M4 promises.
 3. Strict decode; `version = 0x0001`; kind `tpm` requires a TPM code. Failure: candidate B, marked inconsistent; go to step 8 with DA unknown.
 4. No `keys`: candidate B ("no EK certificate"); go to step 8.
 5. AK `TPMT_PUBLIC`: ECC P-256, nameAlg SHA-256, ECDSA/SHA-256; restricted, sign, fixedTPM, fixedParent, sensitiveDataOrigin set; decrypt clear. Compute `ak_name`.
@@ -469,7 +475,7 @@ Inputs: the `DeviceRecord` from verified state, activation entries in logs (3.17
    Any failure in steps 5–6: candidate B, marked inconsistent; go to step 8.
 7. Find an activation with this record's `ek_commit`, `ak_name` and key hashes, whose `root_id` is in the verifier's compiled-in set, from one of:
    1. the verifier's own cache (3.8 run by this verifier);
-   2. the `DeviceRecord`'s `activation`, or a device-list activation entry (3.17), only if the verifier is a device of the same user;
+   2. the `activation` in the record's evidence, or a device-list activation entry (3.17), only if the verifier is a device of the same user;
    3. a roster activation entry (3.17) of an organization in scope, that is, one whose roster the verifier has pinned and in which the verifier's user and the subject's user are both active. The entry counts only if its signing device belongs to a user other than the subject's and was authorized at the entry's position (00 section 8.6), so it keeps counting after its signer is removed; the UI names the activator.
 
    Found: candidate A. Otherwise candidate B ("not activated for this verifier").
@@ -529,7 +535,7 @@ PCP: `NCryptDeleteKey`. ESAPI: delete the files. SE: delete the blob. Keystore: 
 
 An EK certificate identifies one TPM across OS reinstalls, users and accounts, so it can link a person's accounts and organizations (plan section 3.5: personal data).
 
-1. `EkMaterial` appears only in `EnrollmentRequest` evidence and, sealed to the activator, in `ActivationOffer`s (3.16), never in a log. Reason: logs are append-only and replicated to every verifier, so nothing in them can be erased.
+1. `EkMaterial` appears only in `EnrollmentRequest` evidence and, sealed to the activator, in `ActivationOffer`s (3.16), never in a log or in a record's evidence. Reason: logs are append-only and replicated to every verifier, so nothing in them can be erased. For the same reason the rest of the evidence is in the log only as a hash (2.3).
 2. `ek_commit` includes `user_id`, `device_id` and the secret `ek_blind`, so equal TPMs do not produce equal values across lists, and a party holding the EK certificate but not this device's `EkMaterial` cannot recompute it. Each recipient of `EkMaterial` (the server during enrollment, each activator) can link that one device to its TPM. Activators include ordinary members: any active member of an organization in which the subject's user is active can obtain the EK certificate and `ek_blind` by activating for its own cache, within 3.16, step 2's budget.
 3. Activators discard `EkMaterial` after 3.8, step 10. Clients never put EK data in logs, analytics or crash reports.
 4. The AK is new for each `device_id`.
@@ -552,7 +558,7 @@ Outside enrollment the activator A needs N's `EkMaterial`, which no log holds (3
 1. **A:** send an `ActivationRequest` in a `full` session (02 section 2.5) of the device it names as activator; hold `challenge_id` open for 10 minutes.
 2. **N:** answer only if, in N's verified state, A's device is active and A's user is N's own user or an active member of an organization in which N's user is active (3.14, item 6), and the budget allows it. Budget, over any 24 hours: at most 2 answered requests per activator user, and at most 20 in total from activators that are not reserved. Reserved activators are the devices of N's own user and the devices of the Organizers, Owners and Admins of an organization in which N's user is active, who approve devices (06 section 3.4.6, step 3) and sign roster activations (3.17); their requests count only toward their own user's 2. Otherwise drop the request and report nothing. To answer, build the `ActivationOffer` with `offer_nonce = Random(32)`, sealed to A's `DK_enc` from N's verified state, never to a key named by the request; hold `offer_nonce` open for 10 minutes.
 3. **A:** `challenge_id` is open; the offer names A's ids and `DK_enc`; `signature` verifies under N's `DK_sig` from A's verified state, which `subject_key_hash` names; then open `ek_box` by 3.2.3 with `ctx = Encode(context)`. Any failure: `ActivationFailed`, tier B.
-4. **A:** continue at 3.8, step 1, with N's evidence from its `DeviceRecord` and this `EkMaterial`.
+4. **A:** continue at 3.8, step 1, with the evidence that N's `DeviceRecord` names and this `EkMaterial`. How A gets that evidence is settled with M6, before anything runs this exchange (03 section 4.3).
 
 Reason for step 2's budget: a member, or malware on a member's device, can spend only its own user's share, never the budget of N's own user or of an Organizer, Owner or Admin, which an approval needs (06 section 3.4.6, step 3). The request is unsigned, so the per-user count rests on the server's check of its sender (section 4, item 2); a server that misattributes requests can only withhold activations, which it can do anyway (SC-06).
 
@@ -583,7 +589,7 @@ Every failure of a chip, keystore or user-presence operation in 3.2, 3.3 and 3.5
 
 ## 4. Server-side rules
 
-1. **Stores** `DeviceRecord`s and activation entries inside logs (03). Stores `EnrollmentRequest` evidence only until enrollment completes or the request expires, then deletes it, and never indexes or logs EK data.
+1. **Stores** `DeviceRecord`s and activation entries inside logs, and each record's evidence apart from them until the account is deleted (03 section 4.1). Stores `EnrollmentRequest` evidence only until enrollment completes or the request expires, then deletes it, and never indexes or logs EK data.
 2. **Relays** `ActivationRequest`, `ActivationOffer`, `ActivationChallenge` and `ActivationResponse` unchanged, and deletes each once delivered or 10 minutes old. It relays an `ActivationRequest` only from a `full` session (02 section 2.5) of the device named by its `activator_user_id` and `activator_device_id`, and, per subject device over any 24 hours, at most 2 requests per requesting user and at most 20 in total from requesters that 3.16, step 2 does not reserve.
 3. **Checks** (second line, 04 SD-3): MAY derive shared tiers by 3.9 from log contents; its own result never counts for any client, and it never acts as an activator.
 4. **Never relied on for:** any tier, evidence verification, DA settings, key non-exportability, or deletion of EK data.
@@ -615,7 +621,7 @@ Every failure of a chip, keystore or user-presence operation in 3.2, 3.3 and 3.5
 | Recipient with a modified client | Claims hardware and gets B. Without an activation it does not control, it can pass 3.9's certify checks with software keys, which are verified only under the AK it reports; tier A for others needs the verifier's own activation or one by another user's Organizer, Owner or Admin device (3.9, step 7). If it holds such a role in an organization, it can mint tier A there for other accounts it controls (5.3, item 12) |
 | Member of an organization the subject's user belongs to | Can activate the subject for its own cache, so it learns the EK certificate and `ek_blind` (3.14, item 2); spends at most its own user's 2 requests a day, out of the 20 that non-reserved activators share, and cannot use up the budget of the subject's own user or of any Organizer, Owner or Admin (3.16, step 2) |
 | Thief, device off | TPM keys have empty authValues: whoever boots the machine with the key files can use them (disk encryption is the control). SE keys need the user's session. Local-unlock limits per 3.5 |
-| Malware as the user | Uses every device key, cannot export them; opens device-bound grants while Arg is locked (THREAT_MODEL T-END-02). On Linux with TPM access and an empty lockoutAuth it can reset DA or clear the TPM. On Windows in v0.1 it can use the PCP `LK` once and guess the local-unlock password offline (3.5) |
+| Malware as the user | Uses every device key, cannot export them; while Arg is locked, the chip opens the outer seal of a device-bound key for it, which holds another box (04 section 2.4; THREAT_MODEL T-END-02). On Linux with TPM access and an empty lockoutAuth it can reset DA or clear the TPM. On Windows in v0.1 it can use the PCP `LK` once and guess the local-unlock password offline (3.5) |
 | Malware as administrator | All of the above, plus resetting the TPM lockout on Windows once a sealed object is enabled (3.5) |
 
 ### 5.3 Residual risks
@@ -662,6 +668,7 @@ So M0's exit criteria are not met: no TPM has opened a sealed key, no copy test 
 | Label | Class | Context | Purpose | Status |
 |---|---|---|---|---|
 | `arg/S1/hash/attestation-nonce` | hash | `AttestationBinding` | TPM2_Certify qualifying data | Assigned (00) |
+| `arg/S1/hash/attestation-evidence` | hash | `Encode(AttestationEvidence)` | `EvidenceHash`, named by a `DeviceRecord` (2.3) | Assigned (00) |
 | `arg/S1/hash/ek-commitment` | hash | `EkCommitInput` | Per-device blinded EK commitment | Assigned (00) |
 | `arg/S1/mac/activation-response` | mac | `ActivationChallengeTBS` | Proof of activation, keyed by `s` | Assigned (00) |
 | `arg/S1/sig/activation-challenge` | sig | `ActivationChallengeTBS` | Activator's signature on a challenge; not a statement | Assigned (00) |
@@ -695,10 +702,10 @@ swtpm captures are an interoperability corpus kept outside `docs/spec/vectors/`;
 | 00 | Registers 6.1's labels (met: 00 section 6.2); 07 owns no statement types |
 | 01 | DEP-12 is met by 3.2.3; new keys always mean a new `device_id`; tier C scalars in memory for one operation; inventory rows for `BK` and the attestation key, and `DK_enc`'s private side "chip, or tier C keystore (07 section 3.11)" (met: 01 section 2.1, K-05, K-20, K-21) |
 | 02 | Protectors as 2.6 and 3.5; `BK` only on macOS; Windows local unlock through a PCP `LK` (3.5; P-03 (a)); if the TBS throttle applies, 02 replaces its consecutive cap on Windows by a cap on failures within the trailing lockout duration, set below 07's reported per-user threshold (02 section 6.4, question 15); 07 reports that threshold (the M1 test of 3.5) and maps a TBS throttle refusal to `ChipLockedOut` (3.5, Open, `tpm_sealed` step (4); 3.18, class "lockout"; 02 section 3.9, step 4). 02 section 3.9, step 4 keeps the record and counter on `ChipUnavailable` (3.18), and 3.5's DA guard stops Arg's TPM failures one short of lockout. 02 section 3.9, step 4 destroys the record on `LocalRecordInvalid`, which 3.5 gives at the first lost result, the exception in 3.18, rule 1. A `full` session belongs to one active device (02 sections 2.5 and 3.2, S3), which lets section 4, item 2 check an `ActivationRequest`'s sender. Answer to 02 section 6.4, question 6: v0.1 uses no TPM clock policy (TPM2_PolicyCounterTimer); `W` rests on the client clock (02 section 3.9; 00 section 9, rule 5); whether a TPM clock could bound it is [unverified], for M1 |
-| 03 | `DeviceRecord.attestation` holds 2.3 without `ek`; evidence failures change tiers, never log validity; policy `0x0003` as 2.10 (met: 03 section 2.4); the device-list and roster activation entries of 3.17, in place of the earlier request for `device_status` approved carrying an `ActivationRecord` (met: 03 sections 2.2, 2.3, 3.2, 3.3) |
-| 04 | GV-8, 04 section 3.3, step 4, `min_tier` and SD-3 use the shared tier in the grant's or vault's organization, R-15 the local tier (2.2, rule 3); device-bound grants lack a password factor (T-END-02; 04 section 6.5, question 11, whose option (b) would be specified here, 6.4, question 9) |
+| 03 | `DeviceRecord.attestation_hash` names 2.3's evidence without `ek`, which travels and is stored beside the entry (met: 03 sections 2.2, 4.1, 4.3); evidence failures change tiers, never log validity; policy `0x0003` as 2.10 (met: 03 section 2.4); the device-list and roster activation entries of 3.17, in place of the earlier request for `device_status` approved carrying an `ActivationRecord` (met: 03 sections 2.2, 2.3, 3.2, 3.3) |
+| 04 | GV-8, 04 section 3.3, step 4, `min_tier` and SD-3 use the shared tier in the grant's or vault's organization, R-15 the local tier (2.2, rule 3); device-bound grants get their second factor from the inner seal to the recipient's account key (04 section 2.4; T-END-02) |
 | 05 | Key deletion holds only against other machines (3.13); 05 section 3.13, wipe step 3, and section 5.5, residual risk 6, state this |
-| 06 | In enrollment, E's signed challenge travels with its `ApprovalOffer` (06 sections 3.4.2, step 7, and 3.4.3, step 1), N answers after authenticating that offer (06 section 3.4.4, step 1); a re-offer after `conflict` carries no challenge and E reuses its first `ActivationRecord` (06 section 3.4.4, step 2), and E applies the tier gate to N's local tier before appending (3.8, step 11); 06 section 3.4.2, step 4 reports 07's codes (2.8); admin approval runs 3.16 and 3.8, checks the shared tier (2.10), and appends a roster activation entry, then `device_status` approved (3.17); request evidence carries `ek`; E builds `DeviceRecord.attestation` per 3.8, step 11, so it is not byte-equal to the request's (met: 06 sections 3.4.2 to 3.4.4, 3.4.6 and 5.1) |
+| 06 | In enrollment, E's signed challenge travels with its `ApprovalOffer` (06 sections 3.4.2, step 7, and 3.4.3, step 1), N answers after authenticating that offer (06 section 3.4.4, step 1); a re-offer after `conflict` carries no challenge and E reuses its first `ActivationRecord` (06 section 3.4.4, step 2), and E applies the tier gate to N's local tier before appending (3.8, step 11); 06 section 3.4.2, step 4 reports 07's codes (2.8); admin approval runs 3.16 and 3.8, checks the shared tier (2.10), and appends a roster activation entry, then `device_status` approved (3.17); request evidence carries `ek`; E builds the record's evidence per 3.8, step 11, so it is not byte-equal to the request's (met: 06 sections 3.4.2 to 3.4.4, 3.4.6 and 5.1) |
 
 ### 6.4 Open questions
 
@@ -712,7 +719,7 @@ swtpm captures are an interoperability corpus kept outside `docs/spec/vectors/`;
 8. Linux packaging of `/dev/tpmrm0` access (plan section 7).
 9. Give TPM device keys an authValue held in the keystore (5.2, thief)?
 10. Contents and upkeep of the vulnerable-firmware list.
-11. Device-bound grants and same-user malware (T-END-02, RR-13): the decision is 04 section 6.5, question 11; its option (b), a password-gated chip key, would be specified here (question 9). **Plan conflict:** plan Requirement 4 says malware "can ask the chip to decrypt while the vault is unlocked", but same-user malware can use `DK_sig` and `DK_enc` whenever the user's session runs (5.2); that plan sentence belongs to the same decision and to `docs/m0/plan-change-proposals.md` P-05.
+11. *Decided 2027-01-01 (M4-04: the nested seal of 04 section 2.4, so nothing changes here).* Device-bound grants and same-user malware (T-END-02): the decision was 04 section 6.5, question 11. **Plan conflict:** plan Requirement 4 says malware "can ask the chip to decrypt while the vault is unlocked", but same-user malware can use `DK_sig` and `DK_enc` whenever the user's session runs (5.2); that plan sentence belongs to the same decision and to `docs/m0/plan-change-proposals.md` P-05.
 12. *Decided 2026-12-09 (P-05 (B), E-09: the blob option; the plan's entitlement and profile requirement is removed.)* Key storage `0x0004` (CryptoKit `dataRepresentation` blobs through a Swift shim, 3.1) follows the blob option of libraries.md section 9; decision 7 in libraries.md section 17.2 is still open. The keychain option would move SE device keys into the data-protection keychain, need a keychain-access-group entitlement and a provisioning profile, and change 3.1's last paragraph. **Plan conflict:** the plan's "Hard limits" macOS row and its section 7 macOS signing row require that entitlement and profile, which the blob option does not need. The same decision is `docs/m0/plan-change-proposals.md` P-05.
 13. *Decided 2026-12-09 (P-03 (a): a `chip_hpke` protector with a PCP `LK`; 2.1, 2.6, 3.1 and 3.5 are updated, and the TBS sealed object stays the M1 target.)* **Decision for the user: Windows local unlock in v0.1** (D-03, "chip-gated local unlock"; plan section 3.2, "a TPM sealed object ... behind the TPM's anti-hammering"). 3.5 keeps Windows local unlock in the OS keystore (tier C) until an M1 test shows a TBS sealed object working; that is not chip-gated, and where policy `0x0005` forbids tier C local unlock Windows users have none. Options: (a) a `chip_hpke` protector whose `LK` is an `ECDH_P256` key in the PCP, the API `DK_enc` already needs: the record is useless on another machine and, after one chip use, guessing is offline at Argon2id cost as on the Mac, but there is no TPM anti-hammering; 2.6's `key_storage` gains `0x0001` and 3.1 an `LK` row; (b) keep the keystore until the M1 test passes, and amend D-03 for Windows if it fails; (c) no Windows local unlock until that test passes. Recommendation: (a) for v0.1, keeping the TBS sealed object as the M1 target. The same decision is `docs/m0/plan-change-proposals.md` P-03 (Windows local unlock), which notes that D-03 needs an amendment under (b) or (c). Windows quick unlock (3.6) is already 02 section 6.4, question 8 (P-03).
 14. *Decided 2026-12-09 (P-06 (a), E-07: the external-Z path on every system; CryptoKit's HPKE is a test cross-check only.)* **Plan conflict: HPKE on macOS.** Plan section 3.7 names CryptoKit's HPKE on macOS and lists chip-side HPKE as a review target on Windows and Linux only; 3.2.3 uses the external-Z path on macOS too. The same decision is `docs/m0/plan-change-proposals.md` P-06 (macOS minimum, option (a)).

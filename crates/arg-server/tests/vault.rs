@@ -6,7 +6,7 @@ mod common;
 use arg_proto::Decode;
 use arg_proto::auth::{LoginHandle, SessionClass};
 use arg_proto::registry::StatementType;
-use arg_proto::transport::{ErrorCode, LogEntries, VaultAppend, VaultLog};
+use arg_proto::transport::{AccountKeyWrapsList, ErrorCode, LogEntries, VaultAppend, VaultLog};
 use arg_proto::types::{Bytes, Id, List, Text};
 use axum::http::{Method, StatusCode};
 use common::*;
@@ -207,18 +207,117 @@ async fn commit_rejects_a_genesis_for_another_key_and_bad_possession() {
     let Some(h) = harness().await else { return };
     let (user, _device, mut staged) = staged_signup(&h, &email(), PW).await;
     // Statements signed by a device other than the one that logged in.
-    let (_, statements) = signup_statements(user, Device::new());
-    h.send(staged.request(Method::POST, "/v1/signup/commit", commit_body(&statements)))
-        .await
-        .err(StatusCode::BAD_REQUEST, ErrorCode::UnknownSigner);
+    let (acct, statements) = signup_statements(user, Device::new());
+    h.send(staged.request(
+        Method::POST,
+        "/v1/signup/commit",
+        commit_body(&acct.detached, &statements),
+    ))
+    .await
+    .err(StatusCode::BAD_REQUEST, ErrorCode::UnknownSigner);
     // Only two statements.
     h.send(staged.request(
         Method::POST,
         "/v1/signup/commit",
-        commit_body(&statements[..2]),
+        commit_body(&acct.detached, &statements[..2]),
     ))
     .await
     .err(StatusCode::BAD_REQUEST, ErrorCode::Malformed);
+}
+
+/// The server stores a list entry only with exactly what it names by hash (03 section 2.2): a
+/// wrap missing here would be missing at the next recovery.
+#[tokio::test]
+async fn commit_wants_what_the_genesis_names() {
+    let Some(h) = harness().await else { return };
+    let (user, device, mut staged) = staged_signup(&h, &email(), PW).await;
+    let (acct, statements) = signup_statements(user, device);
+    let right = acct.detached.clone();
+    let mut other_wrap = right.clone();
+    let w = other_wrap.wraps.as_mut().unwrap();
+    w.recovery_wrap.ciphertext = Bytes::new(vec![7; 48]).unwrap();
+    let mut other_evidence = right.clone();
+    other_evidence.evidence = Some(Bytes::new(vec![7; 300]).unwrap());
+    let mut no_wraps = right.clone();
+    no_wraps.wraps = None;
+    let mut no_evidence = right.clone();
+    no_evidence.evidence = None;
+    for (detached, code) in [
+        (other_wrap, ErrorCode::HashMismatch),
+        (other_evidence, ErrorCode::HashMismatch),
+        (no_wraps, ErrorCode::Malformed),
+        (no_evidence, ErrorCode::Malformed),
+    ] {
+        h.send(staged.request(
+            Method::POST,
+            "/v1/signup/commit",
+            commit_body(&detached, &statements),
+        ))
+        .await
+        .err(StatusCode::BAD_REQUEST, code);
+    }
+    // Nothing was stored, so the right one still goes through.
+    let r = h
+        .send(staged.request(
+            Method::POST,
+            "/v1/signup/commit",
+            commit_body(&right, &statements),
+        ))
+        .await;
+    assert_eq!(r.status, StatusCode::NO_CONTENT, "commit: {:?}", r.code());
+}
+
+/// What the list names goes to the account's own devices only: not to another account, and not
+/// to somebody who has the password but no accepted device (03 section 4.3). The evidence goes
+/// to nobody yet.
+#[tokio::test]
+async fn wrapped_account_keys_go_to_own_devices_only() {
+    let Some(h) = harness().await else { return };
+    let e = email();
+    let (a, mut sa, _) = signed_up(&h, &e, PW).await;
+    let (_, mut sb, _) = signed_up(&h, &email(), PW).await;
+    let path = "/v1/account/wraps";
+    let own: AccountKeyWrapsList = h.send(sa.request(Method::GET, path, vec![])).await.ok();
+    assert_eq!(&own.wraps[..], &[a.detached.wraps.clone().unwrap()]);
+    let none: AccountKeyWrapsList = h
+        .send(sa.request(Method::GET, &format!("{path}?after=1"), vec![]))
+        .await
+        .ok();
+    assert!(none.wraps.is_empty());
+    let others: AccountKeyWrapsList = h.send(sb.request(Method::GET, path, vec![])).await.ok();
+    assert_ne!(&others.wraps[..], &own.wraps[..]);
+
+    let mut pending = login(
+        &h,
+        LoginOpts {
+            handle: LoginHandle::Email(Text::new(e).unwrap()),
+            class: SessionClass::PendingDevice,
+            candidate: true,
+            device: &Device::new(),
+            ip: [198, 51, 100, 7],
+        },
+        PW,
+    )
+    .await
+    .map_err(|e| e.map(|r| r.code()))
+    .expect("pending login");
+    h.send(pending.request(Method::GET, path, vec![]))
+        .await
+        .err(StatusCode::FORBIDDEN, ErrorCode::Unauthorized);
+    // It reads the list itself, which holds none of it.
+    let list = h
+        .send(pending.request(
+            Method::GET,
+            &format!("/v1/devices/{}", hex(a.user.as_bytes())),
+            vec![],
+        ))
+        .await;
+    assert_eq!(list.status, StatusCode::OK);
+    let wrap = &a.detached.wraps.as_ref().unwrap().recovery_wrap.ciphertext;
+    let evidence = a.detached.evidence.as_ref().unwrap();
+    for secret in [&wrap[..], &evidence[..]] {
+        assert!(!list.body.windows(secret.len()).any(|w| w == secret));
+    }
 }
 
 #[tokio::test]

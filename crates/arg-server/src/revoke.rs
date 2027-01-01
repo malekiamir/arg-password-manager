@@ -16,11 +16,9 @@ use arg_proto::types::Id;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 
-use crate::db::{self, NewEntry};
 use crate::error::ApiError;
 use crate::rereg::{code, conflict, lock_account};
 use crate::session::Authed;
-use crate::signup::dup;
 use crate::state::{AppState, now_ms};
 use crate::verify::{View, check};
 
@@ -73,22 +71,7 @@ pub(crate) async fn remove(
         &view,
     )?;
     list.apply(&c)?;
-
-    let t = &c.statement.tbs;
-    db::insert_entry(
-        &mut tx,
-        &NewEntry {
-            kind: LogKind::DeviceList.code(),
-            log: &user,
-            seq: list.head.seq,
-            entry_hash: c.statement_hash.0,
-            signer: t.signer_key_hash.0,
-            counter: t.signer_counter,
-            statement: &req.entry,
-        },
-    )
-    .await
-    .map_err(dup)?;
+    crate::devlist::append(&mut tx, &user, &c, &req.entry, &req.detached).await?;
     let (u, d) = (&user.as_bytes()[..], &target.as_bytes()[..]);
     // The login check's copy of the list (02 section 3.2, S3) and the session check.
     sqlx::query("UPDATE devices SET active = FALSE WHERE user_id = $1 AND device_id = $2")

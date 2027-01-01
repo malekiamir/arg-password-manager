@@ -529,23 +529,35 @@ impl Fx {
         }
     }
 
-    /// Generation 1's record, its recovery wrap sealed with `ikmE = det("recovery-ikme")`.
-    pub fn record(&self) -> (arg_proto::keys::AccountKeyGeneration, Vec<Vec<u8>>) {
+    /// Generation 1's record and the wraps it names by hash, the recovery wrap sealed with
+    /// `ikmE = det("recovery-ikme")`.
+    pub fn record(
+        &self,
+    ) -> (
+        arg_proto::keys::AccountKeyGeneration,
+        arg_proto::keys::AccountKeyWraps,
+        Vec<Vec<u8>>,
+    ) {
         let ak = self.ak();
         let (wrap, draws) = scripted(&[&det("recovery-ikme", 32)], || {
             crate::keys::seal_recovery_wrap(&ak, &self.slot_id, &self.kit_enc_pk())
         });
+        let wraps = arg_proto::keys::AccountKeyWraps {
+            generation: crate::keys::GENERATION_1,
+            previous_wrap: None,
+            recovery_wrap: wrap.expect("recovery wrap"),
+        };
         let record = arg_proto::keys::AccountKeyGeneration {
             generation: crate::keys::GENERATION_1,
             uek_public_key: ak.uek_public().expect("KD-3"),
             reason: arg_proto::keys::RotationReason::SignUp,
-            previous_wrap: None,
+            previous_wrap_hash: None,
             recovery_key_hash: self
                 .kit_enc_pk()
                 .key_hash(arg_proto::registry::KeyUsage::KitEncryption),
-            recovery_wrap: wrap.expect("recovery wrap"),
+            recovery_wrap_hash: wraps.hashes().1,
         };
-        (record, draws)
+        (record, wraps, draws)
     }
 
     /// The genesis `KeyPossessionTBS` of a record (03 section 2.1).
@@ -580,7 +592,7 @@ impl Fx {
             sig_pk: self.sig_pk(),
             enc_pk: self.enc_pk(),
             key_storage: arg_proto::registry::KeyStorage::SecureEnclave,
-            attestation: arg_proto::types::Bytes::new(Vec::new()).expect("empty"),
+            attestation_hash: None,
             possession: arg_proto::types::Signature(
                 arg_crypto::ecdsa::sign(
                     &self.dk_sig,

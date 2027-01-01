@@ -1,5 +1,29 @@
 # Specification changes
 
+## v0.13, 2027-01-01
+
+What M4, the family product, needs before its code (work package 1; `docs/m4/DESIGN.md` section 13). Two formats changed, the device list and the device-bound wrap. New are three labels, one statement type, one wrap kind and one error code. No reviewer has read any version yet, and every format stays provisional until one has (M-13, M2-08).
+
+**Accounts made before this version no longer open.** Their device lists have the old form. Only test accounts existed (M4-05).
+
+| File | Change | Decision or source |
+|---|---|---|
+| 00 | Sections 6.2 and 7.2: labels for the hash of device evidence, for fill reports and for the inner seal of device-bound keys; statement type `0x000D`. Section 8.4: a contradiction rejects a statement, and only a proven fork stops a log. Section 10: `Unsupported` | M4-04 to M4-06, M4-10 |
+| 01 | Section 2.6: a generation record holds hashes of its two wraps, 136 and 168 bytes instead of 221 and 297. `AccountKeyWraps` holds the wraps. Sections 3.1 to 3.4 and 3.7 follow. Section 3.3: what a device does when the server keeps a link back. Sections 2.4 and 2.5: wrap kind `0x0012`, and a larger outer box. Section 6.5, question 4: closed | M4-04, M4-05, M4-15 |
+| 02 | Section 6.4, question 10: closed | M4-13 |
+| 03 | Section 2.1: a device record holds a hash of its evidence. Section 2.2: `Detached`, which travels beside an entry. Sections 4.1 to 4.3: how the server stores, checks, serves and erases it. Sections 2.7 and 3.8: what proves a fork, and what a contradiction does instead. Section 2.10: what a version without businesses and groups answers. Section 3.7.3: an organizer's device that hears nothing from the others. Section 3.9.4: the inviter confirms who accepted. Section 6.5, questions 5, 12, 13, 15 and 16: closed | M4-05, M4-10, M4-11, M4-15, M4-16, M4-20 |
+| 04 | Section 2.1, C-7: no edit for a single item. Sections 2.4, 3.5 and 3.6: device-bound keys are sealed twice. Section 3.3: what the dialog proposes for a Restricted member. Section 3.7: the user name of a fill-only login can be seen and copied. Section 3.13: a Manager takes over what a leaver arranged in shared vaults. Section 3.14: fill reports. Section 6.5, questions 2, 4 and 11: closed | M4-03, M4-04, M4-06 to M4-08, M4-12 |
+| 05 | Section 2.9: no writing right from an item-level grant. Section 3.13: the cache holds the links of the account-key chain, and a missing one never costs the cache. Section 3.16: several personal vaults, which was left open in v0.4. Section 5.3: what is sent about fills. Section 6.5, question 6: closed | M4-03, M4-05, M4-06, M4-21 |
+| 06 | Sections 3.4.4, 3.6 and 3.8 follow 01 and 03. Section 3.13: what an organizer sees before removing somebody. Section 3.17: a deletion erases wrapped keys and evidence, also where the device list stays. Section 6.5, question 10: closed | M4-05, M4-07 |
+| 07 | Section 2.3: `EvidenceHash`. Sections 3.8, 3.9, 3.14, 3.16 and 4 follow 03. Section 6.4, question 11: closed | M4-04, M4-05 |
+| 08 | Header only | |
+| `vectors/` | New: `03-logs/detached.json`. New cases in `01-keys/account-key-generation.json` and `ak-chain.json`. 22 files changed with the format of the device list | 01 section 6.3; 03 section 6.3 |
+| `docs/THREAT_MODEL.md` | Status v0.13. T-END-02: closed by the second seal, and RR-13 withdrawn. T-INS-08: one member can no longer stop a log. RR-03: no evidence on the server after a deletion. Section 11, items 2, 7 and 9 | M4-04 to M4-06, M4-10 |
+| `OPEN_QUESTIONS.md` | Ten questions closed: OQ-01, 06, 15, 16, 18, 19, 21, 22, 24 and 64. Now 45 open (6 for you, 17 for the external review, 22 engineering) | M4-03 to M4-15 |
+| `docs/PLAN.md` | Section 3.1: how a device-bound item is sealed. Section 4: what the server sees. Section 10: the beta moves from M4 to M5 | M4-01, M4-04, M4-05 |
+
+What the code has of this: everything about decision M4-05 (the device list, `Detached`, the key chain). The rest is text that the later work packages of M4 build, each with its test cases.
+
 ## v0.12, 2027-01-01
 
 What the security review of the extension found (M3, work package 13; `docs/m3/SECURITY_REVIEW.md`). No format, label or code changed. No reviewer has read any version yet, and every format stays provisional until one has (M-13, M2-08).

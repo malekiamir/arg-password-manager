@@ -10,9 +10,10 @@ use arg_proto::envelope::{
     ChainLink, Checked, Expectation, MemoryState, Verdict, VerifiedState, verify,
 };
 use arg_proto::keys::{
-    AccountKeyGeneration, AccountKeyRef, DeviceKeyRef, KeyWrapPayload, RotationReason, WrapKind,
+    AccountKeyGeneration, AccountKeyRef, AccountKeyWraps, DeviceKeyRef, KeyWrapPayload,
+    RotationReason, WrapKind,
 };
-use arg_proto::logs::{DeviceList, DeviceListPayload};
+use arg_proto::logs::{Detached, DeviceList, DeviceListPayload, RecoveryKitRecord};
 use arg_proto::registry::{KeyUsage, LogKind, SUITE_S1, StatementType};
 use arg_proto::transport::{RegisterCommit, WrapUpload};
 use arg_proto::types::{Bytes, Id, List};
@@ -37,6 +38,8 @@ pub(crate) struct NewGeneration {
     pub ak: AccountKey,
     /// The device-list entry carrying the record.
     pub entry: Signed,
+    /// What the record names by hash, for the server and this device's chain.
+    pub detached: AccountKeyWraps,
     /// One kind `0x0001` wrap per active device.
     pub wraps: Vec<Signed>,
     /// The list after the entry.
@@ -56,6 +59,31 @@ pub(crate) fn verify_new(
         Verdict::New(c) => Ok(*c),
         Verdict::Redelivery(_) => Err(proto(arg_proto::Error::Duplicate)),
     }
+}
+
+/// 01 section 3.4, steps 2 to 4: the record of `next`, which follows `ak`, for the kit that is
+/// active once its entry is applied, and the two wraps it names.
+pub(crate) fn next_record(
+    next: &AccountKey,
+    ak: &AccountKey,
+    reason: RotationReason,
+    kit: &RecoveryKitRecord,
+) -> Result<(AccountKeyGeneration, AccountKeyWraps), Error> {
+    let wraps = AccountKeyWraps {
+        generation: next.generation,
+        previous_wrap: Some(next.chain_wrap(ak)?),
+        recovery_wrap: seal_recovery_wrap(next, &kit.slot_id, &kit.enc_pk)?,
+    };
+    let (previous_wrap_hash, recovery_wrap_hash) = wraps.hashes();
+    let record = AccountKeyGeneration {
+        generation: next.generation,
+        uek_public_key: next.uek_public()?,
+        reason,
+        previous_wrap_hash,
+        recovery_key_hash: kit.enc_pk.key_hash(KeyUsage::KitEncryption),
+        recovery_wrap_hash,
+    };
+    Ok((record, wraps))
 }
 
 /// 01 section 3.4, steps 1 to 9, with nothing removed: `ak` is the confirmed current `AK_n` of
@@ -88,14 +116,7 @@ pub(crate) fn build(
         None => None,
     };
     let kit = kit_record.as_ref().unwrap_or(&list.active_kit().record);
-    let record = AccountKeyGeneration {
-        generation: next.generation,
-        uek_public_key: next.uek_public()?,
-        reason,
-        previous_wrap: Some(next.chain_wrap(ak)?),
-        recovery_key_hash: kit.enc_pk.key_hash(KeyUsage::KitEncryption),
-        recovery_wrap: seal_recovery_wrap(&next, &kit.slot_id, &kit.enc_pk)?,
-    };
+    let (record, detached) = next_record(&next, ak, reason, kit)?;
     if let Some(k) = new_kit {
         // 01 section 3.4, step 9, for the kit: the new kit opens the new generation.
         let (_, enc) = k.keys()?;
@@ -103,7 +124,7 @@ pub(crate) fn build(
             &next.reference(),
             &k.slot_id,
             &enc,
-            &record.recovery_wrap,
+            &detached.recovery_wrap,
         )?;
         if !same_account_key(&next, &via_kit) {
             return Err(Error::Internal);
@@ -196,13 +217,14 @@ pub(crate) fn build(
     // record's previous_wrap to AK_n, each confirmed against the published UEK.
     let own = own.ok_or(Error::Internal)?;
     let via_device = open_device_wrap(device, &user, next_list.current(), &own, kek)?;
-    let via_chain = next.open_link(next_list.current(), list.current())?;
+    let via_chain = next.open_link(next_list.current(), &detached, list.current())?;
     if !same_account_key(&next, &via_device) || !same_account_key(ak, &via_chain) {
         return Err(Error::Internal);
     }
     Ok(NewGeneration {
         ak: next,
         entry: (entry_bytes, entry_c),
+        detached,
         wraps,
         list: next_list,
     })
@@ -333,6 +355,7 @@ pub(crate) fn reregister_with(
         };
         let body = RegisterCommit {
             entry: Bytes::new(g.entry.0.clone())?,
+            detached: Detached::wraps(g.detached.clone()),
             wraps: List::new(
                 g.wraps
                     .iter()
@@ -374,6 +397,8 @@ pub(crate) fn reregister_with(
     // 01 section 3.4, step 13: AK_n goes (reachable through the chain); the cache key file
     // follows the generation (05 section 2.10).
     u.list = g.list;
+    u.chain.take(&u.list, g.detached);
+    u.chain.store(&mut u.cache)?;
     u.ak = g.ak;
     u.cache.rekey(dir, &u.device, &u.ak)?;
     // A full session for this unlock, under the new registration.

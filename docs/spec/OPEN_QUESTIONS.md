@@ -1,6 +1,6 @@
-# Open questions in the v0.12 specification
+# Open questions in the v0.13 specification
 
-Index updated 2027-01-01 for spec v0.12 (v0.8 to v0.11: 2026-12-28; v0.7: 2026-12-26; v0.5 and v0.6: 2026-12-25; v0.4: 2026-12-24; v0.3: 2026-12-13; v0.2: 2026-12-09; first written for the M0 review, 2026-12-08, after review round 2). It lists every question still open in 00 to 08 and in `docs/THREAT_MODEL.md` section 11. Each question appears once, under the file and section that own it; "Also raised in" names the duplicates. Resolved questions are left out, and their ids are not reused (round 2 answered OQ-60 and OQ-68). The owning section is normative; where this index and it differ, the section wins.
+Index updated 2027-01-01 for spec v0.13 (v0.12: 2027-01-01; v0.8 to v0.11: 2026-12-28; v0.7: 2026-12-26; v0.5 and v0.6: 2026-12-25; v0.4: 2026-12-24; v0.3: 2026-12-13; v0.2: 2026-12-09; first written for the M0 review, 2026-12-08, after review round 2). It lists every question still open in 00 to 08 and in `docs/THREAT_MODEL.md` section 11. Each question appears once, under the file and section that own it; "Also raised in" names the duplicates. Resolved questions are left out, and their ids are not reused (round 2 answered OQ-60 and OQ-68). The owning section is normative; where this index and it differ, the section wins.
 
 Tags:
 - **Decision for the user:** a product or plan choice. Where a plan-change proposal exists, it is named (`docs/m0/plan-change-proposals.md`, P-nn).
@@ -9,24 +9,17 @@ Tags:
 
 "None" in the Recommendation column means the owning section gives none.
 
-## 1. Decisions for the user (15)
+## 1. Decisions for the user (6)
 
 > **2026-12-09:** the 26 questions decided at the M0 review (`docs/DECISIONS.md`, P-01 to P-15) and the one decided at the M1 design review (M-03) are in section 5, and the owning sections of spec v0.2 mark them decided.
+>
+> **2027-01-01:** nine more were decided with the design of M4 (M4-03 to M4-15). What is left here waits for M6 or for an audit firm.
 
 | Id | Owner | Question | Recommendation | Also raised in |
 |---|---|---|---|---|
-| OQ-01 | 01 section 6.5, question 4 | Must kit replacement, designee removal and designee exposure all rotate the account key, and should a 04 end-of-access event also rotate what the old `UEK` reached? | (a) Keep MUST for all three, with no 04 event in v0.1 | THREAT_MODEL section 11, item 6 |
 | OQ-03 | 02 section 2.2 | Should the external review or the M4 code audit cover the unaudited `opaque-ke` and `voprf` P-256 paths (budget D-10)? | None | P-07; libraries.md section 17.2, decision 8 |
-| OQ-06 | 02 section 6.4, question 10 | Login handles for children without email (plan section 8). | None | |
 | OQ-14 | 03 section 6.5, question 11 | Should businesses give invitees a reduced roster view before they join? | None | |
-| OQ-15 | 03 section 6.5, question 12 | Account deletion keeps device lists with generation wraps and attestation evidence, which plan section 8 does not foresee: commit to them by hash so they can be erased, or amend the plan? | (a) Commit by hash; decide in M1 | 06 section 6.5, question 10 |
-| OQ-16 | 03 section 6.5, question 13 | Should an admin device count its own checkpoint only alongside a recent one from another admin device? | (a) Yes, and warn otherwise | |
 | OQ-17 | 03 section 6.5, question 14 | May an Owner's own approved device approve that Owner's new device under policy `0x0002`? | Keep the rule as written (another Organizer or Owner approves) | |
-| OQ-18 | 03 section 6.5, question 15 | Verifying a designee reset shows the designation's roster to members of the user's other organizations: accept, or allow designations in one organization only? | (a) Accept | |
-| OQ-19 | 03 section 6.5, question 16 | Should every verifier check `recovery_request`, which needs `recovery_reset` to embed the open (a format change)? | Keep v0.1 as written | |
-| OQ-21 | 04 section 6.5, question 2 | Item-scope grantees replay the vault log and see the owner's log metadata: keep item-scope edit, drop it, or add a per-item sub-chain? | None | 05 section 6.5, question 6 |
-| OQ-22 | 04 section 6.5, question 4 | A leaver's grants end unless re-issued, while plan section 6 (offboarding, step 5) says shared items survive. | None | |
-| OQ-24 | 04 section 6.5, question 11 | Device-bound grants open with `DK_enc` alone, so same-user malware can open them while Arg is locked: nested seal, a password-gated chip key, or accept? | (a) Nested seal under `arg/S1/hpke/item-key-to-device-inner`; until decided, the `0x000D` format is not final | 07 section 6.4, question 11; THREAT_MODEL section 11, item 2 (T-END-02, RR-13) |
 | OQ-30 | 06 section 6.5, question 9 | What an admin's bar does: stop sealing to the user's `UEK` and rotate, keep the bar and reword the plan, or let admins sign `remove_device`? | (a) for businesses, with (b)'s plan wording for families | |
 | OQ-31 | 06 section 6.5, question 12 | Missing Organizer, for v0.2: Adults sign freshness-only checkpoints, or an Organizer-succession entry signed by a quorum of Adults? | None for v0.1; the current prompt and exits need no protocol change | THREAT_MODEL section 11, item 5 |
 | OQ-32 | 06 section 6.5, question 13 | A contractor active in one business needs a second account to join another. | None | |
@@ -50,10 +43,10 @@ Tags:
 | OQ-52 | THREAT_MODEL section 11, item 13 | Identity provider as a trust anchor (AB-B5): does provider binding replace the invite secret? | None; for the M6 design | |
 | OQ-53 | 01 section 6.5, question 2 | Re-registration forces account-key rotation, so a server OPAQUE key change rotates every account at its next login. | None | |
 | OQ-09 | 02 section 6.4, question 13 | Keep the live session's keys in the quick-unlock box behind `BK`, or keep quick unlock offline-only? | (a) Keep them behind `BK` | |
-| OQ-85 | 03 section 6.5, question 18 | Fork evidence counts signatures, not rights in the log, so one member can stop a log for everyone: require two entries whose signers both had rights there, or keep the rule? | (a) Require them; a contradicted head alone only warns | THREAT_MODEL T-INS-08 |
+| OQ-85 | 03 section 6.5, question 18 | What proves a fork? Until v0.12 two signatures did, so one member could stop a log for everyone. Since v0.13 a valid entry and somebody else who vouches for it are needed (M4-10, M4-16). | Confirm the new rule: what does a server gain by withholding the second entry or the witness? | THREAT_MODEL T-INS-08 |
 | OQ-88 | 08 section 6.5, question 1 | The channel departs from Noise's advice twice: a pre-shared key with 128 bits of entropy instead of 256, valid for 2 minutes and once; and no padding. | Confirm both; the reasons are in 08 sections 2.1 and 6.5 | |
 
-## 3. Engineering (24)
+## 3. Engineering (22)
 
 | Id | Owner | Question | Recommendation | Also raised in |
 |---|---|---|---|---|
@@ -65,7 +58,6 @@ Tags:
 | OQ-61 | 02 section 6.4, question 7 | Can an application-password access control give enclave-enforced guess limits on macOS [unverified]? | None | |
 | OQ-62 | 02 section 6.4, question 9 | A native password field instead of the webview (residual risk 4). | None | |
 | OQ-63 | 02 section 6.4, question 15 | No M0 test measures the TBS throttle. If the M1 test of 07 section 3.5 shows that it applies, replace the consecutive failure cap on Windows by a cap within the lockout duration; the same test checks that `DK_sig` and `DK_enc` stay usable under the throttle. | As stated there | P-03; 07 section 6.4, question 6 |
-| OQ-64 | 03 section 6.5, question 5 | 07 section 3.14 keeps EK data out of device lists. A list kept after account deletion still holds per-device attestation evidence (blinded `ek_commit`, attestation key, certify statements): should `DeviceRecord` carry a hash of it so that the evidence can be erased? | Decide with OQ-15, which uses the same hash mechanism; needs changes in 06 and 07 and a label | 06 section 6.5, question 10 |
 | OQ-65 | 03 section 6.5, question 9 | Plan section 4 lists a server "checkpoint signing key", which this protocol never trusts for freshness: confirm it is for audit-log checkpoints. | None | |
 | OQ-66 | 04 section 6.5, question 7 | `set<VaultRequirement; 40>` caps vault requirements at 40, while the 1,024-byte `PolicyValue` would allow 53. | None | |
 | OQ-67 | 06 section 6.5, question 8 | Deferred wraps make an approved device wait for one of the user's devices to come online. | None | |
@@ -83,11 +75,11 @@ Tags:
 
 ## 4. Counts
 
-55 open questions: 15 decisions for the user, 17 for external review, 23 for engineering (53 from v0.4, 4 added in v0.5, 2 of them closed in v0.8 and v0.11). 34 more were decided: 26 at the M0 review, 1 at the M1 design review, 3 at the M2 design review and 4 during M3 (section 5). Merged duplicates are listed under "Also raised in".
+45 open questions: 6 decisions for the user, 17 for external review, 22 for engineering. 44 more were decided: 26 at the M0 review, 1 at the M1 design review, 3 at the M2 design review, 4 during M3 and 10 with the design of M4 (section 5). Merged duplicates are listed under "Also raised in".
 
-## 5. Decided at the M0, M1 and M2 reviews and during M3 (34)
+## 5. Decided at the M0, M1 and M2 reviews, during M3 and with the design of M4 (44)
 
-Decided on 2026-12-09: at the M0 review, when you adopted the recommended option of every proposal P-01 to P-15, and at the M1 design review (M-01 to M-07). Ids are not reused. On 2026-12-13, at the M2 design review, you chose the recommended option of M2-04, M2-05 and M2-07, which decide three more; OQ-09 moved to the external review (M2-06). On 2026-12-24, with M3's first work package, you decided OQ-86 and OQ-87.
+Decided on 2026-12-09: at the M0 review, when you adopted the recommended option of every proposal P-01 to P-15, and at the M1 design review (M-01 to M-07). Ids are not reused. On 2026-12-13, at the M2 design review, you chose the recommended option of M2-04, M2-05 and M2-07, which decide three more; OQ-09 moved to the external review (M2-06). On 2026-12-24, with M3's first work package, you decided OQ-86 and OQ-87. On 2027-01-01, with the design of M4, you decided the last ten of this table.
 
 | Id | Owner | Question | Decision |
 |---|---|---|---|
@@ -125,3 +117,13 @@ Decided on 2026-12-09: at the M0 review, when you adopted the recommended option
 | OQ-87 | 06 section 6.5, question 15 | If the answer to a recovery's last step is lost, the user must recover again and wait again: let the new device log in and read what the answer carried? | Yes, with one more server call (M3-21). Built: 06 section 3.10, "A lost answer" |
 | OQ-91 | 08 section 6.5, question 4 | The automatic "save this login?" question needs a request that leaves a typed login with the app for at most 5 minutes. | Built in M3 WP7: `offer`, `offers` and `settle` (08 section 3.7), with rule E-10 |
 | OQ-89 | 08 section 6.5, question 2 | How is the program that starts the helper identified on Windows and Linux? | Built in M3 WP11: by the signature and the name of its file on Windows, and on Linux by a path that only the administrator can change (08 section 3.2, item 5; M3-71) |
+| OQ-01 | 01 section 6.5, question 4 | Must kit replacement, designee removal and designee exposure all rotate the account key, and should a 04 end-of-access event also rotate what the old `UEK` reached? | (a): all three rotate the account key, with no 04 event (M4-15) |
+| OQ-06 | 02 section 6.4, question 10 | Login handles for children without email (plan section 8). | Every account has an email address in M4; an alias of a parent's works. Names without an address are decided before the beta (M4-13) |
+| OQ-15 | 03 section 6.5, question 12 | Account deletion keeps device lists with generation wraps and attestation evidence, which plan section 8 does not foresee: commit to them by hash so they can be erased, or amend the plan? | The list holds hashes; wrapped keys and evidence are kept beside it and erased with the account (M4-05). Built in M4 WP1 |
+| OQ-16 | 03 section 6.5, question 13 | Should an admin device count its own checkpoint only alongside a recent one from another admin device? | In a family it warns and goes on; in a business its own checkpoints do not count (M4-11) |
+| OQ-18 | 03 section 6.5, question 15 | Verifying a designee reset shows the designation's roster to members of the user's other organizations: accept, or allow designations in one organization only? | Accepted (M4-15) |
+| OQ-19 | 03 section 6.5, question 16 | Should every verifier check `recovery_request`, which needs `recovery_reset` to embed the open (a format change)? | v0.1 stays as written (M4-15) |
+| OQ-21 | 04 section 6.5, question 2 | Item-scope grantees replay the vault log and see the owner's log metadata: keep item-scope edit, drop it, or add a per-item sub-chain? | No edit for a single item; view and fill-only stay (M4-03) |
+| OQ-22 | 04 section 6.5, question 4 | A leaver's grants end unless re-issued, while plan section 6 (offboarding, step 5) says shared items survive. | In shared vaults a Manager takes over what the leaver arranged; shares from the leaver's own vault end (M4-07) |
+| OQ-24 | 04 section 6.5, question 11 | Device-bound grants open with `DK_enc` alone, so same-user malware can open them while Arg is locked: nested seal, a password-gated chip key, or accept? | (a): sealed twice, for the chip and inside that for the account key (M4-04) |
+| OQ-64 | 03 section 6.5, question 5 | 07 section 3.14 keeps EK data out of device lists. A list kept after account deletion still holds per-device attestation evidence (blinded `ek_commit`, attestation key, certify statements): should `DeviceRecord` carry a hash of it so that the evidence can be erased? | Yes, with the mechanism of OQ-15 (M4-05). Built in M4 WP1 |

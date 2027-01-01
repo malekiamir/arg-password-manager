@@ -69,7 +69,7 @@ const DETAILS: Record<string, string> = {
   Pending:
     'The server has newer data that it did not send. Try again later. If this lasts, it may be holding data back.',
   BlobMissing:
-    'The server did not send the content of every item. Try again later. If this lasts, it may be holding data back.',
+    'The server did not send everything, such as the content of some items. Try again later. If this lasts, it may be holding data back.',
   Fork:
     'The server sent data that contradicts what this device has already seen, so Arg stopped. This can mean an attack.',
   QuickUnlockUnavailable: 'Touch ID unlock is not available now. Use your master password.',

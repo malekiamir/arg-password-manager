@@ -11,7 +11,7 @@ use arg_proto::lifecycle::{
     RecoverySigner, check_hello_nonce, check_recovery_call, check_recovery_statement,
     recovery_session_id,
 };
-use arg_proto::logs::DeviceListPayload;
+use arg_proto::logs::{DeviceListPayload, evidence_hash};
 use arg_proto::registry::{KeyUsage, LogKind, StatementType};
 use arg_proto::transport::{
     AccountInfo, Alert, ErrorCode, HEADER_SESSION, HEADER_STEP_UP, ListAppend, MAX_BODY, PushKind,
@@ -26,7 +26,7 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use sqlx::{PgConnection, Row};
 
-use crate::db::{self, NewEntry, Tx};
+use crate::db::{self, Tx};
 use crate::error::ApiError;
 use crate::limits::{self, Bucket, Net};
 use crate::login::decode;
@@ -119,21 +119,7 @@ pub(crate) async fn replace_kit(
     if covered.len() != list.active_devices().count() {
         return Err(integrity());
     }
-    let t = &c.statement.tbs;
-    db::insert_entry(
-        &mut tx,
-        &NewEntry {
-            kind: LogKind::DeviceList.code(),
-            log: &user,
-            seq: list.head.seq,
-            entry_hash: c.statement_hash.0,
-            signer: t.signer_key_hash.0,
-            counter: t.signer_counter,
-            statement: &req.entry,
-        },
-    )
-    .await
-    .map_err(dup)?;
+    crate::devlist::append(&mut tx, &user, &c, &req.entry, &req.detached).await?;
     for (recipient, wc, bytes) in &checked {
         store_wrap(&mut tx, &user, recipient, n, wc, bytes).await?;
     }
@@ -361,6 +347,17 @@ pub(crate) async fn list(
     Ok(encoded(&crate::vaults::entries(
         crate::vaults::range(&st, LogKind::DeviceList, &r.user_id, None).await?,
     )?))
+}
+
+/// `GET /v1/recovery/wraps`: the newest generation's wraps, which the kit opens (01 section 3.7,
+/// step 5). Only here and to the user's own devices (03 section 4.3).
+pub(crate) async fn newest_wraps(
+    State(st): State<AppState>,
+    r: RecoveryAuthed,
+) -> Result<Response, ApiError> {
+    Ok(encoded(
+        &crate::devlist::newest_wraps(st.db(), &r.user_id).await?,
+    ))
 }
 
 /// `POST /v1/recovery/open` (06 section 3.8, steps 6 and 7).
@@ -785,7 +782,7 @@ pub(crate) async fn commit(State(st): State<AppState>, a: Authed) -> Result<Resp
         && device.sig_pk == q.sig_pk
         && device.enc_pk == q.enc_pk
         && device.key_storage == q.key_storage
-        && device.attestation == q.attestation
+        && device.attestation_hash == evidence_hash(&q.attestation)
         && recovery_request == open_hash;
     if !same {
         return Err(integrity());
@@ -842,21 +839,7 @@ pub(crate) async fn commit(State(st): State<AppState>, a: Authed) -> Result<Resp
     .execute(&mut *tx)
     .await
     .map_err(dup)?;
-    let t = &c.statement.tbs;
-    db::insert_entry(
-        &mut tx,
-        &NewEntry {
-            kind: LogKind::DeviceList.code(),
-            log: &user,
-            seq: list.head.seq,
-            entry_hash: c.statement_hash.0,
-            signer: t.signer_key_hash.0,
-            counter: t.signer_counter,
-            statement: &req.reset,
-        },
-    )
-    .await
-    .map_err(dup)?;
+    crate::devlist::append(&mut tx, &user, &c, &req.reset, &req.detached).await?;
     store_wrap(&mut tx, &user, &recipient, n, &wc, &req.wrap).await?;
     sqlx::query("UPDATE recoveries SET status = $2 WHERE request_id = $1")
         .bind(&request_id.as_bytes()[..])

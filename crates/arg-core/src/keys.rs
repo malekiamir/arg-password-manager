@@ -11,8 +11,8 @@ use arg_crypto::label::SigLabel;
 use arg_crypto::{Secret, reg};
 use arg_platform::{DeviceKey, Platform};
 use arg_proto::keys::{
-    AccountKeyGeneration, AccountKeyRef, DeviceKeyRef, KeyRef, KeyWrapBody, RecoveryKeyRef,
-    UserRef, VaultKeyRef, WRAP_BOX_MAX, WrapBox, WrapContext, WrapKind,
+    AccountKeyGeneration, AccountKeyRef, AccountKeyWraps, DeviceKeyRef, KeyRef, KeyWrapBody,
+    RecoveryKeyRef, UserRef, VaultKeyRef, WRAP_BOX_MAX, WrapBox, WrapContext, WrapKind,
 };
 use arg_proto::registry::KeyUsage;
 use arg_proto::types::{AeadBox, Hash, HpkeBox, Id, PublicKey};
@@ -22,6 +22,7 @@ use subtle::ConstantTimeEq;
 use zeroize::Zeroizing;
 
 use crate::Error;
+use crate::chain::KeyChain;
 
 /// Generation 1, the only one M1 creates.
 pub(crate) const GENERATION_1: NonZeroU32 = NonZeroU32::MIN;
@@ -208,12 +209,14 @@ impl AccountKey {
         )
     }
 
-    /// One link of 01 section 3.3: `self` is `AK_j`; opens record `j`'s `previous_wrap` and
-    /// confirms the result against generation `j − 1`'s published `UEK`. Errors:
-    /// `DecryptFailed`, `Malformed`, `KeyMismatch`.
+    /// One link of 01 section 3.3: `self` is `AK_j`; opens the chain wrap in `wraps`, which
+    /// must be the one that record `j` names, and confirms the result against generation
+    /// `j − 1`'s published `UEK`. Errors: `HashMismatch`, `DecryptFailed`, `Malformed`,
+    /// `KeyMismatch`.
     pub fn open_link(
         &self,
         record: &AccountKeyGeneration,
+        wraps: &AccountKeyWraps,
         below: &AccountKeyGeneration,
     ) -> Result<AccountKey, Error> {
         let j = self.generation;
@@ -222,7 +225,8 @@ impl AccountKey {
         if record.generation != j || below.generation != lower {
             return Err(Error::Protocol(arg_proto::Error::WrongRecipient));
         }
-        let sealed = record
+        wraps.check(record)?;
+        let sealed = wraps
             .previous_wrap
             .as_ref()
             .ok_or(Error::Protocol(arg_proto::Error::Malformed))?;
@@ -246,8 +250,13 @@ impl AccountKey {
     }
 
     /// 01 section 3.3: `AK_k` from `self` (`AK_n`) down the chain of `records` (generation
-    /// `i + 1` at index `i`). Every intermediate key is zeroized on drop.
-    pub fn walk(&self, k: u32, records: &[AccountKeyGeneration]) -> Result<AccountKey, Error> {
+    /// `i + 1` at index `i`) and their wraps. Every intermediate key is zeroized on drop.
+    pub fn walk(
+        &self,
+        k: u32,
+        records: &[AccountKeyGeneration],
+        chain: &KeyChain,
+    ) -> Result<AccountKey, Error> {
         let n = self.generation.get();
         if k == 0 || k > n || records.len() < n as usize {
             return Err(Error::Protocol(arg_proto::Error::WrongRecipient));
@@ -258,7 +267,11 @@ impl AccountKey {
             key: Secret::from_slice(self.expose()).map_err(|_| Error::Internal)?,
         };
         for j in ((k + 1)..=n).rev() {
-            a = a.open_link(&records[j as usize - 1], &records[j as usize - 2])?;
+            a = a.open_link(
+                &records[j as usize - 1],
+                chain.get(j)?,
+                &records[j as usize - 2],
+            )?;
         }
         Ok(a)
     }
@@ -464,7 +477,8 @@ pub(crate) fn seal_recovery_wrap(
 }
 
 /// Opens the recovery wrap with the kit's private key (sign-up's self-check, 01 section 3.1,
-/// step 9; and the kit path of 01 section 3.7).
+/// step 9; and the kit path of 01 section 3.7). The caller checked it against its record
+/// ([`AccountKeyWraps::check`]) or has just made it.
 pub(crate) fn open_recovery_wrap(
     r: &AccountKeyRef,
     slot: &Id,

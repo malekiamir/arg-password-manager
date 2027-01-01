@@ -16,7 +16,7 @@ use std::path::Path;
 use arg_proto::envelope::{ChainLink, Checked, Expectation, SignedStatement, VerifiedState};
 use arg_proto::keys::RotationReason;
 use arg_proto::logs::{
-    DeviceList, DeviceListPayload, DeviceState, RemoveDeviceReason, fingerprint_text,
+    Detached, DeviceList, DeviceListPayload, DeviceState, RemoveDeviceReason, fingerprint_text,
 };
 use arg_proto::registry::{KeyStorage, KeyUsage, LogKind, SUITE_S1, StatementType};
 use arg_proto::transport::{ErrorCode, ListAppend};
@@ -254,6 +254,7 @@ pub(crate) fn append_removal(
         list.apply(&c)?;
         let body = ListAppend {
             entry: Bytes::new(bytes)?,
+            detached: Detached::none(),
             wraps: List::default(),
             handover: None,
         };

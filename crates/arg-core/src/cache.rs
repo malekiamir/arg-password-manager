@@ -51,6 +51,8 @@ pub(crate) mod table {
     pub const PAIRING_COUNTS: u16 = 0x000A;
     /// The list of fills (08 section 3.8, rule 3), in one row, so that no item id shows.
     pub const FILLS: u16 = 0x000B;
+    /// What the own device list names by hash (`chain`): generation → `AccountKeyWraps`.
+    pub const ACCOUNT_KEY_WRAPS: u16 = 0x000C;
 }
 
 /// A row to write: table, key, plaintext value (sealed by [`Cache::put_all`]).
@@ -166,13 +168,15 @@ impl Cache {
     }
 
     /// Opens the cache (05 section 3.13, Opening, steps 1 to 3). A key file under an older
-    /// generation opens down the chain of `records` (01 section 3.3) and is sealed again under
-    /// the current one.
+    /// generation `g` opens under `older(g)`, which walks the chain (01 section 3.3), and is
+    /// sealed again under the current one. If the server withholds a link, `older` has to say
+    /// `Failed`: `Unreadable` would rebuild the cache, so the server could make this device
+    /// forget its pins and its queued writes.
     pub fn open(
         dir: &Path,
         device: &Device,
         ak: &AccountKey,
-        records: &[arg_proto::keys::AccountKeyGeneration],
+        older: impl FnOnce(u32) -> Result<AccountKey, OpenError>,
     ) -> Result<Self, OpenError> {
         let (db, key_path) = paths(dir);
         let bytes = match std::fs::read(&key_path) {
@@ -194,7 +198,7 @@ impl Cache {
         let older = match generation {
             g if g == ak.generation.get() => None,
             g if g > ak.generation.get() => return Err(OpenError::Newer),
-            g => Some(ak.walk(g, records).map_err(unreadable)?),
+            g => Some(older(g)?),
         };
         let ck = open_key_file(
             &bytes,

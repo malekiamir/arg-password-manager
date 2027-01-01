@@ -17,7 +17,9 @@ use arg_proto::lifecycle::{
     RecoveryCancel, RecoveryCancelReason, RecoveryHelloPath, RecoveryOpen, RecoveryPath,
     RecoveryPayload, RecoveryRequestState, RecoverySigner, kit_counter,
 };
-use arg_proto::logs::{ATTESTATION_MAX, DeviceListPayload, DeviceRecord, RemoveDeviceReason};
+use arg_proto::logs::{
+    ATTESTATION_MAX, DeviceListPayload, DeviceRecord, RemoveDeviceReason, evidence_hash,
+};
 use arg_proto::platform::ActivationRecord;
 use arg_proto::registry::{KeyStorage, KeyUsage, SUITE_S1, StatementType};
 use arg_proto::types::{Bytes, Id, Set};
@@ -306,6 +308,8 @@ fn enrollment() -> File {
     // N's record with its first possession, over the offer's head.
     let (_, stale) = lf.device("new", e_hash);
     let activation = evidence.activated(&n, CREATED_AT + 60_000);
+    // What travels beside the entry (03 section 2.2): the entry names it by hash.
+    let recorded = evidence.encode(false, Some(&activation));
     t.list(&lf);
     t.step(
         "offer",
@@ -329,7 +333,7 @@ fn enrollment() -> File {
     let old = DeviceListPayload::AddDevice {
         device: DeviceRecord {
             key_storage: KeyStorage::Pcp,
-            attestation: evidence.encode(false, Some(&activation)),
+            attestation_hash: evidence_hash(&recorded),
             ..stale
         },
     };
@@ -342,7 +346,7 @@ fn enrollment() -> File {
     let added = DeviceListPayload::AddDevice {
         device: DeviceRecord {
             key_storage: KeyStorage::Pcp,
-            attestation: evidence.encode(false, Some(&activation)),
+            attestation_hash: evidence_hash(&recorded),
             ..record
         },
     };
@@ -408,6 +412,7 @@ fn enrollment() -> File {
         .ih("offer", &first.to_bytes())
         .ih("offer_tag", &first_tag)
         .ih("activation_record", &activation.to_bytes())
+        .ih("recorded_evidence", &recorded)
         .ih("reoffer", &again.to_bytes())
         .ih("reoffer_tag", &again_tag)
         .i("vault_log", hexes(&log.entries)),

@@ -1,6 +1,6 @@
 # 04. Key wraps, grants and sharing
 
-Arg protocol specification v0.12, file 04 of 09. 2027-01-01: unchanged except this line (`CHANGES.md`). v0.11, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.10, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.9, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.8, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.7, 2026-12-26: unchanged except this line (`CHANGES.md`). v0.6, 2026-12-25: unchanged except this line (`CHANGES.md`). v0.5, 2026-12-25: FO-1 and FO-2 point to 08 (`CHANGES.md`). v0.4, 2026-12-24, and v0.3, 2026-12-13: unchanged except this line. v0.2, 2026-12-09: questions decided at the M0 review are marked (`CHANGES.md`). v0.1: draft for the M0 review, 2026-11-28; revised 2026-12-08 after review round 1.
+Arg protocol specification v0.13, file 04 of 09. 2027-01-01: device-bound keys are sealed twice (2.4), no edit for a single login (C-7), a Manager takes over what a leaver arranged (3.13), and fill reports (3.14) (`CHANGES.md`). v0.12, 2027-01-01: unchanged except this line (`CHANGES.md`). v0.11, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.10, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.9, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.8, 2026-12-28: unchanged except this line (`CHANGES.md`). v0.7, 2026-12-26: unchanged except this line (`CHANGES.md`). v0.6, 2026-12-25: unchanged except this line (`CHANGES.md`). v0.5, 2026-12-25: FO-1 and FO-2 point to 08 (`CHANGES.md`). v0.4, 2026-12-24, and v0.3, 2026-12-13: unchanged except this line. v0.2, 2026-12-09: questions decided at the M0 review are marked (`CHANGES.md`). v0.1: draft for the M0 review, 2026-11-28; revised 2026-12-08 after review round 1.
 
 This file is normative except paragraphs headed "Reason" or "Note". It applies `docs/PLAN.md` ("Hard limits", sections 3.1, 3.4, 3.5 and 6) and suite ARG-S1 (`docs/DECISIONS.md`, E-03), using the conventions of 00-overview.md ("00 section X.Y"). Where it contradicts the plan, DECISIONS.md or 00, those win and this file has a bug.
 
@@ -83,8 +83,9 @@ Structural constraints, checked at decode. Error: `InvalidGrant`.
 | C-4 | `device_bound` requires `reshare = false` |
 | C-5 | `revision ≥ 1`; `key_version ≥ 1`; `expires_at`, if present, exceeds the envelope's `created_at` |
 | C-6 | Every `devices` entry has the recipient's `user_id` |
+| C-7 | `edit` requires vault scope. A single item is shared as view or fill-only |
 
-**Reason.** C-1: the registry has a device label only for item keys, and the plan binds only items to devices (plan section 3.1; open question 1). C-2: no label seals an item key to a group, a group key reaches every member device, and re-share through a group would let every member re-share.
+**Reason.** C-7 (M4-03): with an edit right for one item, another person's device would write into a vault of which it sees only one entry, and a personal vault would have writers other than its owner. People who edit together use a shared vault. C-1: the registry has a device label only for item keys, and the plan binds only items to devices (plan section 3.1; open question 1). C-2: no label seals an item key to a group, a group key reaches every member device, and re-share through a group would let every member re-share.
 
 ### 2.2 Grant (statement type `0x0005`)
 
@@ -140,7 +141,7 @@ struct {
 } WrapAad;
 ```
 
-Every kind uses `HpkeSeal(label, pk, Encode(WrapAad), plaintext)` with `box_type = 0x0002`, a 32-byte plaintext and a ciphertext of exactly 48 bytes ("Ct", 01 section 2.4). The body carries `context` but not the rest of `WrapAad`; the opener builds `WrapAad` from the expected context (R-13) and the verified statement (R-16).
+Every kind uses `HpkeSeal(label, pk, Encode(WrapAad), plaintext)` with `box_type = 0x0002`, a 32-byte plaintext and a ciphertext of exactly 48 bytes ("Ct", 01 section 2.4). Kind `0x000D` is the exception: its plaintext is an inner box (below), and its ciphertext is exactly 133 bytes. The body carries `context` but not the rest of `WrapAad`; the opener builds `WrapAad` from the expected context (R-13) and the verified statement (R-16).
 
 In the table, `O` is the vault's `VaultOwner` and `s` an IK serial (05).
 
@@ -150,7 +151,21 @@ In the table, `O` is the vault's `VaultOwner` and `s` an IK serial (05).
 | `0x000A` | vault-key-to-group | `VaultKeyRef{V, w}` | `GroupKeyRef` | `arg/S1/hpke/vault-key-to-group` | `VK_w` | Required |
 | `0x000B` | group-key-to-user | `GroupKeyRef` | member's `UserKeyRef` | `arg/S1/hpke/group-key-to-user` | Group seed (2.6) | Absent; the roster authorizes |
 | `0x000C` | item-key-to-user | `ItemKeyRef{O, V, i, s}` | recipient's `UserKeyRef` | `arg/S1/hpke/item-key-to-user` | `IK_s` | Required; not device-bound |
-| `0x000D` | item-key-to-device | `ItemKeyRef{O, V, i, s}` | named device's `DeviceKeyRef` | `arg/S1/hpke/item-key-to-device` | `IK_s` | Required; device-bound grant naming the device |
+| `0x000D` | item-key-to-device | `ItemKeyRef{O, V, i, s}` | named device's `DeviceKeyRef` | `arg/S1/hpke/item-key-to-device` | `Encode(inner box)`, kind `0x0012` | Required; device-bound grant naming the device |
+| `0x0012` | item-key-to-device-inner | `ItemKeyRef{O, V, i, s}` | recipient's `UserKeyRef` of generation `m` | `arg/S1/hpke/item-key-to-device-inner` | `IK_s` | That of the outer wrap. Occurs only inside `0x000D`, never in a statement of its own (`GrantMismatch`) |
+
+**A device-bound key is sealed twice** (M4-04). For a recipient `R` and a named device `D`:
+
+```
+inner = HpkeSeal("arg/S1/hpke/item-key-to-device-inner", UEK_m.pk of R,
+                 Encode(WrapAad{WrapContext{0x0012, ItemKeyRef, UserKeyRef of UEK_m}, sealer_key_hash, grant_id}), IK_s)
+outer = HpkeSeal("arg/S1/hpke/item-key-to-device", DK_enc.pk of D,
+                 Encode(WrapAad{WrapContext{0x000D, ItemKeyRef, DeviceKeyRef of D}, sealer_key_hash, grant_id}), Encode(inner))
+```
+
+`inner` is an `HpkeBox` with a 48-byte ciphertext, 117 bytes encoded. `m` is the account-key generation that is current at the head of `R`'s device list that the wrap statement names in `observed_heads` (2.9), so the statement needs no field for it. Each device gets its own inner and outer seal.
+
+**Reason.** The chip opens `DK_enc` seals without a password, so with one seal a program of the same user could have the chip open such a key while Arg is locked. `UEK_m` exists only in the memory of an unlocked Arg. With one seal to `UEK_m` alone, every device of `R`, the Recovery Kit and the designees could open it. Both together need this device and an unlocked Arg. A later generation of `R` opens the inner seal through the chain of account keys (01 section 3.3), so a new generation requires no new wrap.
 
 HPKE is base mode and single-shot, one seal per recipient key (00 section 2.2). `info = EncLabel(label)` and `aad = Encode(WrapAad)`, so a box opens only under its own label and context, inside a statement signed by the device that sealed it and naming the same grant. Base mode does not authenticate the sender (RFC 9180 section 9.8); the carrying statement's signature says who sealed (plan section 3.4, step 4), and `sealer_key_hash` stops another member from re-signing the box as its own.
 
@@ -252,6 +267,7 @@ Rules:
 | `0x0006` | Vault-log head | Heads named, bounded below; RA-3 at pinned state | **Override**, bounded below | First valid revocation ends the grant |
 | `0x0007` open | Vault-log head | Heads named | **Override** | `entry_id` unique (`Duplicate`) |
 | `0x0007` resolve | Vault-log head, at or after `rotation_write` | Pinned state (rule 3) | Default | First valid resolve is final |
+| `0x000D` | Vault-log head; receiver's device-list head | Pinned state (rule 3) of the signer's list, the roster and the vault log | Default | One per `report_id` (3.14) |
 
 **Reason for the overrides.** A wrap only delivers a key; entitlement is checked at the verifier's state and the key is confirmed (R-12, R-18), so a removed signer can deliver only a genuine key it held to a party already entitled (as 01 section 2.7). A revocation only reduces access; under the default rule, removing its signer would revive the grant and rotators would wrap new keys to the revoked party. Queue `open` entries only add work. Grants and resolves keep the default rule: a backdated grant would receive post-rotation keys, and a backdated resolve would hide an exposure.
 
@@ -330,15 +346,15 @@ Preconditions: unlocked, not behind (01 section 3.2, step 12), holding the objec
 1. **Refresh and verify.** Replay the roster of `org_id` (03 section 3.1), the own device list, the vault log (05) and, for a user recipient, the recipient's device list from the anchor the roster binds, at least to the newest head of it named in the roster (03 section 3.7.4). On error, stop.
 2. **Forks.** None recorded for these logs (03 section 3.8); otherwise stop.
 3. **Freshness.** `Fresh(org_id, now)` (03 section 3.7.3); otherwise stop with `Stale`.
-4. **Validate as a verifier would**: C-1 to C-6 and GV-3 to GV-9 at the verified state, reading each named device's shared tier in the grant's organization from verified state (07 section 3.9). A group must be live and not marked `needs_rotation` (`RotationRequired`).
-5. **Tell the user** before signing: the recipient, picked from the verified roster and shown with its fingerprint or its organization-directory name (03 section 3.11); existing covering access (3.1); for fill-only, the plan's text "Stops casual viewing. A technical person can still extract it. Arg will ask you to change this password when you revoke access."; that a vault grant includes history, and that an item grant not re-keyed in step 6 includes the item's earlier versions under the current item key (3.2); recipient device tiers.
+4. **Validate as a verifier would**: C-1 to C-7 and GV-3 to GV-9 at the verified state, reading each named device's shared tier in the grant's organization from verified state (07 section 3.9). A group must be live and not marked `needs_rotation` (`RotationRequired`).
+5. **Tell the user** before signing: the recipient, picked from the verified roster and shown with its fingerprint or its organization-directory name (03 section 3.11); existing covering access (3.1); for fill-only, the plan's text "Stops casual viewing. A technical person can still extract it. Arg will ask you to change this password when you revoke access."; that a vault grant includes history, and that an item grant not re-keyed in step 6 includes the item's earlier versions under the current item key (3.2); recipient device tiers; and for fill-only, that the recipient will be told who sees their fills (3.14). For a Restricted member the dialog proposes fill-only, and only the member's devices of tier A or B if there are any, with no end date (M4-08). That is a proposal and no rule: the sender can choose otherwise.
 6. **Build** the grant: `grant_id = Random(16)`, `revision = 1`, `key_version` per KV-4, observed heads per 2.9. For an item grant, a sender that holds `VK` and may write the item first re-keys it (RO-3), unless the item's current version introduced its current IK serial; `key_version` is then the new serial.
-7. **Re-encrypt.** Unwrap the object key in memory (`VK` through 01 kind `0x0006` for a personal vault; otherwise through `0x0009`, or `0x000A` opened with the group seed from `0x000B`; `IK` through `VK` (05) or through the sender's own `0x000C`). Make one `HpkeSeal` per target with the expected `WrapContext` and the `WrapAad` of 2.4: `0x000C` (item) or `0x0009` (vault) to the recipient's current `UEK_m` at the verified head; `0x000D` to each named `DK_enc`; `0x000A` to the group's current key.
+7. **Re-encrypt.** Unwrap the object key in memory (`VK` through 01 kind `0x0006` for a personal vault; otherwise through `0x0009`, or `0x000A` opened with the group seed from `0x000B`; `IK` through `VK` (05) or through the sender's own `0x000C`). Make one `HpkeSeal` per target with the expected `WrapContext` and the `WrapAad` of 2.4: `0x000C` (item) or `0x0009` (vault) to the recipient's current `UEK_m` at the verified head; `0x000D` for each named device, with both seals of 2.4; `0x000A` to the group's current key.
 8. **Sign and embed** the grant (00 section 7.3). Self-check it: 00 section 7.4 steps 1 to 10 and R-1 to R-8 except R-4 (recipient identity) and GV-10; on failure, upload nothing. Embed it in the vault log by `access_change` (05) and wait for that entry to commit.
 9. **Sign the wraps** with `grant_id` set, naming a vault-log head at or after the embedding entry, and self-check each: R-9 to R-14 except R-13 (recipient identity). On failure, upload nothing.
 10. **Submit** the wraps. Zeroize the object key (01 section 3.10).
 
-**Organization directory vault** (03 section 3.11). Its creator is its root holder (2.10; 06 section 3.2). Devices of its Managers MUST keep these user grants of vault scope, not device-bound, embedded as in 3.1: view, `reshare = false`, for every active member; edit, `reshare = true`, for every Organizer (family) and every Owner and Admin (business), which makes them Managers (GA-3 allows it). The device that completes a join (03 section 3.9.4, step 5) issues the joiner's view grant; a role change that adds or removes one of those roles is followed by an edit grant or its revocation (3.10). Directory access gives names only, never authority.
+**Organization directory vault** (03 section 3.11). Its creator is its root holder (2.10; 06 section 3.2). Devices of its Managers MUST keep these user grants of vault scope, not device-bound, embedded as in 3.1: view, `reshare = false`, for every active member; edit, `reshare = true`, for every Organizer (family) and every Owner and Admin (business), which makes them Managers (GA-3 allows it). The device that completes a join (03 section 3.9.4, step 6) issues the joiner's view grant; a role change that adds or removes one of those roles is followed by an edit grant or its revocation (3.10). Directory access gives names only, never authority.
 
 ### 3.4 Sharing: server
 
@@ -353,7 +369,7 @@ Checks run in this order. The first failure rejects the statement; nothing is st
 | Step | Check | On failure |
 |---|---|---|
 | R-1 | 00 section 7.4 steps 1–8, resolving the signer from the verifier's own copy of the signer's device list, replayed from the roster's anchor (03 section 3.10) | 00 codes; `Pending`: fetch, retry |
-| R-2 | Strict payload decode; C-1 to C-6 | `Malformed`, `InvalidGrant` |
+| R-2 | Strict payload decode; C-1 to C-7 | `Malformed`, `InvalidGrant` |
 | R-3 | The roster of `org_id` is pinned and not forked; this user is an active member | `Fork`, `Unauthorized` |
 | R-4 | A user recipient's `user_id` and `anchor` are this user's; or this user is a current member of the recipient group | `WrongRecipient` |
 | R-5 | `grant_id` not revoked. `revision` exceeds the highest accepted (equal, same hash: harmless; equal, other hash: `GrantConflict`; lower: ignored). For `revision > 1`, unchangeable fields equal and `key_version` not lower | `Revoked`, `GrantConflict`, `InvalidGrant`, `RolledBack` |
@@ -366,14 +382,14 @@ Checks run in this order. The first failure rejects the statement; nothing is st
 | Step | Check | On failure |
 |---|---|---|
 | R-9 | 00 section 7.4 steps 1–8; authorization per 2.9 (signing device active at the named device-list head; signer an active member at the named roster head). A wrap to this user's `UEK` that names a head of this user's own device list older than a pinned head holding a committed `remove_device` is kept as evidence and alerted (03 section 3.7.4, third sender check) | 00 codes |
-| R-10 | 01 section 2.5 checks 1 and 2: kind in `0x0009`–`0x000D` and expected; `box_type = 0x0002`; 48-byte ciphertext | `UnknownType`, `Malformed` |
+| R-10 | 01 section 2.5 checks 1 and 2: kind in `0x0009`–`0x000D` and expected; `box_type = 0x0002`; 48-byte ciphertext, or 133 bytes for `0x000D` | `UnknownType`, `Malformed` |
 | R-11 | **Entitlement**, at pinned state. Grant-link rule. Kinds `0x0009`, `0x000A`, `0x000C`, `0x000D`: the grant is accepted, live and embedded at or before the vault-log head the wrap names (GV-10), and kind, grant and wrapped object match the table below. Kind `0x000B`: a live group and a recipient who was a member while that version was current | `GrantMismatch`, `Revoked`, `Expired`, `Unauthorized`, `Pending` |
 | R-12 | **Version** (3.2): the source names `w`; `w ≥` the grant's `key_version`; current or history | `Pending`, `GrantMismatch` |
-| R-13 | **Expected context** equals the carried one (01 section 2.3, rule 2): this user and an own `UEK_m` generation; this device's id and `DK_enc` hash, named by the grant; or the group key from the pinned roster | `WrongRecipient` |
+| R-13 | **Expected context** equals the carried one (01 section 2.3, rule 2): this user and an own `UEK_m` generation; this device's id and `DK_enc` hash, named by the grant; or the group key from the pinned roster. For `0x000D` the expected context of the inner seal is built here too, with this user's `UEK_m` at the device-list head that `W` names | `WrongRecipient` |
 | R-14 | Commit `W` | — |
 | R-15 | **Eligibility gate** (client rule). If the grant is fill-only or device-bound, or the vault has a `min_tier`, this device's own local tier (07 section 2.2, rule 3) is A or B (or C under `0x0103`) and at least `min_tier` | `TierNotEligible`: keep, do not open |
-| R-16 | **Open** with `aad = Encode(WrapAad{expected context, W.signer_key_hash, W.grant_id})` (2.4), using `UEK_m` (walking the chain, 01 section 3.3), the group private key derived from its seed, or, for `0x000D`, `HpkeOpen` whose key agreement with `DK_enc` runs inside the chip (00 section 2.3, item 4; 07) | `DecryptFailed`; report `integrity` (00 section 10.3) |
-| R-17 | Plaintext is exactly 32 bytes | `Malformed` |
+| R-16 | **Open** with `aad = Encode(WrapAad{expected context, W.signer_key_hash, W.grant_id})` (2.4), using `UEK_m` (walking the chain, 01 section 3.3), the group private key derived from its seed, or, for `0x000D`, `HpkeOpen` whose key agreement with `DK_enc` runs inside the chip (00 section 2.3, item 4; 07), and then the inner box with `UEK_m` | `DecryptFailed`; report `integrity` (00 section 10.3) |
+| R-17 | Plaintext is exactly 32 bytes. For `0x000D`, the plaintext of the outer seal decodes strictly as an `HpkeBox` with a 48-byte ciphertext, and that of the inner seal is exactly 32 bytes | `Malformed` |
 | R-18 | **Key confirmation.** Seed: 2.6, rule 3 (`KeyMismatch`). `IK`: its serial's `ik_commit` (05 section 2.5, rule 2; `ItemKeyMismatch`). `VK`: that version's `vk_commit` (`VaultKeyMismatch`) | Zeroize, keep evidence, alert |
 | R-19 | Keep the key only in the protected cache (05); apply the effective permission and, for fill-only, 3.7 | — |
 
@@ -390,13 +406,13 @@ Kinds and grants for R-11:
 
 | | All-devices user grant | Device-bound grant |
 |---|---|---|
-| Sealed to | Recipient's `UEK_m` (`0x0009`, `0x000C`) | Each named device's `DK_enc` (`0x000D`) |
-| Who can open | Every present and future device of the recipient; through `AK`, the Recovery Kit holder and recovery designees (01 sections 3.7, 3.8) | Only a named device's chip |
+| Sealed to | Recipient's `UEK_m` (`0x0009`, `0x000C`) | The recipient's `UEK_m`, and around that each named device's `DK_enc` (`0x000D`, 2.4) |
+| Who can open | Every present and future device of the recipient; through `AK`, the Recovery Kit holder and recovery designees (01 sections 3.7, 3.8) | Only a named device's chip, and only while Arg is unlocked there |
 | Scope; tier | Item or vault; any tier policy allows | Item only; A or B, C only under `0x0103` |
 | New recipient device | Opens it through the account key | Needs approval by a user who may re-issue the grant, and a new wrap |
 | Restored by recovery | Yes | No (plan section 3.6) |
 
-- **DB-1.** A client MUST NOT seal a key under a device-bound grant to a `UEK`, group key or Recovery Kit key; R-11 rejects such wraps. **Reason:** `UEK_m` derives from `AK_m` (01 KD-3), which every device of the recipient, present or future, the Recovery Kit and each designee can obtain. `DK_enc` never leaves a tier A or B chip, so copied files or a recovered account cannot open a `0x000D` wrap (plan, Requirement 4).
+- **DB-1.** A client MUST NOT seal a key under a device-bound grant to a `UEK` without the seal to the device around it, nor to a group key or Recovery Kit key; R-11 rejects such wraps. **Reason:** `UEK_m` derives from `AK_m` (01 KD-3), which every device of the recipient, present or future, the Recovery Kit and each designee can obtain. `DK_enc` never leaves a tier A or B chip, so copied files or a recovered account cannot open a `0x000D` wrap (plan, Requirement 4). The sender makes both seals in memory and never stores or sends the inner box alone.
 - **DB-2.** The binding is verified only at tier A; at tier B it rests on the recipient client's claim (plan section 2, residual risk 5).
 
 **When the recipient adds a device** (plan section 3.4, step 7):
@@ -413,11 +429,11 @@ Kinds and grants for R-11:
 
 **Client rules**, on a device whose effective permission for the item is `fill_only`:
 
-- **FO-1.** The core MUST NOT pass the item's secret fields (those 05 marks secret; at least password, TOTP seed, passkey private key and hidden custom fields) to the UI, clipboard, CLI, export, printout, log, crash report, or any IPC except the fill channel to the extension (08 section 3.7). No core command returns them (plan section 2, STRIDE).
+- **FO-1.** The core MUST NOT pass the item's secret fields (those 05 marks secret; at least password, TOTP seed, passkey private key and hidden custom fields) to the UI, clipboard, CLI, export, printout, log, crash report, or any IPC except the fill channel to the extension (08 section 3.7). No core command returns them (plan section 2, STRIDE). The title, the user name and the addresses are not secret fields: the recipient may see them and copy the user name (M4-12).
 - **FO-2.** Fill only where the item's own rules match the page's address (08 section 3.6), over HTTPS, after a user gesture (plan section 7). The recipient cannot widen these rules; only rules written by an edit holder apply.
 - **FO-3.** Fill the current TOTP code; MUST NOT display or copy the seed; SHOULD NOT display the code.
 - **FO-4.** No reveal, export or history view of secret fields. Re-share is impossible (C-3).
-- **FO-5.** Record every fill as a client-reported event (3.14).
+- **FO-5.** Report every fill to those whom 3.14 names, and tell the recipient so.
 - **FO-6.** On tier C, open fill-only wraps only under `0x0103` (R-15).
 - **FO-7.** When access ends, zeroize `IK` and drop cached secret plaintext.
 
@@ -514,7 +530,11 @@ Grants follow the default stale-signer rule (2.9).
 
 1. **Device removal** (06). Before or with the `remove_device` for device `D` of user `U`, a remaining device of `U` MUST re-issue, as revision `k+1` signed by itself, every live grant whose newest revision `D` signed, and every resolve `D` signed, and MUST re-sign every revocation `D` signed that is not yet embedded in a vault log (2.9). Re-issued revisions and re-signed revocations are embedded (3.1). Wraps by `D` stay valid (override). If the organization is not `Fresh`, 03 section 3.7.4 refuses the re-issue; the removal then goes first and the device re-issues once the organization is `Fresh`. Until then those grants are not live, which fails safe (as item 2; 06 section 3.5, step 0).
 2. **Recovery reset.** The recovering device re-signs the revocations that item 1 lists before it appends the fences of 05 section 3.15, and re-issues the grants and resolves afterwards; until then those grants are not live, which fails safe. The wait is not an end-of-access event (3.11): the recipient already held the keys, and nothing new is wrapped to such a grant meanwhile (RO-5). A grant never re-issued is handled under item 3.
-3. **Loss of authority** (the signer leaves, loses a role, or its authority grant ends), including offboarding and demotion (06): the device making the change SHOULD re-issue grants that should survive, if authorized. The leaver's revocations not yet embedded MUST be re-signed, by that device if 3.10 allows it, otherwise by a device of a Manager of the vault. The grants not re-issued get no further versions (RO-5). For each, a device of a Manager that handles the event MUST sign and embed a revocation (reason `0x0004` or `0x0006`), which records the end (RO-2) and is the `cause_ref` of its queue entries (open question 4).
+3. **Loss of authority** (the signer leaves, loses a role, or its authority grant ends), including offboarding and demotion (06). The leaver's revocations not yet embedded MUST be re-signed, by the device making the change if 3.10 allows it, otherwise by a device of a Manager of the vault. What becomes of the grants that the leaver signed depends on the vault (M4-07):
+   - **Organization vault: a Manager takes them over.** The vault belongs to the organization, and the others keep what they use. A device of a Manager MUST re-issue each of these grants as revision `k+1`, signed by itself, if it was live just before the leaver lost the authority, its recipient is still an active member, and this Manager may issue it (GA-1 to GA-3, GV-8). The device that makes the change does so first, before it appends the removal, if its user is such a Manager; otherwise the first device of a Manager that verifies the change does it. It asks nobody, but the history and a notice say who took over what. Until then these grants are not live, which fails safe (as item 2).
+   - **The leaver's personal vault: they end.** The leaver keeps their vault, and nobody else has a right to it. The next device of the leaver that is online treats them as ended (3.11).
+   - **Everything else** gets no further versions (RO-5). For each such grant, a device of a Manager that handles the event MUST sign and embed a revocation (reason `0x0004` or `0x0006`), which records the end (RO-2) and is the `cause_ref` of its queue entries.
+4. **A vault without a Manager.** If the leaver was the only one, an Organizer (family) or Owner (business) appoints a new Manager under GA-4. Any member whose device can open the current `VK` then seals it to the new Manager: R-11 asks for the entitlement of the receiver, not of the one who seals. If nobody else can open the vault, it is lost to the organization. The client MUST say so before the removal, and name the vault.
 
 ### 3.14 Audit events
 
@@ -526,9 +546,36 @@ The audit-log format is out of scope (00 section 1.2). Events and plan section 6
 | Rotation entry opened or resolved | The statement | Actor-signed; "changed at the site" is client-reported |
 | Wrap delivered to a device; wrap deleted; delivery refused (tier, version, expiry); grant reached `expires_at` | Server records (`CiphertextHash`, device, time) | Server-observed |
 | Device-bound extension requested | Transport request | Server-observed; content unauthenticated |
-| Item filled, revealed or copied; fill-only wrap opened | Client report | Client-reported, advisory |
+| Fill-only item filled | Fill report (below) | Client-reported, advisory |
 
-**Who receives client-reported events.** Client-reported events on an item go to the Managers of its vault and, for an organization vault of a business, to the audit log that Auditors read (plan section 6). A family Organizer or a business Admin receives none by role alone. Events on a personal-vault item shared with no one never leave the device.
+**Fill reports** (M4-06). A device reports fills only of items for which its user's effective permission is `fill_only`. Nothing is reported for view or edit: those people know the password anyway, and a report would only be surveillance. Nothing else about the use of an item is ever reported.
+
+*Who receives one.* For a grant of item scope, the signer of its newest revision. For a grant of vault scope, each Manager of the vault. A family Organizer or a business Admin receives none by role alone. For businesses, M6 adds the audit log that Auditors read (plan section 6).
+
+```
+struct { Id item_id; Id grant_id; u32 fills; Timestamp first; Timestamp last; } FillRecord;   // fills ≥ 1
+
+struct {                                   // payload of statement type 0x000D
+    Id                    vault_id;
+    Id                    to_user_id;      // the receiver for whom this copy is
+    list<FillRecord; 16>  records;         // 1 to 16, at most one for each item
+} FillReport;
+
+struct { UserKeyRef to; Id org_id; Id report_id; } FillReportContext;   // report_id = Random(16)
+
+plaintext = u32(len(S)) || S || zeros, 2,048 bytes in all, with S = Encode(SignedStatement)
+box       = HpkeSeal("arg/S1/hpke/fill-report", UEK_m.pk of the receiver, Encode(FillReportContext), plaintext)
+```
+
+*Sending.* After the first fill that is not reported yet, the device waits for a random time between 10 and 60 minutes, and then sends one report for each (vault, receiver), when it is online and unlocked. It sends at most once an hour for each organization; what does not fit in 16 records waits for the next time. It keeps unsent records in the local cache, for at most 30 days. It never sends at the moment of a fill.
+
+*Server.* It stores `FillReportContext` and the box, forwards them only to devices of `to`, and deletes them when each of these has fetched them, after 30 days, and when either person leaves or is deleted. It accepts at most 48 a day from a device for each organization and receiver.
+
+*Receiver.* It opens the box, requires zero padding and a strict decode (`Malformed`), and checks the statement: 00 section 7.4, steps 1 to 6; the signer is an active member; `to_user_id` is this user; each `grant_id` is a fill-only grant embedded in `vault_id` that covers the signer and the item, and this user is one of its receivers as above (`GrantMismatch`). Failures are dropped and shown to nobody. It shows a report as what the other person's Arg says. A missing report proves nothing, because a modified client sends none. It keeps reports for 30 days.
+
+*The recipient is told,* when the login arrives and wherever it is shown, for example: "Sam sees when you fill this login."
+
+**Reason.** The seal keeps items and times from the server, the fixed size keeps their number from it, and the delay keeps the moment of a fill from it. The signature inside keeps the server from inventing a report, for example about a child. The server still sees that a device used some fill-only login within the last hours, and who is told (05 section 5.3).
 
 ## 4. Server-side rules
 
@@ -552,6 +599,7 @@ The server stores the exact bytes of grants and all revisions, revocations, wrap
 - **SD-5.** On storing a revocation, delete every wrap naming `grant_id`; SHOULD also stop delivering wraps of grants it finds no longer live.
 - **SD-6.** On device removal, delete wraps to the device (01 S-4); on member removal, every wrap to the member's `UEK`s and devices.
 - **SD-7.** Record each delivery as server-observed evidence. Deliver queue entries to the assignee, the Managers and business Owners, Admins and Auditors; reminders carry no secrets.
+- **SD-8.** Fill reports go only to devices of the receiver named in their context, within the limits of 3.14.
 
 ### 4.4 Never relied on
 
@@ -584,11 +632,12 @@ Confidentiality of any key; authenticity of grants, wraps, revocations or queue 
 | Member with re-share | Bounded by GA-2 (no escalation, depth ≤ 3); every grant signed and visible |
 | Malicious admin | Revokes within RA-5; can add itself to groups, visibly; never holds the seed of a group it is not a member of (3.9); appoints a Manager only under GA-4, once no Manager remains, visibly |
 | Thief with a removed device | Cannot grant; until the vault log names the removal, can sign revocations of older grants, a visible denial of service (2.9) |
-| Malware on a recipient device | While Arg is unlocked, uses every key the device holds. While Arg is locked, it can still have the chip open `0x000D` wraps it obtains, for example from server data (4.4), because `DK_enc` needs no password (02 section 3.12; open question 11). Rotation protects only later versions |
+| Malware on a recipient device | While Arg is unlocked, uses every key the device holds. While Arg is locked, it can have the chip open the outer seal of a `0x000D` wrap, because `DK_enc` needs no password (02 section 3.12), and finds a box sealed to a key that is not there (2.4). Rotation protects only later versions |
+| Member who watches | Learns of fills only through fill-only grants they signed or vaults they manage, and the person who fills is told (3.14) |
 
 ### 5.3 Residual risks
 
-Beyond 5.1 and 5.2: fill-only can be bypassed (plan section 2, residual risk 2) and its remedy, the queue, depends on people rotating; rotation waits for a device of a Manager (RO-1); a leaver's grants end unless re-issued (3.13); expiry rests on the server and later rotation; device-bound grants open without the password under same-user malware until open question 11 is decided.
+Beyond 5.1 and 5.2: fill-only can be bypassed (plan section 2, residual risk 2) and its remedy, the queue, depends on people rotating; rotation waits for a device of a Manager (RO-1); a leaver's grants in shared vaults are not live until a Manager's device has taken them over (3.13); expiry rests on the server and later rotation; a recipient with a modified client sends no fill reports, or false ones about themselves (3.14).
 
 ### 5.4 Where this file composes primitives
 
@@ -598,6 +647,8 @@ These are external-review targets (00 section 2.3):
 2. **Group keys** from a seed through DHKEM DeriveKeyPair, confirmed against the roster (2.6).
 3. **Delegation chains** (GA-2), the root grant and succession (2.10, GA-4), and their cascade.
 4. **Mixed authorization times**: wraps and revocations judged at named heads, revocations bounded by the vault-log fence, grants at pinned state and by embedding (2.9, 3.1).
+5. **The nested seal** of device-bound keys: HPKE to a chip key around HPKE to an account key, both contexts naming the same item key, sealer and grant (2.4).
+6. **Sign, then seal** in fill reports: the signed payload names its receiver, so a receiver cannot pass it on as if it had been meant for somebody else (3.14).
 
 ## 6. Labels, errors, vectors, dependencies and open questions
 
@@ -609,18 +660,21 @@ These are external-review targets (00 section 2.3):
 | `arg/S1/hpke/vault-key-to-group` | hpke | kind `0x000A` | `VK` to a group key | Assigned |
 | `arg/S1/hpke/group-key-to-user` | hpke | kind `0x000B` | Group seed to a `UEK` | Assigned |
 | `arg/S1/hpke/item-key-to-user` | hpke | kind `0x000C` | `IK` to a `UEK` | Assigned |
-| `arg/S1/hpke/item-key-to-device` | hpke | kind `0x000D` | `IK` to a `DK_enc` | Assigned |
+| `arg/S1/hpke/item-key-to-device` | hpke | kind `0x000D` | The inner box to a `DK_enc` | Assigned |
+| `arg/S1/hpke/item-key-to-device-inner` | hpke | `WrapAad`, kind `0x0012` | `IK` to the recipient's `UEK`, inside `0x000D` | Assigned |
+| `arg/S1/hpke/fill-report` | hpke | `FillReportContext` | A fill report to a receiver's `UEK` (3.14) | Assigned |
+| `arg/S1/sig/fill-report` | sig | `StatementTBS` | Type `0x000D` | Assigned |
 | `arg/S1/kdf/group` | kdf (`DeriveP256`) | `GroupKeyId` | Group key pair from its seed | Assigned (00) |
 | `arg/S1/sig/key-wrap`, `arg/S1/sig/grant`, `arg/S1/sig/grant-revocation`, `arg/S1/sig/rotation-queue-entry` | sig | `StatementTBS` | Types `0x0004`–`0x0007` | Assigned |
 | `arg/S1/hash/statement`, `arg/S1/hash/public-key`, `arg/S1/hash/ciphertext` | hash | 00 | Ids, key hashes, delivery records | Assigned (00) |
 
-Labels requested: none; every label above is in 00 section 6.2. Foreseen in 00 section 6.2, not used in v0.1: `arg/S1/hpke/vault-key-to-device` (open question 1) and `arg/S1/hpke/item-key-to-device-inner` (open question 11, option a).
+Labels requested: none; every label above is in 00 section 6.2. Foreseen in 00 section 6.2, not used in v0.1: `arg/S1/hpke/vault-key-to-device` (open question 1).
 
 ### 6.2 Error codes added
 
 | Code | Meaning |
 |---|---|
-| `InvalidGrant` | A grant breaks C-1 to C-6 or GV-9, or a revision changes an unchangeable field |
+| `InvalidGrant` | A grant breaks C-1 to C-7 or GV-9, or a revision changes an unchangeable field |
 | `GrantMismatch` | A wrap does not fit its grant (kind, scope, object, device, version), or a device-bound grant covers no active device |
 | `GrantConflict` | Two different valid statements share one (`grant_id`, `revision`) |
 | `Revoked` | The grant has an accepted revocation |
@@ -632,9 +686,9 @@ Labels requested: none; every label above is in 00 section 6.2. Foreseen in 00 s
 
 In `docs/spec/vectors/04-sharing/` (00 section 11), each with the negatives of 00 section 11, rule 6:
 
-1. `grant-encoding.json`: every scope, recipient and device-bound combination; C-1 to C-6 failures.
+1. `grant-encoding.json`: every scope, recipient and device-bound combination; C-1 to C-7 failures.
 2. `grant-validation.json`: delegation depths 1–3 and 4 (rejected); a depth-2 delegated grant verified by its recipient; escalation; authority without re-share; External policies; flagged vault; tier C device; self-grant; supersession; `GrantConflict`; `Revoked`; a grant not yet embedded (`Pending`); the root grant live, and not live after its holder's demotion; a `0x0005` reusing `root_grant_id` (rejected); GA-4 succession with no Manager left, and refused while one remains.
-3. One file per kind `0x0009`–`0x000D`, from stated keys and `ikmE`; negatives: each context field changed, labels swapped, kind not matching the grant, `0x0009` under an item grant, `0x000C` under a vault grant, version below `key_version`, a box re-signed by another device, a box carried under another `grant_id`, 47- and 49-byte ciphertexts. `0x0009` includes the creator's seal under `root_grant_id`.
+3. One file per kind `0x0009`–`0x000D`, from stated keys and `ikmE`; negatives: each context field changed, labels swapped, kind not matching the grant, `0x0009` under an item grant, `0x000C` under a vault grant, version below `key_version`, a box re-signed by another device, a box carried under another `grant_id`, 47- and 49-byte ciphertexts. `0x0009` includes the creator's seal under `root_grant_id`. `0x000D` adds both layers with their `ikmE`; negatives: labels of the layers swapped, an inner box for another generation than the named head's, an inner box for another user, `IK` directly in the outer seal (the form until v0.12), a 48-byte outer ciphertext, kind `0x0012` in a statement of its own.
 4. `group-key-derive.json`: versions 1 and 2; a `KeyMismatch` case.
 5. `key-version.json`: wraps classified current, history, `Pending`, `RolledBack`.
 6. `revocation.json`: RA-1 to RA-5; a removed device naming an older head; a revocation naming heads older than its grant's (rejected); a demoted Admin's revocation embedded after the fence (default rule); the root grant revoked; a revision after revocation (rejected).
@@ -667,11 +721,13 @@ struct {
 } RecipientCheckState;
 ```
 
+10. `fill-report.json`: one record and 16; negatives: another receiver's copy, a grant that is not fill-only, a signer whom the grant does not cover, non-zero padding, 17 records, two records for one item.
+
 ### 6.4 Dependencies on other sections
 
 | Id | On | Assumption |
 |---|---|---|
-| DEP-1 | 01 | Key refs, `WrapContext`, `KeyWrapBody` as in 01 sections 2.3–2.5; 04 adds key class `0x0011` and kinds `0x0009`–`0x000D` (Ct 48), whose HPKE aad is 04's `WrapAad` (01 section 2.4 lets owners define these contexts) |
+| DEP-1 | 01 | Key refs, `WrapContext`, `KeyWrapBody` as in 01 sections 2.3–2.5; 04 adds key class `0x0011` and kinds `0x0009`–`0x000D` and `0x0012` (Ct 48, and 133 for `0x000D`), whose HPKE aad is 04's `WrapAad` (01 section 2.4 lets owners define these contexts) |
 | DEP-2 | 01 | Exposure rotations (01 section 3.6) reach 04 as end-of-access events |
 | DEP-3 | 03 | Member anchors, roles, groups with `GroupKey`, `needs_rotation`, `Fresh`, 3.7.4 and org-eligibility as defined there; `remove_device` reasons 2 and 3 mean lost and compromised; only a device of a group member puts a key in a roster entry (`group_key_set`, or an admin's entry when the admin is a member); External members never belong to groups |
 | DEP-4 | 05 | Vault state gives organization or personal, the owner (personal) or the genesis signer and `root_grant_id` (organization, 2.10), and the current vault-key version; 05's `manage` is 04's Manager |
@@ -687,21 +743,19 @@ struct {
 ### 6.5 Open questions
 
 1. *Decided 2026-12-09 (P-08 (a): an explicit v0.1 cut; the Foreseen label can lift it later.)* **Vault-scope device binding.** The plan requires device-bound grants for flagged vaults, but no `vault-key-to-device` wrap kind exists in v0.1, so v0.1 shares them item by item. The label `arg/S1/hpke/vault-key-to-device`, Foreseen in 00 section 6.2, with a new wrap kind would lift this.
-2. **Item-scope grants** make every recipient replay the vault log (GV-10) and see its metadata; item-scope edit also writes into it (DEP-6, DEP-8). Alternative: drop item-scope edit from v0.1.
+2. *Decided 2027-01-01 (M4-03): no edit for a single item (C-7).* **Item-scope grants** make every recipient replay the vault log (GV-10) and see its metadata. That stays so for view and fill-only.
 3. *Resolved:* only a device of a group member draws a group seed (3.9).
-4. **Leaver's grants end** unless re-issued (3.13); plan section 6 (offboarding, step 5) says shared items survive. Product decision.
+4. *Decided 2027-01-01 (M4-07): in shared vaults a Manager takes them over; grants on the leaver's own vault end (3.13, items 3 and 4).* **Leaver's grants.**
 5. **Revocation override** (2.9): until the vault log names a removal or demotion, a removed device or demoted admin can still revoke grants that predate it.
 6. *Resolved:* every grant and revocation is embedded in the vault log by `access_change` (3.1); grants stay statements outside the log.
 7. **Policy size.** `set<VaultRequirement; 40>` caps vault requirements at 40; 03's 1,024-byte `PolicyValue` would allow 53.
 8. *Resolved:* `WrapAad` binds the sealer's key hash and the grant (2.4).
 9. *Decided 2026-12-09 (P-08 (a): defaults D-17, D-18 and D-19.)* **Defaults for sign-off:** depth 3; External lifetime 30 days; due period 7 days; queue entries on every expiry; no re-share for Restricted members.
 10. **"Hash of the sealed key"** (plan section 3.4, step 4) is met by signing the box itself (2.5).
-11. **Decision for the user: device-bound grants without the password** (THREAT_MODEL section 11, item 2; T-END-02; RR-13). Kind `0x000D` seals `IK` to `DK_enc` alone, and `DK_enc` has no password factor (02 section 3.12). Same-user malware that obtains a `0x000D` wrap and the item blob, for example from server data, opens it while Arg is locked, which is more than plan "Hard limits" allows. Every other device path also needs `AK`. Options:
+11. *Decided 2027-01-01 (M4-04: option (a), 2.4).* **Device-bound grants without the password** (THREAT_MODEL section 11, item 2; T-END-02). As it stood until v0.12: Kind `0x000D` seals `IK` to `DK_enc` alone, and `DK_enc` has no password factor (02 section 3.12). Same-user malware that obtains a `0x000D` wrap and the item blob, for example from server data, opens it while Arg is locked, which is more than plan "Hard limits" allows. Every other device path also needs `AK`. Options:
     - (a) *Nested seal (recommended).* The `0x000D` plaintext becomes `Encode(HpkeBox)` of an inner `HpkeSeal` to the recipient's `UEK_m`, under a new label `arg/S1/hpke/item-key-to-device-inner` with its own wrap kind and `WrapContext` naming the `UserKeyRef`. Ct grows from 48 to 133 bytes, so 01 section 2.5's `HpkeBox` bound (92) must rise; R-10, R-13, R-16, R-17 and DB-1 ("never to a UEK alone") change. Plan section 3.1's "never to a UEK" line must be amended.
     - (b) A separate chip key for device-bound grants, gated by a password-derived authorization value (TPM) or an access control (Secure Enclave), which 07 would specify (07 section 6.4, questions 9 and 11).
     - (c) Accept the risk and reword plan "Hard limits" and "Opening a vault takes three things" for device-bound items.
-
-    Until decided, the `0x000D` format is not final.
 
 ### 6.6 References
 

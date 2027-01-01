@@ -8,12 +8,12 @@ use crate::codec::{Decode, Encode, Reader};
 use crate::envelope::{
     Checked, Expectation, HeadRef, SignedStatement, VerifiedState, authenticate,
 };
-use crate::keys::AccountKeyGeneration;
+use crate::keys::{AccountKeyGeneration, AccountKeyWraps};
 use crate::platform::ActivationRecord;
 use crate::registry::{KeyStorage, KeyUsage, LogKind, StatementType};
 use crate::types::{Bytes, Hash, Id, PublicKey, Signature, Text};
 
-/// Largest `DeviceRecord.attestation`, an encoded `AttestationEvidence` (07).
+/// Largest encoded `AttestationEvidence` (07).
 pub const ATTESTATION_MAX: u32 = 32_768;
 /// Largest `device_activation.activation`, an encoded `ActivationRecord` of 170 bytes (07
 /// sections 2.5, 3.17).
@@ -34,11 +34,22 @@ arg_struct! {
         pub enc_pk: PublicKey,
         /// Code field: `KeyStorage` (07 section 2.1).
         pub key_storage: KeyStorage,
-        /// `Encode(AttestationEvidence)` (07); zero length if none.
-        pub attestation: Bytes<ATTESTATION_MAX>,
+        /// [`evidence_hash`] of the device's `AttestationEvidence` (07); absent if none.
+        pub attestation_hash: Option<Hash>,
         /// Over [`KeyPossessionTBS`], purpose `0x0001`.
         pub possession: Signature,
     }
+}
+
+/// `EvidenceHash(e) = LH("arg/S1/hash/attestation-evidence", e)` over an encoded
+/// `AttestationEvidence` (07 section 2.3), or `None` for zero bytes, which mean "no evidence".
+pub fn evidence_hash(evidence: &[u8]) -> Option<Hash> {
+    (!evidence.is_empty()).then(|| {
+        Hash(arg_crypto::hash::lh(
+            arg_crypto::reg::HASH_ATTESTATION_EVIDENCE,
+            evidence,
+        ))
+    })
 }
 
 arg_struct! {
@@ -215,7 +226,76 @@ pub enum DeviceListPayload {
     },
 }
 
+arg_struct! {
+    /// `Detached` (03 section 2.2): what a device-list entry names by hash, sent beside it. An
+    /// entry brings at most one generation and one device. The server keeps these apart from
+    /// the entries and erases them with the account (03 section 4.1).
+    pub struct Detached {
+        /// Present iff the entry carries an [`AccountKeyGeneration`].
+        pub wraps: Option<AccountKeyWraps>,
+        /// `Encode(AttestationEvidence)` (07). Present iff the entry's [`DeviceRecord`] has an
+        /// `attestation_hash`.
+        pub evidence: Option<Bytes<ATTESTATION_MAX>>,
+    }
+}
+
+impl Detached {
+    /// The wraps of a generation, without evidence.
+    pub fn wraps(w: AccountKeyWraps) -> Self {
+        Self {
+            wraps: Some(w),
+            evidence: None,
+        }
+    }
+
+    /// Nothing beside the entry.
+    pub fn none() -> Self {
+        Self {
+            wraps: None,
+            evidence: None,
+        }
+    }
+}
+
 impl DeviceListPayload {
+    /// The generation this entry brings.
+    pub const fn record(&self) -> Option<&AccountKeyGeneration> {
+        match self {
+            Self::Genesis { record, .. }
+            | Self::AccountKeyGeneration { record }
+            | Self::ReplaceRecoveryKit { record, .. }
+            | Self::RecoveryReset { record, .. } => Some(record),
+            _ => None,
+        }
+    }
+
+    /// The device this entry brings.
+    pub const fn device(&self) -> Option<&DeviceRecord> {
+        match self {
+            Self::Genesis { first_device, .. } => Some(first_device),
+            Self::AddDevice { device } | Self::RecoveryReset { device, .. } => Some(device),
+            _ => None,
+        }
+    }
+
+    /// Whether `d` is exactly what this entry names: each part present iff it is named
+    /// (`Malformed`), the wraps by [`AccountKeyWraps::check`], the evidence by its hash
+    /// (`HashMismatch`).
+    pub fn check_detached(&self, d: &Detached) -> Result<(), Error> {
+        match (self.record(), &d.wraps) {
+            (Some(r), Some(w)) => w.check(r)?,
+            (None, None) => {}
+            _ => return Err(Error::Malformed),
+        }
+        let named = self.device().and_then(|d| d.attestation_hash);
+        match (named, &d.evidence) {
+            (Some(h), Some(e)) if evidence_hash(e) == Some(h) => Ok(()),
+            (Some(_), Some(_)) => Err(Error::HashMismatch),
+            (None, None) => Ok(()),
+            _ => Err(Error::Malformed),
+        }
+    }
+
     /// The entry type of this case.
     pub const fn entry_type(&self) -> DeviceListEntryType {
         match self {
@@ -627,7 +707,7 @@ pub fn check_genesis(tbs: &crate::envelope::StatementTbs, user_id: &Id) -> Resul
     if record.generation.get() != 1 {
         return Err(Error::GenerationOutOfOrder);
     }
-    if record.previous_wrap.is_some() || record.recovery_wrap.ciphertext.len() != 48 {
+    if record.previous_wrap_hash.is_some() {
         return Err(Error::Malformed);
     }
     // V-4 runs before 03's reason table, so a registered reason other than sign_up is V-4's
@@ -944,10 +1024,7 @@ impl DeviceList {
         {
             return Err(Error::Duplicate);
         }
-        let Some(prev) = &r.previous_wrap else {
-            return Err(Error::Malformed);
-        };
-        if prev.ciphertext.len() != 48 || r.recovery_wrap.ciphertext.len() != 48 {
+        if r.previous_wrap_hash.is_none() {
             return Err(Error::Malformed);
         }
         if r.reason == crate::keys::RotationReason::SignUp {

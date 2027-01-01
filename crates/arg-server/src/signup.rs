@@ -196,26 +196,21 @@ pub(crate) async fn commit(State(st): State<AppState>, a: Authed) -> Result<Resp
         .execute(&mut *tx)
         .await
         .map_err(dup)?;
-    for (c, bytes, kind) in [
-        (&g, &genesis, LogKind::DeviceList),
-        (&v, &vault, LogKind::VaultLog),
-    ] {
-        let ch = c.statement.tbs.chain.as_ref().expect("checked");
-        db::insert_entry(
-            &mut tx,
-            &NewEntry {
-                kind: kind.code(),
-                log: &ch.log_id,
-                seq: ch.seq,
-                entry_hash: c.statement_hash.0,
-                signer: c.statement.tbs.signer_key_hash.0,
-                counter: c.statement.tbs.signer_counter,
-                statement: bytes,
-            },
-        )
-        .await
-        .map_err(dup)?;
-    }
+    crate::devlist::append(&mut tx, user, &g, &genesis, &req.detached).await?;
+    db::insert_entry(
+        &mut tx,
+        &NewEntry {
+            kind: LogKind::VaultLog.code(),
+            log: &vault_id,
+            seq: 0,
+            entry_hash: v.statement_hash.0,
+            signer: vt.signer_key_hash.0,
+            counter: vt.signer_counter,
+            statement: &vault,
+        },
+    )
+    .await
+    .map_err(dup)?;
     sqlx::query("INSERT INTO key_wraps (device_id, statement_hash, user_id, statement, generation) VALUES ($1, $2, $3, $4, 1)")
         .bind(&d.device_id.as_bytes()[..])
         .bind(&w.statement_hash.0[..])

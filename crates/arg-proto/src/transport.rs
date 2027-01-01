@@ -5,6 +5,8 @@
 use crate::Error;
 use crate::auth::{SessionClass, SignedRequestTbs};
 use crate::codec::Encode;
+use crate::keys::AccountKeyWraps;
+use crate::logs::Detached;
 use crate::types::{Bytes, Hash, Id, List, Signature, Text};
 
 /// The media type of every request and response body.
@@ -261,6 +263,8 @@ arg_struct! {
     pub struct SignupCommit {
         /// Exact statement bytes.
         pub statements: List<Bytes<STATEMENT_MAX>, 8>,
+        /// What the device-list genesis names by hash (03 section 2.2).
+        pub detached: Detached,
     }
 }
 
@@ -283,6 +287,8 @@ arg_struct! {
     pub struct RegisterCommit {
         /// The device-list entry, exact bytes.
         pub entry: Bytes<STATEMENT_MAX>,
+        /// What the entry names by hash (03 section 2.2).
+        pub detached: Detached,
         /// Key-wrap statements, exact bytes.
         pub wraps: List<Bytes<STATEMENT_MAX>, 64>,
     }
@@ -304,6 +310,17 @@ arg_struct! {
     pub struct WrapUpload {
         /// Key-wrap statements, exact bytes.
         pub wraps: List<Bytes<STATEMENT_MAX>, 64>,
+    }
+}
+
+arg_struct! {
+    /// `GET /v1/account/wraps?after=<generation>` in a `full` session: the wraps of the user's
+    /// own generations above `after`, in order, at most 1,024 (03 section 4.3). The caller
+    /// checks each against its record ([`AccountKeyWraps::check`]). `GET /v1/recovery/wraps` in
+    /// a recovery session answers with the newest generation's [`AccountKeyWraps`] alone.
+    pub struct AccountKeyWrapsList {
+        /// By rising generation.
+        pub wraps: List<AccountKeyWraps, 1024>,
     }
 }
 
@@ -537,6 +554,8 @@ arg_struct! {
     pub struct ListAppend {
         /// The entry, exact bytes.
         pub entry: Bytes<STATEMENT_MAX>,
+        /// What the entry names by hash (03 section 2.2).
+        pub detached: Detached,
         /// Key-wrap statements, exact bytes.
         pub wraps: List<Bytes<STATEMENT_MAX>, 64>,
         /// The enrollment handover (type `0x0009`), exact bytes.
@@ -603,6 +622,8 @@ arg_struct! {
     pub struct RecoveryCommit {
         /// The `recovery_reset` entry, exact bytes.
         pub reset: Bytes<STATEMENT_MAX>,
+        /// What the reset names by hash (03 section 2.2).
+        pub detached: Detached,
         /// N's wrap of generation `n+1`, exact bytes.
         pub wrap: Bytes<STATEMENT_MAX>,
     }

@@ -625,11 +625,12 @@ use std::num::NonZeroU32;
 
 use arg_proto::envelope::{ChainLink, HeadRef, SignedStatement, StatementTbs};
 use arg_proto::keys::{
-    AccountKeyGeneration, AccountKeyRef, DeviceKeyRef, KeyRef, KeyWrapBody, KeyWrapPayload,
-    RotationReason, VaultKeyRef, WrapBox, WrapContext, WrapKind,
+    AccountKeyGeneration, AccountKeyRef, AccountKeyWraps, DeviceKeyRef, KeyRef, KeyWrapBody,
+    KeyWrapPayload, RotationReason, VaultKeyRef, WrapBox, WrapContext, WrapKind,
 };
 use arg_proto::logs::{
-    DeviceListPayload, DeviceRecord, KeyPossessionTBS, PossessionPurpose, RecoveryKitRecord,
+    Detached, DeviceListPayload, DeviceRecord, KeyPossessionTBS, PossessionPurpose,
+    RecoveryKitRecord,
 };
 use arg_proto::registry::{KeyStorage, LogKind, StatementType};
 use arg_proto::types::{AeadBox, Hash, HpkeBox, Set};
@@ -672,6 +673,8 @@ pub struct Account {
     pub vault: Id,
     pub vault_head: (u64, Hash),
     pub device_list_head: HeadRef,
+    /// What the genesis names by hash.
+    pub detached: Detached,
 }
 
 impl Account {
@@ -767,12 +770,14 @@ pub fn signup_statements(user: Id, device: Device) -> (Account, Vec<Vec<u8>>) {
     let (kit_sig_pk, kit_enc_pk) = (PublicKey::new(kit_sig.public()).unwrap(), fresh_pk());
     let slot = Id::random().unwrap();
     let dev_hash = sig_pk.key_hash(KeyUsage::DeviceSigning);
+    // M2 clients send no evidence; the server keeps it all the same. Placeholder bytes.
+    let evidence = rand_bytes(300);
     let first_device = DeviceRecord {
         device_id: device.device_id,
         sig_pk,
         enc_pk,
         key_storage: KeyStorage::SecureEnclave,
-        attestation: Bytes::new(vec![]).unwrap(),
+        attestation_hash: arg_proto::logs::evidence_hash(&evidence),
         possession: possession(
             &device.key,
             PossessionPurpose::Device,
@@ -797,13 +802,18 @@ pub fn signup_statements(user: Id, device: Device) -> (Account, Vec<Vec<u8>>) {
             dev_hash,
         ),
     };
+    let wraps = AccountKeyWraps {
+        generation: one(),
+        previous_wrap: None,
+        recovery_wrap: hpke(48),
+    };
     let record = AccountKeyGeneration {
         generation: one(),
         uek_public_key: fresh_pk(),
         reason: RotationReason::SignUp,
-        previous_wrap: None,
+        previous_wrap_hash: None,
         recovery_key_hash: kit_enc_pk.key_hash(KeyUsage::KitEncryption),
-        recovery_wrap: hpke(48),
+        recovery_wrap_hash: wraps.hashes().1,
     };
     let vault = Id::random().unwrap();
     let mut acct = Account {
@@ -818,6 +828,10 @@ pub fn signup_statements(user: Id, device: Device) -> (Account, Vec<Vec<u8>>) {
             log_id: user,
             seq: 0,
             entry_hash: Hash::ZERO,
+        },
+        detached: Detached {
+            wraps: Some(wraps),
+            evidence: Some(Bytes::new(evidence).unwrap()),
         },
     };
     let genesis = acct.statement(
@@ -906,7 +920,7 @@ pub fn signup_statements(user: Id, device: Device) -> (Account, Vec<Vec<u8>>) {
     )
 }
 
-pub fn commit_body(statements: &[Vec<u8>]) -> Vec<u8> {
+pub fn commit_body(detached: &Detached, statements: &[Vec<u8>]) -> Vec<u8> {
     transport::SignupCommit {
         statements: arg_proto::types::List::new(
             statements
@@ -915,6 +929,7 @@ pub fn commit_body(statements: &[Vec<u8>]) -> Vec<u8> {
                 .collect(),
         )
         .unwrap(),
+        detached: detached.clone(),
     }
     .to_bytes()
 }
@@ -924,7 +939,11 @@ pub async fn signed_up(h: &Harness, email: &str, pw: &str) -> (Account, Session,
     let (user, device, mut staged) = staged_signup(h, email, pw).await;
     let (acct, statements) = signup_statements(user, device);
     let r = h
-        .send(staged.request(Method::POST, "/v1/signup/commit", commit_body(&statements)))
+        .send(staged.request(
+            Method::POST,
+            "/v1/signup/commit",
+            commit_body(&acct.detached, &statements),
+        ))
         .await;
     assert_eq!(r.status, StatusCode::NO_CONTENT, "commit: {:?}", r.code());
     let s = login(

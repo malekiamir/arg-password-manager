@@ -472,7 +472,7 @@ fn ak_to_device() -> File {
     let fx = Fx::new();
     let ak = fx.ak();
     let kek = fx.kek();
-    let (record, _) = fx.record();
+    let (record, _, _) = fx.record();
     let nonce = det("device-wrap-nonce", 24);
     let ikm_e = det("device-wrap-ikme", 32);
     let (body, draws) = scripted(&[&nonce, &ikm_e], || {
@@ -1004,9 +1004,9 @@ fn vault_key_under_ak() -> File {
 
 fn account_key_generation() -> File {
     let fx = Fx::new();
-    let (record, draws) = fx.record();
+    let (record, wraps, draws) = fx.record();
     let bytes = record.to_bytes();
-    assert_eq!(bytes.len(), 221, "generation 1 record");
+    assert_eq!(bytes.len(), 136, "generation 1 record");
     let device = fx.device_record(fx.device_hash());
     let kit = fx.kit_record(fx.kit_enc_pk(), fx.device_hash());
     let check = |r: arg_proto::keys::AccountKeyGeneration| {
@@ -1025,10 +1025,11 @@ fn account_key_generation() -> File {
     let mut v = vec![
         base(
             "account-key-generation-001",
-            "Generation 1's record (221 bytes), accepted in a device-list genesis",
+            "Generation 1's record (136 bytes), accepted in a device-list genesis",
         )
         .r(&draws)
-        .oh("record", &bytes),
+        .oh("record", &bytes)
+        .oh("wraps", &wraps.to_bytes()),
     ];
     let mut push = |name: &str, d: &str, code: &str, r: arg_proto::keys::AccountKeyGeneration| {
         let res = check(r.clone());
@@ -1047,22 +1048,10 @@ fn account_key_generation() -> File {
         r,
     );
     let mut r = record.clone();
-    r.previous_wrap = Some(AeadBox {
-        nonce: [0; 24],
-        ciphertext: Bytes::new(det("previous", 48)).unwrap(),
-    });
+    r.previous_wrap_hash = Some(Hash(det32("previous")));
     push(
         "previous-wrap-present",
-        "previous_wrap present in generation 1",
-        "Malformed",
-        r,
-    );
-    let mut r = record.clone();
-    r.recovery_wrap.ciphertext =
-        Bytes::new(record.recovery_wrap.ciphertext[..47].to_vec()).unwrap();
-    push(
-        "recovery-wrap-47",
-        "47-byte recovery_wrap ciphertext",
+        "previous_wrap_hash present in generation 1",
         "Malformed",
         r,
     );
@@ -1119,6 +1108,7 @@ fn account_key_generation() -> File {
         ),
     );
     let _ = PublicKey::new;
+    v.extend(super::generations01::wraps_cases("1", &record, &wraps));
     v.extend(super::generations01::generation_2());
     file("account-key-generation", "01-keys.md", "2.6", v)
 }

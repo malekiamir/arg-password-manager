@@ -5,6 +5,8 @@
 > **Amended 2026-12-13 after the M1 and M2 design reviews.** M-08 (the local cache), M2-02 (desktop enrollment by SAS code), M2-03 (cloud hosting by M5) and M2-07 (the password after recovery) change the sentences they name, in place below. `docs/DECISIONS.md` records each.
 >
 > **Amended 2026-12-24 with spec v0.4.** M2-13: pushes arrive over Server-Sent Events (section 4).
+>
+> **Amended 2027-01-01 with the design of M4 and spec v0.13.** M4-01 (the closed beta moves from M4 to M5, behind the outside review), M4-04 (device-bound items are sealed twice) and M4-05 (the device list holds no wrapped key and no attestation evidence) change the sentences they name, in place below.
 
 ## Context
 
@@ -26,7 +28,7 @@ None of these changed the architecture enough to ask first. The ones that are yo
 
 - **Opening a vault takes three things:** the master password, a private key that cannot leave the device's security chip (TPM 2.0 or Secure Enclave), and a rate-limited step from the server. Stolen server data, a stolen device or a guessed password is not enough alone. Two bounded exceptions: local unlock skips the server step within the offline window (14 days by default), and the recovery paths skip the user's own chip.
 - **Public keys are authenticated by a signed membership log, not by the server's word.** This is the main departure from the Bitwarden, 1Password and Keeper designs, and it answers the attack class published in 2026 against Bitwarden, LastPass, Dashlane and 1Password.
-- **Sharing is client-side re-wrapping.** The sender's device decrypts an item key and re-encrypts it to the recipient's user key, or directly to named recipient devices for a device-bound grant. The server cannot do this step.
+- **Sharing is client-side re-wrapping.** The sender's device decrypts an item key and re-encrypts it to the recipient's user key and, for a device-bound grant, around that to each named device of the recipient. The server cannot do this step.
 - **Requirement 4 is enforceable for decryption, not for the password itself.** Copied vault files and server ciphertext are useless on another machine. A password already decrypted on an enrolled device can still be carried away by its user.
 - **Requirement 3 comes in three modes with honest labels:** fill-only (a deterrent, in the MVP), brokered through a customer-run gateway (the secret never reaches the recipient), and no shared secret at all (SSO, or a passkey held in each recipient device's chip).
 - **Revocation deletes and rotates keys, then drives rotation of the credential itself,** because nothing else undoes what a recipient may already know.
@@ -262,7 +264,8 @@ Per user
 
 Per vault          VK (versioned) ── wraps ──► IK per item ── encrypts ──► item
 Shared vault       VK sealed to each member's UEK
-Device-bound item  IK sealed directly to named devices' DK_enc, never to a UEK
+Device-bound item  IK sealed to the recipient's UEK, and that box sealed to each named
+                   device's DK_enc; never to a UEK alone
 
 Per family or organization
       Roster   signed, hash-chained log of members, roles, groups, policies and
@@ -297,7 +300,7 @@ Three points about this shape:
 
 1. **Refresh and verify.** The sender's client fetches the roster and the recipient's device list, verifies both back to the heads it has pinned, and checks that the newest admin checkpoint is recent enough.
 2. **Build the grant:** item or vault, recipient, "all devices" or a named device set, permission (view, edit, fill-only), expiry, key version, roster head.
-3. **Re-encrypt.** The sender's core unwraps the item key (or vault key) in memory and seals it with HPKE to the recipient's user key, or separately to each named device's `DK_enc` for a device-bound grant. This is the only place re-encryption happens. The server never holds anything that would let it do this.
+3. **Re-encrypt.** The sender's core unwraps the item key (or vault key) in memory and seals it with HPKE to the recipient's user key. For a device-bound grant it seals that box once more, separately to each named device's `DK_enc`, so that the chip and an unlocked Arg are both needed (M4-04). This is the only place re-encryption happens. The server never holds anything that would let it do this.
 4. **Sign.** The sender's device signs a statement covering purpose, sender device, hash of the recipient key, object id, key version, suite, roster head and hash of the sealed key. HPKE alone does not say who sealed a key; the signature does, and it stops the server injecting keys of its own.
 5. **Deliver.** The server stores and forwards. Its access checks are a second line, not the control.
 6. **Open.** The recipient's client checks the signature, that the signing device is on the sender's device list, that the roster lets the sender share that object, and that the key version is not older than one already seen. Then it opens the wrap. For a device-bound grant the key agreement runs inside the chip.
@@ -410,7 +413,7 @@ One deployable for the MVP, with module boundaries that can become services late
 - **PostgreSQL** holds all state; item ciphertexts are small. **S3-compatible object storage** holds attachments later.
 - **Server-side keys** (the OPAQUE server secret, the checkpoint signing key) live in a cloud KMS or HSM. Provider disk encryption and encrypted backups are defense in depth, not a control we rely on.
 - **Sync is offline-first.** A client pulls log entries after its pinned head and pushes writes that name the head they extend. On a conflict both edits are kept as versions, the later one wins and the other stays in item history. A Server-Sent Events stream delivers pushes. No CRDT is needed.
-- **What the server sees:** account emails, organization structure, device public keys and attestation evidence, each device's key-storage class, TPM maker and firmware, invites, the sharing graph with grant terms (permission, scope, expiry), rotation-queue entries (which item by id, why, which user and device were exposed, who must act, how it was resolved), recovery and emergency designations, requests and settings, logins, enrollments and new-device logins, item ids, counts, versions, edit frequency and fetch patterns, the reasons given for removals and rotations, padded ciphertext sizes, timestamps and IP addresses. A server breach therefore shows each organization's exposed and unrotated credentials by item id, though not by name. Encrypting the rotation-queue details is an option for M6.
+- **What the server sees:** account emails, organization structure, device public keys and attestation evidence (kept apart from the device list, and erased with the account), each device's key-storage class, TPM maker and firmware, invites, the sharing graph with grant terms (permission, scope, expiry), that a device reported fills of fill-only logins (not which), rotation-queue entries (which item by id, why, which user and device were exposed, who must act, how it was resolved), recovery and emergency designations, requests and settings, logins, enrollments and new-device logins, item ids, counts, versions, edit frequency and fetch patterns, the reasons given for removals and rotations, padded ciphertext sizes, timestamps and IP addresses. A server breach therefore shows each organization's exposed and unrotated credentials by item id, though not by name. Encrypting the rotation-queue details is an option for M6.
 
 ```mermaid
 flowchart LR
@@ -605,7 +608,7 @@ Tauri's built-in updater checks one signature. We add The Update Framework (TUF)
 - **Encrypted vault data is still personal data.** Encryption lowers the risk; it does not take the data out of scope.
 - **Minimization:** email, device public keys and the metadata listed in section 4. Telemetry is opt-in and never derived from vault contents.
 - **Before launch:** a data-protection impact assessment, records of processing, and a breach process that meets the 72-hour notification rule. A breach of properly encrypted data whose keys are safe may not need notifying (EDPB Guidelines 9/2022, para. 78), but Arg's server holds plaintext metadata and OPAQUE records, so notifying the authority remains likely.
-- **Rights:** export happens client-side; deletion removes ciphertext and wrapped keys, with backups expiring on a stated schedule.
+- **Rights:** export happens client-side; deletion removes ciphertext, wrapped keys and device evidence, with backups expiring on a stated schedule. A device list that others need to check old entries stays, with public keys and times only (M4-05).
 - **Children:** family plans include minors. Italy's age of digital consent is 14 (the age differs per country under GDPR Art. 8), so the organizer creates and consents for younger members, and there is no profiling or advertising for anyone.
 - **Device identifiers:** a TPM endorsement key identifies hardware. We keep only what attestation needs.
 
@@ -699,11 +702,11 @@ External spend comes on top: a design review, two code audits, several penetrati
 **M4. Family sharing**
 - *Goal:* the family product, complete.
 - *Deliverables:* roster and invites; shared vaults; view, edit and fill-only grants; device-bound grants; tier display; revocation with the rotation queue; organizer recovery; activity feed.
-- *Exit:* the external code audit of core and protocol has no open critical or high finding; a closed beta of about 50 households is running (under the Cyber Resilience Act's "unfinished software" rule); Cyber Resilience Act technical documentation and the notified-body engagement have started.
+- *Exit:* the external code audit of core and protocol has no open critical or high finding; Cyber Resilience Act technical documentation and the notified-body engagement have started.
 
 **M5. Hardening and family launch**
 - *Goal:* something we can defend in public.
-- *Deliverables:* audit fixes; signing, notarization and TUF updates on all three systems; reproducible build; penetration test; private bug bounty; security white paper; Cyber Resilience Act conformity assessment, technical documentation and CE marking; support tooling and recovery playbooks; billing.
+- *Deliverables:* a closed beta with about 50 households under the Cyber Resilience Act's "unfinished software" rule, once installers, updates, hosting and email exist and the outside review is done (moved here from M4, M4-01); audit fixes; signing, notarization and TUF updates on all three systems; reproducible build; penetration test; private bug bounty; security white paper; Cyber Resilience Act conformity assessment, technical documentation and CE marking; support tooling and recovery playbooks; billing.
 - *Exit:* no open high finding; a third party reproduces the build; a restore-from-backup drill passes; Cyber Resilience Act conformity is complete; general availability.
 
 **M6. Business foundations**
