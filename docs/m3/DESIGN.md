@@ -425,7 +425,7 @@ As in M2: fmt, clippy on macOS with the Windows and Linux cross-checks, tests, d
 - **Left for you to try,** because it needs your browser and your hands: the first connection in Chrome or Vivaldi with macOS's question, a fill in Vivaldi, a click on Arg in the Dock after closing its window, and locking the screen while the window is closed.
 - **Not in this package:** Windows and Linux (WP11): browsers in the registry, the icon in the notification area, and the idle time on Linux.
 
-**WP11, 2026-12-31.** Arg connects with browsers on Windows and Linux too, and on Linux it locks with the screen. The tests pass in CI on Windows and Linux themselves, the browser tests in Chrome and in Firefox. Spec v0.11. DECISIONS M3-70 to M3-78 list the choices.
+**WP11, 2027-01-01.** Arg connects with browsers on Windows and Linux too, and on Linux it locks with the screen. The tests pass in CI on Windows and Linux themselves, the browser tests in Chrome and in Firefox. Spec v0.11. DECISIONS M3-70 to M3-79 list the choices.
 
 - **Windows:** browsers reach Arg through a Unix socket in Arg's own folder. Arg knows the browser by its signature, also behind the command interpreter that Chrome puts in between. The switch in Settings writes a file and an entry in the user's part of the registry. Arg's icon in the notification area brings a closed window back.
 - **Linux:** Arg locks when the screen locks or another user takes over the computer. GNOME or X11 tells it when the computer was last used. It knows a browser by where it is installed, and by nobody but the administrator being able to change it there.

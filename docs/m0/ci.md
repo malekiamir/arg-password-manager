@@ -336,7 +336,7 @@ Run 52358964463, commit `df6ae2e`, with the macOS jobs for the first time: 25 jo
 - **The macOS jobs passed,** all five of them, with Xcode 26.2 selected as planned: lint in 2.9 minutes, tests in 4.7, the clipboard in 1.3, the Tauri spike in 6.8 and the desktop app in 10.6.
 - **The desktop app failed on both Ubuntu releases,** in one check of its self-test: closing the window must minimise it on Linux (M3 WP10). Xvfb alone has no window manager, and without one nothing can be minimised. The job now starts openbox beside the app.
 
-### 7.3 The extension on Windows and Linux (M3 WP11, 2026-12-28 to 2026-12-31)
+### 7.3 The extension on Windows and Linux (M3 WP11, 2026-12-28 to 2027-01-01)
 
 Single jobs, started by hand on the branch `m3`. The first round, commit `5f35afa`:
 
@@ -407,6 +407,14 @@ The fifth round, commit `44931f2`, on 2026-12-31. The extension job ran twice, b
 | Firefox on Windows, 8 tests | **A fault of Arg**, and the most serious one here: a login could get lost, and Arg did not ask whether to save it. The browser had put Arg's background part to sleep, and the page that sent the login was gone before it was awake. In the tests Firefox does that after 1 second, otherwise after 30. The other seven failures followed from this one. Tried on a Mac with the background asleep: Firefox lost 25 of 25 logins from a frame, and Chrome 2 of 4 from a normal page | DECISIONS M3-79: a script keeps the background part awake while you are at a login form. A new test puts it to sleep before the login is typed. I ran it once without the fix: it failed in Firefox and passed in Chrome, where the fault depends on timing |
 | Firefox on Windows, the saved versions of a login | The test counted them before Arg had sent the last one to the server. Arg answers before that, on purpose | The test's app sends it first |
 | Firefox on Ubuntu, "Create and fill" | Probably the test's click: nothing happened after it. I could not repeat it with this button. Under load on a Mac "Update" once showed the same | The tests now check that a click arrives, press again if it did not, and write that into the log. If it hit something else, they fail and say what |
+
+The sixth round, commit `0a194c3`, on 2026-12-31: tests (53009888930) and lint (53009894054) passed on all three systems. The extension job ran twice (53009881643, 53009885341). It passed on Ubuntu, and in Firefox on Windows. In Chrome on Windows the new test failed both times, because Chrome did not let it put Arg's background part to sleep, and five failures followed from that. I could not repeat it on a Mac. Since then the test tries again until the background part sleeps, and writes into the log how often it had to.
+
+The seventh round, commit `b3ed159`, with that change to the tests only:
+
+| Job | Run | Result |
+|---|---|---|
+| extension, twice | 53011348990, 53011352617 | Passed: 38 of 38 in Chrome 158 and Firefox 161 on Ubuntu, and in Chrome 159 and Firefox 162 on Windows, in both runs. No test needed a second try to put the background part to sleep, and every click in Firefox arrived the first time. So why Chrome on Windows refused before is still open |
 
 ## 8. Findings and open questions
 
