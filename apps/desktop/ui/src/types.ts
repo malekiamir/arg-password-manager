@@ -293,7 +293,7 @@ export interface Browsers {
     code: string;
     /** More than one if they share a switch. */
     names: string[];
-    state: 'off' | 'on' | 'other';
+    state: 'off' | 'on' | 'other' | 'denied';
     /** A Snap or Flatpak. */
     apart: boolean;
   }[];

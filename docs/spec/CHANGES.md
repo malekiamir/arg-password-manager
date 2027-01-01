@@ -1,5 +1,18 @@
 # Specification changes
 
+## v0.12, 2027-01-01
+
+What the security review of the extension found (M3, work package 13; `docs/m3/SECURITY_REVIEW.md`). No format, label or code changed. No reviewer has read any version yet, and every format stays provisional until one has (M-13, M2-08).
+
+| File | Change | Decision or source |
+|---|---|---|
+| 02 | Section 2.9: what a browser got counts as use of Arg only if somebody touched the computer within the last minute | M3-83 |
+| 08 | Section 3.8, rules 1 and 3: a yes lifts the limits on logins and requests, never the one on changes, and a question stays as it is until it is answered. Section 3.7, "A typed login that waits", rule 3: which one makes room for a sixth. Section 3.9, E-10: at most four typed logins in 30 seconds. Section 3.2, item 1: macOS 27 may keep the app out of a browser's folder. Section 5.2, "A hijacked extension" and "A web page": follow these | M3-81 to M3-84 |
+| 00, 01, 03 to 07 | Header only | |
+| `vectors/` | Unchanged | |
+| `docs/THREAT_MODEL.md` | Status v0.12. T-EXT-02: a page makes up logins. T-EXT-06: the limits after a yes, and keeping Arg open. T-SUP-04 and section 11, item 8: the answer to P-10 (B) | 08 sections 3.7 to 3.9; `docs/m3/STORE_UPDATES.md` |
+| `OPEN_QUESTIONS.md` | Header only: still 55 open | |
+
 ## v0.11, 2026-12-28
 
 The browser's way to Arg on Windows and Linux, as built (M3, work package 11). No format, label or code changed. No reviewer has read any version yet, and every format stays provisional until one has (M-13, M2-08).

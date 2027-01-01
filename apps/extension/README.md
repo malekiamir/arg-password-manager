@@ -16,6 +16,7 @@ and one for Firefox from version 153. They differ in the manifest and where the 
 | `src/words.ts` | What a field is for: user name, current or new password, one-time code |
 | `src/tab.ts`, `src/press.ts` | The page in the pressed tab with its frames, one fill, and one new password |
 | `src/typed.ts`, `src/sites.ts` | What of a typed login goes to the app; where the automatic question is on |
+| `src/pace.ts` | At most so many of something in a time, and the newest waits: for typed logins that a page could make up |
 | `src/access.ts` | The browser's question about access to a site |
 | `src/frame.ts` | Access to one other site whose frame holds the login form, until the popup closes |
 | `src/channel.ts`, `src/wire.ts` | The connection to the app, around the WebAssembly module of `crates/arg-channel-wasm`, and the messages in it |

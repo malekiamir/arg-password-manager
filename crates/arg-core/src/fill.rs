@@ -439,14 +439,23 @@ impl View {
         List::new(entries).unwrap_or_default()
     }
 
-    /// Keeps an offer in place of an earlier one from the same page and user name.
+    /// Keeps an offer in place of an earlier one from the same page and user name. If there are too
+    /// many, one goes that is no question any more, or else the oldest one of that page, which may
+    /// have made them up, or else the oldest.
     fn keep(&mut self, offer: Offer) {
         self.forget_like(&offer);
         let mine = |o: &Offer| o.pairing_id == offer.pairing_id;
-        if self.offers.iter().filter(|o| mine(o)).count() >= OFFERS
-            && let Some(oldest) = self.offers.iter().position(mine)
-        {
-            self.offers.remove(oldest);
+        if self.offers.iter().filter(|o| mine(o)).count() >= OFFERS {
+            let first = |is: &dyn Fn(&Offer) -> bool| {
+                let all = &mut self.offers.iter();
+                all.position(|o| mine(o) && is(o))
+            };
+            let gone = first(&|o| matches!(self.compare(o), CheckAnswer::Known(_)))
+                .or_else(|| first(&|o| o.address == offer.address))
+                .or_else(|| first(&|_| true));
+            if let Some(n) = gone {
+                self.offers.remove(n);
+            }
         }
         self.offers.push(offer);
     }
@@ -544,7 +553,7 @@ impl View {
         };
         // Step 7. To look something up is no use of Arg, to be given something is.
         if !matches!(ready, Ready::Done(_) | Ready::Keep(..)) {
-            guard.input(Instant::now());
+            guard.used(Instant::now());
         }
         Ok(match ready {
             Ready::Done(done) | Ready::Values(_, done) => Reply::Answer(Answer::Done(done)),

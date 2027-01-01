@@ -2,7 +2,7 @@
 
 **Approved on 2026-12-24** with the recommended answer to every decision in section 12 (`docs/DECISIONS.md`, M3-01 to M3-11).
 
-It applies `docs/PLAN.md` sections 7, 9 and 10 (M3), `docs/DECISIONS.md`, `docs/THREAT_MODEL.md` section 5.7 and the specification (v0.3 when this was written; v0.11 since WP11). Where it disagrees with them, they win. Decisions 4 and 5 would change two things M1 built. Spec references read "04 §3.7" for section 3.7 of `docs/spec/04-sharing.md`.
+It applies `docs/PLAN.md` sections 7, 9 and 10 (M3), `docs/DECISIONS.md`, `docs/THREAT_MODEL.md` section 5.7 and the specification (v0.3 when this was written; v0.12 since WP13). Where it disagrees with them, they win. Decisions 4 and 5 would change two things M1 built. Spec references read "04 §3.7" for section 3.7 of `docs/spec/04-sharing.md`.
 
 ## 1. Goal and exit criteria
 
@@ -246,6 +246,8 @@ Both patterns respect the audit's finding on pre-shared keys (T-EXT-01). `snow` 
 | Sandboxed, `srcdoc`, `blob:` and `data:` frames | Not filled | B: *forms in frames of the same site* |
 | The frame changes after the user agreed | Refused | B: *frames of another site that are not what they seem* |
 | A page or another extension sends messages to Arg's extension or its helper | No answer | B: *another extension talks to Arg and to its helper*, and the first row's test |
+| A page makes up logins after a click, as many as it can | At most four in 30 seconds reach Arg, and the newest counts | B: *a page makes up logins after a click, as many as it can* |
+| A page names its elements like things of Arg, or fills its fields with what Arg cannot take | Arg works as on any other page | B: *a page names its elements like things of Arg*; *a page fills its form with what Arg cannot take* |
 | A page or another extension opens Arg's pages | A page cannot. An extension can, but Arg's popup does nothing outside the popup of its button (M3-56) | B: *another extension opens the popup in a tab or a window*, and the first row's test |
 | A program connects to the app without pairing | "Not connected", and nothing else | `connect.rs`: `other_programs_and_extensions_are_refused` |
 | A genuine browser runs a copy of the extension under the same ID, without its key | The handshake fails | B: *the same extension without its key, or with another one* |
@@ -254,6 +256,8 @@ Both patterns respect the audit's finding on pre-shared keys (T-EXT-01). `snow` 
 | Another user of the same computer connects | Refused by the system | `local.rs`: `one_app_listens_and_only_for_this_user`, which checks the access rights, and `another_user_is_turned_away`, which runs a program as a second user. That one runs in CI only, on all three systems |
 | A paired extension asks for a login under an address that does not match | Refused | `fill.rs`: `a_browser_is_given_one_login`; fuzz target `address` |
 | A paired extension collects logins | Arg asks at the limit | `fill.rs`: `limits_hold_across_a_lock_and_a_restart`; B: *a browser that asks for many logins has to wait for the user* |
+| A paired extension uses the user's yes to one limit for another one | Only what was asked about is allowed | `browsers.rs`: `a_yes_lifts_the_limit_on_changes_only_if_it_was_about_changes`, `a_question_about_a_limit_stays_until_it_is_answered` |
+| A paired extension fills again and again so that Arg never locks | Arg locks as if nothing had been filled | `fill.rs`: `fills_without_a_person_do_not_keep_arg_unlocked` |
 | Any command, export or copy of a fill-only item | Refused; only the fill channel serves it | `fill.rs`: `a_fill_only_login_leaves_only_through_the_channel` |
 | Arg locks in the middle of a request | No password; the channel ends | `channel.rs`: `a_lock_ends_the_answer`; B: *Arg is locked, has quit or cannot be reached* |
 
@@ -443,6 +447,13 @@ As in M2: fmt, clippy on macOS with the Windows and Linux cross-checks, tests, d
 - **No change to Arg:** the run found no fault that needed one. The test at first missed a login that a page had cut because its fields were too short. Now it reports that.
 - **Run it again** with `scripts/top-sites.sh`, by hand only. It takes a few minutes, and about two of them need this Mac's keyboard and mouse to be left alone.
 - **Not tested:** Firefox on these sites, and every page behind a first step.
+
+**WP13, 2027-01-01.** The security review (`SECURITY_REVIEW.md`), the answer to P-10 (B) (`STORE_UPDATES.md`) and the report on M3 (`REPORT.md`). Spec v0.12. DECISIONS M3-81 to M3-87 list the choices.
+
+- **Found:** no way to a password for a page, another extension or an unpaired program. Seven faults, all fixed. The two that matter most: a page could use up what the browser may ask of Arg, and a yes to one limit also lifted the one that protects a login's history.
+- **Extension:** a new small part, `pace.ts`, holds back logins that a page makes up. What the user typed counts, also if the page replaces it when its button is pressed.
+- **macOS 27** may keep Arg out of the folders of some browsers. Arg now says so, and where to allow it. Not tried, because this Mac has macOS 26.3.
+- **Do the tests notice?** The fixes in Rust were undone one at a time, eight changes in all. One rule had no test: that a question about a limit stays until it is answered. I added one, and now all eight are noticed.
 
 ## 11. This machine and CI
 

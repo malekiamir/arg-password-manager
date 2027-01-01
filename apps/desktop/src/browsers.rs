@@ -32,7 +32,8 @@ pub struct ProgramDto {
     pub code: &'static str,
     /// More than one for browsers that look for the helper in the same place and so share a switch.
     pub names: Vec<&'static str>,
-    /// Whether they start the helper: "off", "on", or "other" for the helper of another copy of Arg.
+    /// Whether they start the helper: "off", "on", "other" for the helper of another copy of Arg, or
+    /// "denied" if the system keeps Arg out of their folder.
     pub state: &'static str,
     /// Installed as a Snap or Flatpak, where Arg does not work.
     pub apart: bool,
@@ -84,6 +85,7 @@ fn programs(places: &Places) -> Vec<ProgramDto> {
                     Registered::Off => "off",
                     Registered::On => "on",
                     Registered::Other => "other",
+                    Registered::Denied => "denied",
                 },
                 apart: only_apart,
             })
@@ -129,7 +131,7 @@ pub async fn browsers(
 
 /// `set_browser_enabled(browser, on)`: lets a browser start Arg's helper, or no longer. This writes
 /// or deletes one file where that browser looks, on Windows also an entry in the registry, and only
-/// the user's switch leads here.
+/// the user's switch leads here. `BrowserDenied`: the system keeps Arg out of the browser's folder.
 #[tauri::command]
 pub async fn set_browser_enabled(
     browser: String,
@@ -144,15 +146,16 @@ pub async fn set_browser_enabled(
     }
     state.gate.note_activity();
     let browser = Browser::from_code(&browser).ok_or_else(bad_input)?;
-    blocking(move || {
+    let set = blocking(move || {
         let places = Places::here().ok_or(Error::Unsupported)?;
-        places.set(browser, on).map_err(|e| match e.kind() {
-            ErrorKind::Unsupported => Error::Unsupported,
-            ErrorKind::NotFound => Error::NotFound,
-            _ => Error::Storage,
-        })
+        Ok(places.set(browser, on).map_err(|e| e.kind()))
+    });
+    set.await?.map_err(|kind| match kind {
+        ErrorKind::Unsupported => Error::Unsupported.into(),
+        ErrorKind::NotFound => Error::NotFound.into(),
+        ErrorKind::PermissionDenied => CmdError::new("BrowserDenied", None),
+        _ => Error::Storage.into(),
     })
-    .await
 }
 
 /// `pair_begin()`: a new code, to show. An earlier one ends.
@@ -342,8 +345,9 @@ impl LimitDto {
     }
 }
 
-/// `answer_limit(id, more)`: `more` lifts the limits of that browser for an hour. Otherwise they
-/// stay, and Arg asks again when one stops the browser again.
+/// `answer_limit(id, more)`: `more` lifts the limits of that browser for an hour, or allows ten more
+/// changes if the question was about those. Otherwise they stay, and Arg asks again when one stops
+/// the browser again.
 #[tauri::command]
 pub async fn answer_limit(
     id: String,

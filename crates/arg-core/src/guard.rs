@@ -116,6 +116,9 @@ impl Settings {
     }
 }
 
+/// Whoever touched the computer this short a time ago is still there.
+const PRESENT: Duration = Duration::from_secs(60);
+
 /// The timers.
 pub(crate) struct Guard {
     pub settings: Settings,
@@ -143,6 +146,15 @@ impl Guard {
 
     pub fn input(&mut self, now: Instant) {
         self.last_input = now;
+    }
+
+    /// A browser got something from Arg, which counts as [`Guard::input`] if somebody is at the
+    /// computer. A person who fills has just pressed a button there. A hijacked extension needs
+    /// nobody, and could keep Arg unlocked.
+    pub fn used(&mut self, now: Instant) {
+        if self.since_input().is_none_or(|t| t < PRESENT) {
+            self.input(now);
+        }
     }
 
     /// Since the last input to any program, if the app can tell.

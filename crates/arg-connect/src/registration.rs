@@ -182,6 +182,9 @@ pub enum State {
     On,
     /// One that another copy or version of Arg put there. Turning the browser on replaces it.
     Other,
+    /// The system keeps Arg out of the browser's folder. From version 27 on, macOS does that with
+    /// some browsers until the user allows it in the system's settings.
+    Denied,
 }
 
 /// Whether a browser is on this computer, as far as Arg can see.
@@ -399,13 +402,14 @@ impl Places {
                 State::On
             }
             Err(e) if e.kind() == ErrorKind::NotFound => State::Off,
+            Err(e) if e.kind() == ErrorKind::PermissionDenied => State::Denied,
             _ => State::Other,
         }
     }
 
     /// Lets the browser start the helper, or no longer, and with it [`Browser::together`].
-    /// `Unsupported` if this copy of Arg cannot be registered, and `NotFound` if its helper is
-    /// missing.
+    /// `Unsupported` if this copy of Arg cannot be registered, `NotFound` if its helper is missing,
+    /// and `PermissionDenied` as in [`State::Denied`].
     pub fn set(&self, browser: Browser, on: bool) -> io::Result<()> {
         let gone = |r: io::Result<()>| match r {
             Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
@@ -593,6 +597,31 @@ mod tests {
         assert!(!none.has_helper() && this.has_helper());
         let e = none.set(b, true).unwrap_err();
         assert_eq!((e.kind(), this.state(b)), (ErrorKind::NotFound, State::Off));
+    }
+
+    /// What macOS 27 does to a browser's folder, as far as rights on files can show it.
+    #[test]
+    #[cfg(unix)]
+    fn a_folder_that_arg_may_not_enter() {
+        use std::os::unix::fs::PermissionsExt;
+        let home = Home::new("denied");
+        let p = home.places("");
+        let b = Browser::Chrome;
+        p.set(b, true).unwrap();
+        let folder = p.file(b).parent().unwrap().to_owned();
+        let rights = |mode| fs::set_permissions(&folder, PermissionsExt::from_mode(mode)).unwrap();
+        rights(0);
+        // The administrator may enter everything.
+        let denied = fs::read_dir(&folder).is_err();
+        if denied {
+            assert_eq!(p.state(b), State::Denied);
+            for on in [true, false] {
+                let e = p.set(b, on).unwrap_err();
+                assert_eq!(e.kind(), ErrorKind::PermissionDenied);
+            }
+        }
+        rights(0o700);
+        assert_eq!(p.state(b), State::On);
     }
 
     /// Where a browser looks, one entry serves it and its relatives.

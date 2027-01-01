@@ -13,7 +13,8 @@ import type { ArgPage } from './page';
 import type { Message } from './typed';
 import { sends } from './words';
 
-const world = globalThis as unknown as { argPage?: ArgPage; argWatch?: true };
+// Chrome also shows the page's elements here, under their names. page.ts puts its own in front.
+const world = globalThis as unknown as { argPage?: ArgPage; argWatch?: unknown };
 
 /** Milliseconds: how often the worker is told, and for how long after the user's last touch. */
 const [SOON, AGAIN, ENOUGH] = [1000, 20_000, 5 * 60_000];
@@ -43,13 +44,19 @@ function wake(): void {
   if (touched - told >= SOON) tell();
 }
 
+/** Milliseconds: a form that is sent so soon after a click or Enter is sent by that. */
+const SAME = 5000;
+let pressed = -SAME;
 let last = '';
 
-function note(by: Element): void {
+function note(by: Element, { type }: Event): void {
   if (!navigator.userActivation.isActive) return;
+  // By now the page may have put something else in the place of the password, such as an encrypted
+  // one.
+  if (type === 'submit' && performance.now() - pressed < SAME) return;
   const typed = world.argPage?.typed(by);
   if (!typed || (typed.password === '' && typed.fresh === '')) return;
-  // A click on the button and the form that it sends are one thing.
+  if (type !== 'submit') pressed = performance.now();
   const now = JSON.stringify(typed);
   if (now === last) return;
   last = now;
@@ -57,7 +64,7 @@ function note(by: Element): void {
 }
 
 const place = world.argPage?.place();
-if (!world.argWatch && (place === 'page' || place === 'same')) {
+if (world.argWatch !== true && (place === 'page' || place === 'same')) {
   world.argWatch = true;
   // Before the page's own code can change the form, and with what stands in open shadow trees.
   const on = (kind: string, is: (at: Element, e: Event) => boolean, act = note): void =>
@@ -65,7 +72,7 @@ if (!world.argWatch && (place === 'page' || place === 'same')) {
       kind,
       (e) => {
         const by = e.composedPath().find((at) => at instanceof Element && is(at, e));
-        if (e.isTrusted && by) act(by as Element);
+        if (e.isTrusted && by) act(by as Element, e);
       },
       true,
     );

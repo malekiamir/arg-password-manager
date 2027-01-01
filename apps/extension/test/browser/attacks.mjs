@@ -21,6 +21,7 @@ import {
   SIGN_UP,
   signIn,
   values,
+  watched,
 } from './helpers.mjs';
 
 /** Arg has this login. The tests run in any order, and also one by one. */
@@ -91,6 +92,26 @@ export const pages = {
   'real.test./': LOGIN,
   'real.test.evil.test/': LOGIN,
   [`${LOOK_ALIKE}/`]: LOGIN,
+
+  // A page that makes up logins and sends its own form, as often as it can, after any click.
+  'flood.test/': `${LOGIN}${BAIT}<script>
+    const [form, user, pass] = ['form', '[name=user]', '[name=pass]'].map((s) => document.querySelector(s));
+    form.addEventListener('submit', (e) => e.preventDefault());
+    window.sent = 0;
+    addEventListener('click', async (e) => {
+      if (!e.isTrusted) return;
+      for (let n = 0; n < 300; n++) {
+        [user.value, pass.value] = ['user-' + n, 'pw-' + n];
+        form.requestSubmit();
+        sent++;
+        await new Promise((r) => setTimeout(r, 5));
+      }
+    });</script>`,
+  'calm.test/': LOGIN,
+  // Elements with the names that Arg's scripts use, which a browser also puts on 'window'.
+  'named.test/': `<i id="argWatch"></i><i id="argPage"></i><a name="chrome"></a>${LOGIN}`,
+  'odd.test/': LOGIN,
+  'odd.test/new': SIGN_UP,
 
   'disk.test/': LOGIN,
   'disk.test/new': SIGN_UP,
@@ -495,6 +516,93 @@ export const tests = [
       const { popup } = await press(browser, 'https://real.test/');
       await popup.says(/Real\s+ann/);
       await shut(popup);
+    },
+  ],
+  [
+    'attack: a page makes up logins after a click, as many as it can',
+    async (t) => {
+      const { browser, app } = t;
+      await real(t, 'calm.test', 'Calm');
+      const own = await ownPage(browser);
+      await own.goto(browser.url('connect.html'));
+      await browser.agree(own, 'Switch on for all sites', 'https://*');
+      await own.says(/On for all sites/);
+      // A real login waits for the user.
+      let page = await browser.open('https://calm.test/');
+      await watched(browser);
+      await signIn(page, 'bob', 'pw-waits');
+      await until('the question', async () => (await badge(t)) === '1');
+      const before = await app('calls');
+      page = await browser.open('https://flood.test/');
+      await watched(browser);
+      await page.click('Accept all cookies');
+      await until('the page is done', () => page.run(() => sent === 300), 10000);
+      await sleep(1000);
+      // Each takes one connection, and two of the 200 requests that Arg allows in ten minutes.
+      assert.equal((await app('calls')) - before, 4);
+      // The newest still waits in the worker, which forgets it when it goes to sleep.
+      await browser.rest();
+      const { page: calm, popup } = await press(browser, 'https://calm.test/');
+      await popup.says(/Save this login for calm\.test in Arg\?/);
+      await popup.says(/Save this login for flood\.test in Arg\?/);
+      for (let left = Number(await badge(t)); left > 0; left--) {
+        await popup.click('No');
+        await until('one less', async () => (await badge(t)) === (left > 1 ? `${left - 1}` : ''));
+      }
+      await popup.run(() => document.querySelector('button.login').click());
+      await popup.gone();
+      assert.deepEqual(await values(calm, 'user', 'pass'), ['ann', 'pw-real']);
+      await own.click('Switch off for all sites');
+      await own.says(/Switch on for all sites/);
+    },
+  ],
+  [
+    'attack: a page names its elements like things of Arg',
+    async (t) => {
+      const { browser } = t;
+      await real(t, 'named.test', 'Named');
+      const { page, popup } = await press(browser, 'https://named.test/');
+      await popup.says(/Named\s+ann/);
+      await enter(popup);
+      await popup.gone();
+      assert.deepEqual(await values(page, 'user', 'pass'), ['ann', 'pw-real']);
+      await watched(browser);
+      await signIn(page, 'bob', 'pw-2');
+      await until('the question', async () => (await badge(t)) === '1');
+      const second = await browser.press(page);
+      await second.click('No');
+      await until('no question', async () => (await badge(t)) === '');
+      await shut(second);
+    },
+  ],
+  [
+    'attack: a page fills its form with what Arg cannot take',
+    async (t) => {
+      const { browser } = t;
+      await real(t, 'odd.test', 'Odd');
+      const long = 'x'.repeat(2000);
+      const both = [['a\0b', 'pw'], ['ab', 'p\0w'], [long, 'pw'], ['ab', long]];
+      for (const [user, pass] of both) {
+        const page = await browser.open('https://odd.test/');
+        await page.run(
+          (...all) => document.querySelectorAll('input').forEach((e, n) => (e.value = all[n])),
+          ...[user, pass],
+        );
+        const popup = await browser.press(page);
+        await popup.says(/Odd\s+ann/);
+        assert.doesNotMatch(await popup.text(), /Save this login/);
+        await enter(popup);
+        await popup.gone();
+        assert.deepEqual(await values(page, 'user', 'pass'), ['ann', 'pw-real']);
+      }
+      for (const user of ['a\0b', long]) {
+        const { popup } = await press(browser, 'https://odd.test/new', (user) => {
+          document.querySelector('[name=user]').value = user;
+        }, user);
+        const offered = await popup.run(() => document.querySelector('.offer input').value);
+        assert.equal(offered, '');
+        await shut(popup);
+      }
     },
   ],
   // run.mjs looks for all of these on the disk when the tests are over.

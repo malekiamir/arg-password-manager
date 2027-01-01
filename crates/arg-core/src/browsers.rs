@@ -317,6 +317,10 @@ impl Counts {
     }
 
     fn may_use(&self, login: &LoginRef, change: bool, now: u64) -> Result<(), Limit> {
+        let changes = self.uses.iter().find(|u| u.login == *login);
+        if change && changes.is_some_and(|u| u.changes.len() >= CHANGES) {
+            return Err(Limit::Changes);
+        }
         if self.lifted_at.is_some() {
             return Ok(());
         }
@@ -329,10 +333,6 @@ impl Counts {
             if others >= max {
                 return Err(Limit::Logins);
             }
-        }
-        let changes = self.uses.iter().find(|u| u.login == *login);
-        if change && changes.is_some_and(|u| u.changes.len() >= CHANGES) {
-            return Err(Limit::Changes);
         }
         Ok(())
     }
@@ -469,13 +469,18 @@ impl Browsers {
         Ok(self.pairings.remove(id).is_some())
     }
 
-    /// The user's answer in Arg's window (08 section 3.8, rule 1): `more` lifts the limits for
-    /// an hour, otherwise they stay.
+    /// The user's answer in Arg's window (08 section 3.8, rule 1). With `more`, the limits on
+    /// logins and requests are lifted for an hour. The one on changes never is: after a question
+    /// about that one, each login can be changed ten more times. Otherwise all stay.
     pub fn answer_limit(&mut self, id: &Id, more: bool, now: u64) -> Result<(), Error> {
         let p = self.pairings.get_mut(id).ok_or(Error::NotFound)?;
         if more {
             p.counts.settle(now);
-            p.counts.lifted_at = Some(now);
+            if p.reached == Some(Limit::Changes) {
+                p.counts.uses.iter_mut().for_each(|u| u.changes.clear());
+            } else {
+                p.counts.lifted_at = Some(now);
+            }
             self.store(id, None)?;
         }
         if let Some(p) = self.pairings.get_mut(id) {
@@ -523,7 +528,7 @@ impl Browsers {
         };
         p.counts.settle(now);
         if !p.counts.may_ask(now) {
-            p.reached = Some(Limit::Requests);
+            p.reached.get_or_insert(Limit::Requests);
             return Err(Limit::Requests);
         }
         *p.counts.minutes.entry(now / MINUTE).or_default() += 1;
@@ -537,7 +542,7 @@ impl Browsers {
         };
         p.counts.settle(now);
         if let Err(l) = p.counts.may_use(login, change, now) {
-            p.reached = Some(l);
+            p.reached.get_or_insert(l);
             return Err(l);
         }
         p.counts.uses(login, change, now);
@@ -779,6 +784,51 @@ mod tests {
             .expect("one is old");
         let again = b.uses(&id(1), &login(2), true, T + DAY);
         assert_eq!(again, Err(Limit::Changes));
+    }
+
+    /// A yes to another limit must not let a hijacked extension push the real password out of the
+    /// login's 32 versions.
+    #[test]
+    fn a_yes_lifts_the_limit_on_changes_only_if_it_was_about_changes() {
+        let (dir, mut b) = paired();
+        b.answer_limit(&id(1), true, T).expect("lifted");
+        for n in 0..30 {
+            b.uses(&id(1), &login(n), true, T).expect("any number");
+        }
+        for _ in 1..10 {
+            b.uses(&id(1), &login(2), true, T).expect("up to ten");
+        }
+        assert_eq!(b.uses(&id(1), &login(2), true, T), Err(Limit::Changes));
+        assert_eq!(b.info(T).expect("reads")[0].reached, Some(Limit::Changes));
+        b.answer_limit(&id(1), false, T).expect("answered");
+        assert_eq!(b.uses(&id(1), &login(2), true, T), Err(Limit::Changes));
+        b.answer_limit(&id(1), true, T).expect("answered");
+        let mut c = again(&dir, &b, T);
+        for _ in 0..10 {
+            c.uses(&id(1), &login(2), true, T).expect("ten more");
+        }
+        assert_eq!(c.uses(&id(1), &login(2), true, T), Err(Limit::Changes));
+    }
+
+    /// The user must not say yes to one limit and lift another, which the browser reached while they
+    /// read the question.
+    #[test]
+    fn a_question_about_a_limit_stays_until_it_is_answered() {
+        let (_dir, mut b) = paired();
+        let reached = |b: &mut Browsers| b.info(T).expect("reads")[0].reached;
+        for _ in 0..10 {
+            b.uses(&id(1), &login(1), true, T).expect("up to ten");
+        }
+        assert_eq!(b.uses(&id(1), &login(1), true, T), Err(Limit::Changes));
+        while b.ask(&id(1), T).is_ok() {}
+        assert_eq!(b.ask(&id(1), T), Err(Limit::Requests));
+        assert_eq!(reached(&mut b), Some(Limit::Changes));
+        b.answer_limit(&id(1), true, T).expect("answered");
+        assert_eq!(b.ask(&id(1), T), Err(Limit::Requests), "not lifted");
+        for _ in 0..11 {
+            let _ = b.uses(&id(1), &login(1), true, T);
+        }
+        assert_eq!(reached(&mut b), Some(Limit::Requests));
     }
 
     #[test]

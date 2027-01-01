@@ -7,9 +7,9 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use arg_core::{
-    Browser, Clipboard, Config, Core, Error, Field, Gate, ItemDraft, ItemKind, Keys, Limit, Phase,
-    Program, Reply, Request as Http, Response, SecretEdit, SyncState, Ticket, TotpEdit, Transport,
-    UrlMatch, UrlView,
+    Browser, Clipboard, Config, Core, Error, Field, Gate, InputClock, ItemDraft, ItemKind, Keys,
+    Limit, Phase, Program, Reply, Request as Http, Response, SecretEdit, SyncState, Ticket,
+    TotpEdit, Transport, UrlMatch, UrlView,
 };
 use arg_proto::extension::{
     Answer, CheckAnswer, Decision, Done, ExtensionId, Field as Asked, LoginRef, MatchAnswer,
@@ -801,6 +801,14 @@ fn a_typed_login_waits_for_the_user() {
     let all = waiting(&mut core, &t);
     let users: Vec<_> = all.iter().map(|e| e.username.as_str()).collect();
     assert_eq!(users, ["u5", "u4", "u3", "u2", "u1"]);
+    // A page that makes up logins pushes out its own, and one of another page at most.
+    for i in 0..9 {
+        let made_up = offer("https://flood.example", &format!("f{i}"), "", "p");
+        offered(&mut core, &t, made_up);
+    }
+    let users = waiting(&mut core, &t);
+    let users: Vec<_> = users.iter().map(|e| e.username.as_str()).collect();
+    assert_eq!(users, ["f8", "u5", "u4", "u3", "u2"]);
     assert_eq!(ask(&mut core, &t, settle(&all[1], Decision::Drop, "")), yes);
     assert_eq!(waiting(&mut core, &t).len(), 4);
     let bad = ask(&mut core, &t, offer("http://new.example", "u", "", "p"));
@@ -891,6 +899,56 @@ fn an_offer_ends_by_itself() {
             }
         );
     }
+}
+
+/// How long ago somebody touched the computer, as the test sets it.
+#[derive(Clone, Default)]
+struct Person(Arc<Mutex<Option<Duration>>>);
+
+impl InputClock for Person {
+    fn since_input(&mut self) -> Option<Duration> {
+        *self.0.lock().unwrap()
+    }
+}
+
+/// A fill is use of Arg only while somebody is at the computer. A hijacked extension needs nobody,
+/// and could keep Arg unlocked.
+#[test]
+fn fills_without_a_person_do_not_keep_arg_unlocked() {
+    let Some(h) = harness() else { return };
+    let mut core = h.core();
+    sign_up(&h, &mut core, "nobody@example.org", PW).unwrap();
+    let urls = [(BANK, UrlMatch::Origin)];
+    core.save_item(&login("Bank", "ann", "pw-1", &urls))
+        .unwrap();
+    let person = Person::default();
+    core.set_input_clock(Box::new(person.clone()));
+    connect(&core.gate(), 1);
+    let mut locks = |computer: Option<u64>, only_arg_counts: bool| {
+        let t = core.gate().ticket(&Id::new([1; 16]).unwrap()).unwrap();
+        let mut s = core.settings_get();
+        (s.idle_lock_minutes, s.only_arg_counts) = (1, only_arg_counts);
+        core.settings_set(s).unwrap();
+        let found = only(&mut core, &t, BANK);
+        *person.0.lock().unwrap() = computer.map(Duration::from_secs);
+        let t0 = Instant::now();
+        core.note_activity_at(t0);
+        std::thread::sleep(Duration::from_millis(40));
+        let filled = ask(&mut core, &t, fill(BANK, found, &[Asked::Password]));
+        assert!(matches!(filled, Answer::Done(Done::Fill(_))), "{filled:?}");
+        core.tick_at(t0 + Duration::from_millis(60_020));
+        let locked = core.status().phase == Phase::Locked;
+        if locked {
+            core.unlock(PW).unwrap();
+        }
+        locked
+    };
+    assert!(!locks(Some(0), false));
+    assert!(locks(Some(60), false));
+    // Where only use of Arg counts, and where the system does not say who is there.
+    assert!(!locks(Some(59), true));
+    assert!(locks(Some(60), true));
+    assert!(!locks(None, false));
 }
 
 /// What another device writes reaches the browser with the next sync, and a deletion too.

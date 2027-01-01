@@ -123,6 +123,8 @@ fn answer(app: &App, request: &Value) -> Value {
                     .collect::<Vec<_>>()
             )
         }
+        // How often the browsers have connected, which they do for each typed login.
+        "calls" => json!(app.calls.load(Ordering::SeqCst)),
         // The user's yes after a limit.
         "allow" => {
             for b in app.gate.browsers().unwrap() {

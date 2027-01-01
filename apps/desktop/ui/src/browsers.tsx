@@ -96,6 +96,13 @@ export function BrowsersTab() {
               its maker's own packages to use it with Arg.
             </p>
           )}
+          {p.state === 'denied' && (
+            <p class="hint">
+              Your system keeps Arg out of this browser's folder, so Arg cannot turn it on or off.
+              On a Mac, open System Settings, Privacy &amp; Security, Files &amp; Folders, and allow
+              Arg to use the data of this browser. Then try again here.
+            </p>
+          )}
           {p.state === 'other' && (
             <p class="hint">
               This browser starts another copy of Arg, or an older one. Turn it on to use this one.
@@ -408,7 +415,7 @@ export function LimitQuestion({ limit, onDone }: { limit: Limit; onDone: () => P
           Keep the limit
         </button>
         <button type="button" onClick={() => answer('answer_limit', { more: true })}>
-          It was me: no limits for one hour
+          It was me: {limit.limit === 'changes' ? 'allow 10 more' : 'no limits for one hour'}
         </button>
       </div>
       {error && <p class="error">{error}</p>}

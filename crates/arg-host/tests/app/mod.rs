@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 
 use arg_connect::Connector;
 use arg_core::{Clipboard, Core, Error, Gate, ItemDraft, ItemKind, SecretEdit, UrlMatch, UrlView};
-use arg_platform::local::Caller;
+use arg_platform::local::{Caller, Stream};
 use zeroize::Zeroizing;
 
 use crate::common::{Harness, harness, sign_up};
@@ -25,6 +25,8 @@ pub struct App {
     pub connector: Connector,
     pub socket: PathBuf,
     pub shown: Arc<AtomicU32>,
+    /// How many connections have come in.
+    pub calls: Arc<AtomicU32>,
     pub board: Board,
 }
 
@@ -57,10 +59,13 @@ impl App {
         let show = move || {
             count.fetch_add(1, Ordering::SeqCst);
         };
-        let connector = match caller {
-            None => Connector::new(core.clone(), show),
-            Some(c) => Connector::with_caller(core.clone(), show, move |_| c.clone()),
+        let calls = Arc::new(AtomicU32::new(0));
+        let count = calls.clone();
+        let who = move |s: &Stream| {
+            count.fetch_add(1, Ordering::SeqCst);
+            caller.clone().unwrap_or_else(|| s.caller())
         };
+        let connector = Connector::with_caller(core.clone(), show, who);
         let socket = socket(&h);
         connector.listen(&socket).unwrap();
         Some(Self {
@@ -70,6 +75,7 @@ impl App {
             connector,
             socket,
             shown,
+            calls,
             board,
         })
     }

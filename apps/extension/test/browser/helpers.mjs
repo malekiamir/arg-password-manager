@@ -28,9 +28,9 @@ export const answered = (popup) =>
   );
 
 /** Presses the button on a page and waits until the popup has an answer. */
-export async function press(browser, url, before = undefined) {
+export async function press(browser, url, before = undefined, ...args) {
   const page = await browser.open(url);
-  if (before) await page.run(before);
+  if (before) await page.run(before, ...args);
   const popup = await browser.press(page);
   await answered(popup);
   return { page, popup };
@@ -73,18 +73,30 @@ export async function ownPage(browser) {
 }
 
 /**
+ * As if half a minute had passed: the browser has put Arg's worker to sleep, and the user is at a
+ * form again. In less time Arg takes only four typed logins, and no person types more.
+ */
+async function later(browser) {
+  const own = await ownPage(browser);
+  await browser.rest();
+  await own.run(() => chrome.runtime.sendMessage({ soon: true }).catch(() => undefined));
+}
+
+/**
  * Waits until the script that notices logins is in the tab in front and in its frames. The browser
  * puts it there right after the page has loaded, which a person's hands never beat, but a test may.
+ * From then on, Arg takes four typed logins.
  */
 export async function watched(browser) {
   const own = await ownPage(browser);
   const everywhere = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     const target = { tabId: tab.id, allFrames: true };
-    const all = await chrome.scripting.executeScript({ target, func: () => !!globalThis.argWatch });
+    const all = await chrome.scripting.executeScript({ target, func: () => globalThis.argWatch === true });
     return all.every(({ result }) => result);
   };
   await until('the script that notices logins', () => own.run(everywhere));
+  await later(browser);
 }
 
 export const badge = async (t) => (await ownPage(t.browser)).run(() => chrome.action.getBadgeText({}));

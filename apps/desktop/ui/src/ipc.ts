@@ -35,6 +35,7 @@ const MESSAGES: Record<string, string> = {
   Protocol: 'Data from the server or from this device failed a check, so Arg stopped.',
   Platform: "This device's security chip or keystore failed.",
   Storage: "Arg could not read or write its files on this device.",
+  BrowserDenied: "Your system does not let Arg into this browser's folder. Allow it there first.",
   WrongState: 'That is not possible right now.',
   PasswordPolicy: 'The master password must have at least 12 characters.',
   InvalidInput: 'Something in the form is not valid.',

@@ -9,7 +9,7 @@ import { addressOf, fill } from './press';
 import { sync } from './sites';
 import { load } from './store';
 import { look } from './tab';
-import { heard, marked, offer } from './typed';
+import { give, heard, marked } from './typed';
 
 /** Fills if exactly one login matches. Returns false if the user has to look at the popup. */
 async function fillAtOnce(tab: chrome.tabs.Tab): Promise<boolean> {
@@ -47,12 +47,9 @@ chrome.permissions.onRemoved.addListener(keep);
 // An update of the extension ends what the browser runs for it.
 chrome.runtime.onInstalled.addListener(keep);
 
-let last: Promise<unknown> = Promise.resolve();
 chrome.runtime.onMessage.addListener((message, sender) => {
   const typed = heard(message, sender);
-  // One after the other, so that the button shows the last count. While Arg is locked or not
-  // there, nothing is kept.
-  if (typed) last = last.then(() => offer(typed.address, typed.login)).catch(() => undefined);
+  if (typed) void give(typed);
   // Any message wakes this part, but only a call like this one keeps it awake in Firefox.
   else void marked().catch(() => undefined);
 });

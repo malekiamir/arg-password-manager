@@ -14,7 +14,7 @@ import { add, ALL, patternOf, sync } from './sites';
 import { load } from './store';
 import { type Cannot, look, type Page, read, watch } from './tab';
 import { CANNOT, FORM, MADE, MISSING, PROBLEM, WHY } from './texts';
-import { loginIn, mark, marked, type TypedLogin } from './typed';
+import { fits, loginIn, mark, marked, type TypedLogin } from './typed';
 import {
   Field,
   type Login,
@@ -428,7 +428,7 @@ function Answer(props: AnswerProps) {
         <Create
           text={match.logins.length > 0 ? 'Another account?' : 'New here?'}
           host={host}
-          username={typed.username}
+          username={fits(typed.username) ? typed.username : ''}
           first={nothing}
           busy={busy}
           create={make}

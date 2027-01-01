@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 
 import { sleep, until } from './chrome.mjs';
 import {
+  answered,
   badge,
   CHANGE,
   connect,
@@ -218,6 +219,12 @@ export const pages = {
   'ask.test/between': frame('https://around.test/'),
   'later.test/': LOGIN,
   'later.test/in': LOGIN,
+  // It sends something else in the field of the password, and takes the click for that.
+  'later.test/secret': `${LOGIN}<script>
+    document.querySelector('button').addEventListener('click', () => {
+      const pass = document.querySelector('[name=pass]');
+      pass.value = 'encrypted-' + pass.value;
+    });</script>`,
 };
 
 export const tests = [
@@ -1414,6 +1421,7 @@ export const tests = [
       const { page, popup } = await press(browser, 'https://later.test/');
       await popup.says(/Arg has no login for later\.test\. Sign in as usual/);
       await shut(popup);
+      await watched(browser);
       await signIn(page, 'ann', 'pw-1');
       await until('the question', async () => (await badge(t)) === '1');
       await until('the next page', () => page.run(() => location.pathname === '/in'));
@@ -1426,6 +1434,23 @@ export const tests = [
       await shut(second);
       assert.deepEqual(await saved(t, 'later.test'), [['ann', 'pw-1', 1]]);
       assert.equal(await badge(t), '');
+    },
+  ],
+  [
+    'the password that counts is the typed one, not what the page makes of it',
+    async (t) => {
+      const { page, popup } = await press(t.browser, 'https://later.test/secret');
+      await answered(popup);
+      await shut(popup);
+      await watched(t.browser);
+      await signIn(page, 'eve', 'pw-typed');
+      await until('the question', async () => (await badge(t)) === '1');
+      const second = await t.browser.press(page);
+      await second.click('Save');
+      await second.says(/Saved/);
+      await shut(second);
+      const all = await saved(t, 'later.test');
+      assert.deepEqual(all.find(([name]) => name === 'eve'), ['eve', 'pw-typed', 1]);
     },
   ],
   [
