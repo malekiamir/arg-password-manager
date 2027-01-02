@@ -132,6 +132,15 @@ impl Shown {
             rules,
         }
     }
+
+    fn login(&self, login: LoginRef, exact: bool) -> Option<Login> {
+        Some(Login {
+            login,
+            record: ItemRecordV1::from_bytes(&self.record).ok()?,
+            permission: self.permission,
+            exact,
+        })
+    }
 }
 
 /// A decoded login.
@@ -222,72 +231,89 @@ fn create_password(length: usize) -> Result<Password, Problem> {
         .ok_or(Problem::NotAvailable)
 }
 
-/// The logins of an unlocked account, as the vault last showed them ([`Vault::shown`]), and its
+/// The logins of an unlocked account, as its vaults last showed them ([`Vault::shown`]), and its
 /// browsers.
 pub(crate) struct View {
-    vault_id: Id,
-    items: BTreeMap<Id, Shown>,
+    /// By vault, then by item: two vaults can hold items of the same id.
+    items: BTreeMap<Id, BTreeMap<Id, Shown>>,
+    /// The vault for new logins (05 section 3.16, "first vault"), if it takes any.
+    new_logins: Option<Id>,
     pub browsers: Browsers,
     /// The newest last.
     offers: Vec<Offer>,
 }
 
 impl View {
-    pub fn new(vault: &Vault, browsers: Browsers) -> Self {
+    pub fn new<'a>(
+        vaults: impl Iterator<Item = &'a Vault>,
+        new_logins: Option<Id>,
+        browsers: Browsers,
+    ) -> Self {
         let mut view = Self {
-            vault_id: vault.state.vault_id,
             items: BTreeMap::new(),
+            new_logins,
             browsers,
             offers: Vec::new(),
         };
-        view.follow(vault);
+        vaults.for_each(|v| view.follow(v));
         view
     }
 
-    /// Takes over what changed in the vault.
+    /// Takes over what changed in a vault. Nothing is filled from an unconfirmed one (05 section
+    /// 3.16).
     pub fn follow(&mut self, vault: &Vault) {
-        let mut old = std::mem::take(&mut self.items);
-        self.items = vault
-            .shown()
-            .map(|(id, record)| {
-                let permission = vault.permission(id);
-                let same = old
-                    .remove(id)
-                    .filter(|s| Arc::ptr_eq(&s.record, record) && s.permission == permission);
-                (*id, same.unwrap_or_else(|| Shown::new(record, permission)))
-            })
-            .collect();
+        let vault_id = vault.state.vault_id;
+        let mut old = self.items.remove(&vault_id).unwrap_or_default();
+        if !vault.confirmed {
+            return;
+        }
+        let items = vault.shown().map(|(id, record)| {
+            let permission = vault.permission(id);
+            let same = old
+                .remove(id)
+                .filter(|s| Arc::ptr_eq(&s.record, record) && s.permission == permission);
+            (*id, same.unwrap_or_else(|| Shown::new(record, permission)))
+        });
+        self.items.insert(vault_id, items.collect());
     }
 
-    /// Whether it shows every live item of the vault with its content, and nothing else.
+    /// See [`View::new_logins`].
+    pub fn save_to(&mut self, vault: Option<Id>) {
+        self.new_logins = vault;
+    }
+
+    /// Whether it shows every live item of the vault with its content, and nothing else; of an
+    /// unconfirmed vault, nothing at all.
     #[cfg(debug_assertions)]
     pub fn shows(&self, vault: &Vault) -> bool {
+        let Some(items) = self.items.get(&vault.state.vault_id) else {
+            return !vault.confirmed;
+        };
         let live: Vec<_> = vault.ids().filter(|id| vault.is_live(id)).collect();
-        live.len() == self.items.len()
+        vault.confirmed
+            && live.len() == items.len()
             && live.iter().all(|id| {
-                let (shown, content) = (self.items.get(id), vault.content(id));
+                let (shown, content) = (items.get(id), vault.content(id));
                 shown.zip(content).is_some_and(|(s, c)| {
                     Arc::ptr_eq(&s.record, c) && s.permission == vault.permission(id)
                 })
             })
     }
 
-    fn logins(&self) -> impl Iterator<Item = (&Id, &Shown, &[Rule])> {
-        self.items
-            .iter()
-            .filter_map(|(id, s)| Some((id, s, s.rules.as_deref()?)))
+    fn logins(&self) -> impl Iterator<Item = (LoginRef, &Shown, &[Rule])> {
+        self.items.iter().flat_map(|(vault, items)| {
+            items.iter().filter_map(|(item, s)| {
+                let login = LoginRef {
+                    vault_id: *vault,
+                    item_id: *item,
+                };
+                Some((login, s, s.rules.as_deref()?))
+            })
+        })
     }
 
-    fn login(&self, id: &Id, s: &Shown, exact: bool) -> Option<Login> {
-        Some(Login {
-            login: LoginRef {
-                vault_id: self.vault_id,
-                item_id: *id,
-            },
-            record: ItemRecordV1::from_bytes(&s.record).ok()?,
-            permission: s.permission,
-            exact,
-        })
+    fn shown(&self, login: &LoginRef) -> Option<&Shown> {
+        self.items.get(&login.vault_id)?.get(&login.item_id)
     }
 
     /// The list of fills for Arg's window, the newest first.
@@ -298,9 +324,9 @@ impl View {
             .map(|f| FillInfo {
                 login: f.login,
                 title: titles
-                    .entry(f.login.item_id)
+                    .entry((f.login.vault_id, f.login.item_id))
                     .or_insert_with(|| {
-                        let shown = self.items.get(&f.login.item_id)?;
+                        let shown = self.shown(&f.login)?;
                         let r = ItemRecordV1::from_bytes(&shown.record).ok()?;
                         Some(r.title.as_str().to_owned())
                     })
@@ -326,9 +352,9 @@ impl View {
     fn matching(&self, page: &Site) -> Vec<Login> {
         let mut found: Vec<Login> = self
             .logins()
-            .filter_map(|(id, s, rules)| {
+            .filter_map(|(login, s, rules)| {
                 let f = fit(rules, page);
-                f.matches().then(|| self.login(id, s, f == Fit::Exact))?
+                f.matches().then(|| s.login(login, f == Fit::Exact))?
             })
             .collect();
         found.sort_by_cached_key(|l| self.order(l));
@@ -348,9 +374,9 @@ impl View {
                 .filter(|(_, _, rules)| fit(rules, page) != Fit::Never)
         };
         let mut same: Vec<(Login, Origin)> = near()
-            .filter_map(|(id, s, rules)| {
+            .filter_map(|(login, s, rules)| {
                 let host = Origin::new(same_domain(rules, page)?.shown()).ok()?;
-                Some((self.login(id, s, false)?, host))
+                Some((s.login(login, false)?, host))
             })
             .collect();
         if !same.is_empty() {
@@ -498,11 +524,9 @@ impl View {
         login: &LoginRef,
         fits: impl FnOnce(&[Rule]) -> bool,
     ) -> Result<Login, Problem> {
-        let id = &login.item_id;
-        self.items
-            .get(id)
-            .filter(|s| login.vault_id == self.vault_id && s.rules.as_deref().is_some_and(fits))
-            .and_then(|s| self.login(id, s, false))
+        self.shown(login)
+            .filter(|s| s.rules.as_deref().is_some_and(fits))
+            .and_then(|s| s.login(*login, false))
             .ok_or(Problem::NoMatch)
     }
 
@@ -585,10 +609,10 @@ impl View {
         counted.map_err(|_| Problem::Limit)
     }
 
-    /// Names a login that is about to be created.
+    /// Names a login that is about to be created, in the user's first vault.
     fn new_login(&self) -> Result<LoginRef, Problem> {
         Ok(LoginRef {
-            vault_id: self.vault_id,
+            vault_id: self.new_logins.ok_or(Problem::NotSaved)?,
             item_id: crate::rng::id().map_err(|_| Problem::NotSaved)?,
         })
     }
@@ -797,6 +821,11 @@ impl View {
 }
 
 impl Change {
+    /// The vault that it changes.
+    pub(crate) fn vault(&self) -> Id {
+        self.login.vault_id
+    }
+
     /// Its line in the list of fills.
     pub(crate) fn line(&self) -> Fill {
         Fill {

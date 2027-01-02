@@ -13,7 +13,7 @@ use arg_proto::transport::{
     AccountKeyWrapsList, ErrorCode, LogEntries, PushKind, VaultAppend, VaultLog,
 };
 use arg_proto::types::{Bytes, Id, List};
-use arg_proto::vault::{ITEM_BUCKETS, ItemBox, ItemVersion, VaultPayload};
+use arg_proto::vault::{ITEM_BUCKETS, ItemBox, ItemVersion, VAULTS_MAX, VaultPayload};
 use arg_proto::vaultlog::VaultState;
 use axum::extract::{Path, State};
 use axum::http::{StatusCode, Uri};
@@ -239,14 +239,26 @@ pub(crate) async fn append(
         .await?
         .map(|r| r.try_get::<Vec<u8>, _>("owner"))
         .transpose()?;
-    if owner.as_deref() != Some(&s.user_id.as_bytes()[..]) {
-        return Err(code(ErrorCode::NotFound));
-    }
-    // Step 4 on the first entry: the batch must extend the head.
     let c = first.tbs.chain.as_ref().ok_or(code(ErrorCode::Malformed))?;
     if c.log_kind != LogKind::VaultLog || c.log_id != vault {
         return Err(code(ErrorCode::ChainMismatch));
     }
+    if owner.is_none() && c.seq == 0 {
+        let [genesis] = raw.as_slice() else {
+            return Err(code(ErrorCode::Malformed));
+        };
+        if !blobs.is_empty() {
+            return Err(code(ErrorCode::Malformed));
+        }
+        create(&mut tx, s, &vault, genesis, &statements).await?;
+        tx.commit().await?;
+        st.wake_outbox();
+        return Ok(StatusCode::NO_CONTENT.into_response());
+    }
+    if owner.as_deref() != Some(&s.user_id.as_bytes()[..]) {
+        return Err(code(ErrorCode::NotFound));
+    }
+    // Step 4 on the first entry: the batch must extend the head.
     let (head_seq, head_hash) = db::head(&mut tx, LogKind::VaultLog.code(), &vault)
         .await?
         .ok_or(code(ErrorCode::NotFound))?;
@@ -373,6 +385,79 @@ pub(crate) async fn append(
     tx.commit().await?;
     st.wake_outbox();
     Ok(StatusCode::NO_CONTENT.into_response())
+}
+
+/// A vault the user creates after sign-up (05 sections 3.1 and 4.2, step 3): its log is unknown,
+/// and the request holds the genesis alone.
+async fn create(
+    tx: &mut db::Tx,
+    s: &SessionView,
+    vault: &Id,
+    bytes: &[u8],
+    statements: &[SignedStatement],
+) -> Result<(), ApiError> {
+    // Step 2: the session's device signs.
+    let signed = statements
+        .iter()
+        .all(|e| (e.tbs.signer_user_id, e.tbs.signer_device_id) == (s.user_id, s.device_id));
+    if !signed {
+        return Err(code(ErrorCode::Unauthorized));
+    }
+    // One at a time for each account, so the limit holds.
+    crate::rereg::lock_account(tx, &s.user_id).await?;
+    let owned: i64 = sqlx::query("SELECT count(*) AS n FROM vaults WHERE owner = $1")
+        .bind(&s.user_id.as_bytes()[..])
+        .fetch_one(&mut **tx)
+        .await?
+        .try_get("n")?;
+    if owned >= i64::from(VAULTS_MAX) {
+        return Err(code(ErrorCode::RateLimited));
+    }
+    let owner_log = crate::devlist::load(tx, &s.user_id, &mut View::default()).await?;
+    let mut view = View::default();
+    view.load_user(tx, &s.user_id).await?;
+    view.load_for(tx, LogKind::VaultLog, vault, statements)
+        .await?;
+    let checked = check(
+        bytes,
+        &[StatementType::VaultWrite],
+        Some((LogKind::VaultLog, *vault)),
+        None,
+        &view,
+    )?;
+    let t = &checked.statement.tbs;
+    VaultState::genesis(&checked, &owner_log)?;
+    db::insert_entry(
+        tx,
+        &NewEntry {
+            kind: LogKind::VaultLog.code(),
+            log: vault,
+            seq: 0,
+            entry_hash: checked.statement_hash.0,
+            signer: t.signer_key_hash.0,
+            counter: t.signer_counter,
+            statement: bytes,
+        },
+    )
+    .await
+    .map_err(dup)?;
+    sqlx::query("INSERT INTO vaults (vault_id, owner) VALUES ($1, $2)")
+        .bind(&vault.as_bytes()[..])
+        .bind(&s.user_id.as_bytes()[..])
+        .execute(&mut **tx)
+        .await
+        .map_err(dup)?;
+    crate::push::enqueue(
+        tx,
+        &s.user_id,
+        PushKind::Vault,
+        Some(*vault),
+        0,
+        None,
+        crate::state::now_ms(),
+    )
+    .await?;
+    Ok(())
 }
 
 /// Versions per item whose blobs the server keeps (05 section 3.9; DECISIONS.md D-20).

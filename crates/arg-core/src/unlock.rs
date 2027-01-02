@@ -1,6 +1,7 @@
 //! Online unlock of an enrolled device: spec 02 section 3.2, client steps C1 to C12, with 01
 //! section 3.2 for the device wrap and 05 section 3.13 for the cache.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -10,15 +11,16 @@ use arg_proto::envelope::{Checked, Expectation, MemoryState, Verdict, VerifiedSt
 use arg_proto::keys::{KeyWrapBody, KeyWrapPayload, WrapKind};
 use arg_proto::registry::{LogKind, SUITE_S1, StatementType};
 use arg_proto::transport::{LogEntries, WrapRequest};
+use arg_proto::types::Id;
 use arg_proto::{Decode, Encode};
 
 use crate::account::{self, Stored, apply_floor, max_counter};
-use crate::cache::{Cache, OpenError};
+use crate::cache::{Cache, OpenError, Row, table};
 use crate::chain::KeyChain;
 use crate::devlist;
 use crate::held::HeldLogs;
 use crate::keys::{AccountKey, Device, kek_mp, open_device_wrap};
-use crate::profile::Profile;
+use crate::profile::{Profile, VaultPin};
 use crate::session;
 use crate::transport::{Api, decode};
 use crate::{Config, Error, Unlocked, password};
@@ -148,8 +150,8 @@ pub(crate) fn finish(
         return Err(first_error.unwrap_or(Error::NoKeyPath));
     };
     if ak.generation.get() < n {
-        // Step 12: behind. The personal vault's key is wrapped under generation n, so nothing
-        // is readable yet: ask the other devices for a wrap (06 section 3.4.7).
+        // Step 12: behind. The vault keys are wrapped under generation n, so nothing is readable
+        // yet: ask the other devices for a wrap (06 section 3.4.7).
         let _ = session.call(
             api,
             "POST",
@@ -184,10 +186,22 @@ pub(crate) fn finish(
         Err(OpenError::Newer) => return Err(Error::Protocol(arg_proto::Error::RolledBack)),
     };
     let rebuilt = created && !new_device;
+    if rebuilt {
+        // This device's own entries in them are not in the new own-signature record.
+        let pinned = profile.vaults.iter().map(|p| p.vault_id());
+        let all = pinned.chain([&profile.first_vault]);
+        let rows: Vec<Row> = all
+            .map(|id| (table::UNFETCHED, id.as_bytes().to_vec(), Vec::new()))
+            .collect();
+        cache.put_all(&rows)?;
+    }
     let stored = Stored::load(&cache)?;
     // The pinned head may not be ahead of what the server serves (00 section 8.3).
     devlist::check_pin(stored.head(LogKind::DeviceList, &user), &state)?;
-    pin_followed_vault(&mut profile, &stored, dir)?;
+    // A device that recovered the account adopts all that the server lists first.
+    if !list.added_by_reset(&profile.device_id) {
+        pin_followed_vault(&mut profile, &stored, dir)?;
+    }
     let mut new: Vec<&Checked> = Vec::new();
     for c in list_checked.iter().chain(&accepted_wraps) {
         if !stored.state.is_accepted(&c.statement_hash) {
@@ -222,6 +236,7 @@ pub(crate) fn finish(
     // The served list verified to its end.
     let mut held = HeldLogs::load(&cache)?;
     held.note(&mut cache, LogKind::DeviceList, user, list.head.seq, Ok(()))?;
+    let unfetched = unfetched(&cache)?;
 
     Ok(Unlocked {
         profile,
@@ -233,21 +248,33 @@ pub(crate) fn finish(
         list,
         chain,
         held,
-        rebuilt,
+        unfetched,
         clone_alert,
-        vault: None,
+        vaults: Default::default(),
+        listed: Vec::new(),
+        dir: dir.to_path_buf(),
         approvals: Vec::new(),
     })
+}
+
+/// The vaults whose logs a rebuilt cache has not fetched to their ends yet.
+fn unfetched(cache: &Cache) -> Result<BTreeSet<Id>, Error> {
+    let rows = cache.scan(table::UNFETCHED)?.into_iter();
+    rows.map(|(k, _)| {
+        let id = <[u8; 16]>::try_from(k).map_err(|_| Error::Storage)?;
+        Id::new(id).map_err(|_| Error::Storage)
+    })
+    .collect()
 }
 
 /// A profile from before it kept the pin: the vault log this device already follows is the vault
 /// it adopted.
 fn pin_followed_vault(profile: &mut Profile, stored: &Stored, dir: &Path) -> Result<(), Error> {
-    if profile.vault_pin.is_none() {
-        profile.vault_pin = stored.head(LogKind::VaultLog, &profile.personal_vault);
-        if profile.vault_pin.is_some() {
-            profile.save(dir)?;
-        }
+    if profile.vaults.is_empty()
+        && let Some(head) = stored.head(LogKind::VaultLog, &profile.first_vault)
+    {
+        profile.set_pin(VaultPin::confirmed(head))?;
+        profile.save(dir)?;
     }
     Ok(())
 }
@@ -310,6 +337,7 @@ pub(crate) fn offline(
     }
     let held = HeldLogs::load(&cache)?;
     let chain = KeyChain::load(&cache, &list)?;
+    let unfetched = unfetched(&cache)?;
     Ok(Unlocked {
         profile,
         device,
@@ -320,9 +348,11 @@ pub(crate) fn offline(
         list,
         chain,
         held,
-        rebuilt: false,
+        unfetched,
         clone_alert: false,
-        vault: None,
+        vaults: Default::default(),
+        listed: Vec::new(),
+        dir: dir.to_path_buf(),
         approvals: Vec::new(),
     })
 }

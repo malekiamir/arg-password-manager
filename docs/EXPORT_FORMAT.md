@@ -1,6 +1,6 @@
 # Arg export format, version 1
 
-Arg exports a vault as one UTF-8 JSON file (spec 05 section 3.17). It uses the layout of Bitwarden's unencrypted JSON export, which Bitwarden and many other password managers import; Arg has not tested each of them. Arg's own details sit in `arg` objects, which other importers ignore and Arg's importer reads, so a file exported from Arg imports back into Arg without loss.
+Arg exports the user's own vaults as one UTF-8 JSON file (spec 05 section 3.17). It uses the layout of Bitwarden's unencrypted JSON export, which Bitwarden and many other password managers import; Arg has not tested each of them. Arg's own details sit in `arg` objects, which other importers ignore and Arg's importer reads, so a file exported from Arg imports back into Arg without loss.
 
 **The file is not encrypted.** Anyone who can read it can read every password in it. Keep it only as long as you need it, then delete it.
 
@@ -54,5 +54,6 @@ When Arg imports a file (Bitwarden JSON), it uses `arg` wherever it is present. 
 ## Not exported
 
 - Items in the trash, and older versions of items.
-- Where an item came from when it was moved between vaults.
+- Which vault an item is in, and where it came from when it was moved between vaults.
+- The items of a vault that is closed or unconfirmed (spec 05 section 3.16). Arg says how many vaults are missing.
 - From M4, the secret fields of items shared with you as fill-only (spec 04, FO-1 and FO-4).

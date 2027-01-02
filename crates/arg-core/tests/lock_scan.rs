@@ -59,6 +59,17 @@ fn lock_leaves_no_key_in_memory() {
         d.password = SecretEdit::Set(Zeroizing::new("correct pw".into()));
         c.save_item(&d).unwrap().0
     });
+    // And a second vault with an item (M4 WP2).
+    let work = on_worker(&mut core, |c| {
+        let work = c.create_vault("Work").unwrap();
+        let mut d = ItemDraft::new(ItemKind::Login, "Office");
+        d.vault = Some(work.clone());
+        d.password = SecretEdit::Set(Zeroizing::new("another pw".into()));
+        let office = c.save_item(&d).unwrap().0;
+        c.reveal_field(&office, Field::Password).unwrap();
+        work
+    });
+    let of_work = format!("vault key 1 of {work}");
     on_worker(&mut core, |c| {
         c.list_items("", false).unwrap();
         c.get_item(&id).unwrap();
@@ -80,13 +91,14 @@ fn lock_leaves_no_key_in_memory() {
         "UEK private key",
         "cache key",
         "vault key 1",
+        &of_work,
     ] {
         assert!(names.contains(&want), "{want} missing from {names:?}");
     }
 
     // Positive control: the keys the unlocked core holds are found.
     let before = scan(&needles, &mask).unwrap();
-    for held in ["account key", "cache key", "vault key 1"] {
+    for held in ["account key", "cache key", "vault key 1", &of_work] {
         assert!(
             before.hits.iter().any(|hit| hit.name == held),
             "the scanner did not find the held {held}: {before:?}"

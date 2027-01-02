@@ -479,6 +479,24 @@ impl MemoryState {
         *e = (*e).max(c);
     }
 
+    /// Forgets every entry of a log, as if none had been accepted: the log turned out not to be
+    /// the one it was taken for (05 section 3.16).
+    pub fn forget(&mut self, log_kind: LogKind, log_id: &Id) {
+        let mut gone = std::collections::HashSet::new();
+        self.hashes.retain(|(kind, id, _), hash| {
+            let of_log = *kind == log_kind && id == log_id;
+            if of_log {
+                gone.insert(*hash);
+            }
+            !of_log
+        });
+        self.heads.remove(&(log_kind, *log_id));
+        self.last_counter
+            .retain(|(kind, id, _), _| *kind != log_kind || id != log_id);
+        self.accepted.retain(|hash| !gone.contains(hash));
+        self.counters.retain(|_, hash| !gone.contains(hash));
+    }
+
     /// Step 11 for a statement that passed: record it, and for a log entry advance the head.
     pub fn accept(&mut self, c: &Checked) {
         let t = &c.statement.tbs;

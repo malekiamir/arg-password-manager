@@ -87,8 +87,10 @@ pub struct TotpView {
 /// One line of `list_items`.
 #[derive(Clone, PartialEq, Eq)]
 pub struct ItemSummary {
-    /// Identifier: 32 hex digits.
+    /// Identifier, for the commands that take one. Only the core reads it.
     pub id: String,
+    /// The vault it is in ([`crate::VaultInfo::id`]).
+    pub vault: String,
     /// Type.
     pub kind: ItemKind,
     /// Title.
@@ -111,7 +113,7 @@ pub struct ItemSummary {
 /// What `get_item` returns.
 #[derive(Clone, PartialEq, Eq)]
 pub struct ItemView {
-    /// Identifier.
+    /// Identifier, as in [`ItemSummary::id`].
     pub id: String,
     /// The version an edit builds on.
     pub version: u64,
@@ -187,6 +189,9 @@ pub struct FieldDraft {
 pub struct ItemDraft {
     /// `None` creates an item.
     pub id: Option<String>,
+    /// The vault for a new item ([`crate::VaultInfo::id`]); `None` is the first one. Ignored on
+    /// an update: [`crate::Core::move_item`] moves items.
+    pub vault: Option<String>,
     /// The version the user edited, from [`ItemView::version`]; ignored on create.
     pub base_version: u64,
     /// Type.
@@ -214,6 +219,7 @@ impl ItemDraft {
     pub fn new(kind: ItemKind, title: &str) -> Self {
         Self {
             id: None,
+            vault: None,
             base_version: 0,
             kind,
             title: title.into(),
@@ -321,7 +327,13 @@ fn matching(m: MatchMode) -> UrlMatch {
     }
 }
 
-pub(crate) fn summary(id: &Id, r: &ItemRecordV1, deleted: bool, conflicted: bool) -> ItemSummary {
+pub(crate) fn summary(
+    id: String,
+    vault: &Id,
+    r: &ItemRecordV1,
+    deleted: bool,
+    conflicted: bool,
+) -> ItemSummary {
     let (username, host) = match &r.body {
         ItemBody::Login { username, urls, .. } => (
             username.as_str().to_string(),
@@ -330,7 +342,8 @@ pub(crate) fn summary(id: &Id, r: &ItemRecordV1, deleted: bool, conflicted: bool
         _ => (String::new(), None),
     };
     ItemSummary {
-        id: id_hex(id),
+        id,
+        vault: vault.to_string(),
         kind: kind_of(r),
         title: r.title.as_str().to_string(),
         username,
@@ -360,7 +373,7 @@ pub(crate) fn matches(r: &ItemRecordV1, query: &str) -> bool {
 }
 
 pub(crate) fn view(
-    id: &Id,
+    id: String,
     version: u64,
     r: &ItemRecordV1,
     deleted: bool,
@@ -386,7 +399,7 @@ pub(crate) fn view(
         _ => (String::new(), false, Vec::new()),
     };
     ItemView {
-        id: id_hex(id),
+        id,
         version,
         kind: kind_of(r),
         title: r.title.as_str().to_string(),

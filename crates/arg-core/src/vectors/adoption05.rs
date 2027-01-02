@@ -39,7 +39,7 @@ impl VaultFx {
         let (wrap, _) = scripted(&[&det("owner-wrap-1", 24)], || k.owner_wrap(ak));
         let owner = owner();
         let (metadata, _) = scripted(&[&det("metadata-nonce", 24)], || {
-            crate::signup::seal_metadata(&k, &owner)
+            crate::vault::first_metadata(&k, &owner, crate::signup::FIRST_VAULT)
         });
         log.push(
             lf,
@@ -183,7 +183,7 @@ impl Judge<'_> {
             &self.lf.entries[..self.list],
             self.log,
         )?;
-        // As the product does (`Unlocked::adopt_vault`).
+        // As the product does (`crate::vaults`).
         let source = match &self.pin {
             Some(h) => VaultSource::Pinned(h.clone()),
             None if list.added_by_reset(&self.me) => VaultSource::Reset,

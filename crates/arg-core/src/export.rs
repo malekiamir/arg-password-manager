@@ -1,4 +1,4 @@
-//! Export (05 section 3.17; DESIGN section 4.8): the live items of the personal vault, at their
+//! Export (05 section 3.17; DESIGN section 4.8): the live items of the user's vaults, at their
 //! current versions, as an unencrypted JSON file. The layout is Bitwarden's unencrypted export,
 //! which other password managers import; Arg's own details sit under `arg`, so that Arg's
 //! import reads the file back without loss. docs/EXPORT_FORMAT.md documents it.
@@ -27,6 +27,8 @@ pub struct ExportSummary {
     pub items: usize,
     /// Items left out, because they are shared as fill-only (05 section 3.17, rule 2).
     pub fill_only: usize,
+    /// Vaults left out, because they are closed or unconfirmed ([`crate::VaultAccess`]).
+    pub vaults_left_out: usize,
 }
 
 /// JSON text in a zeroized buffer.

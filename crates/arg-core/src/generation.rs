@@ -412,12 +412,16 @@ pub(crate) fn reregister_with(
         &new_input,
     )?;
     u.session = session;
-    // 05 section 3.11, after the commit: item 2, or item 1 for an exposure reason.
-    let (mut env, vault) = u.parts(api)?;
-    match reason {
-        RotationReason::RegistrationChanged => vault.rewrap(&mut env),
-        _ => vault.rotate(&mut env),
-    }
+    // 05 section 3.11, after the commit: item 2, or item 1 for an exposure reason. The new
+    // generation stands, whatever is wrong with one vault: that one takes no write until a later
+    // sync has caught up (`Vault::catch_up`).
+    u.review(api);
+    let vaults = u.own_vaults();
+    u.each(api, &vaults, |env, v| match reason {
+        RotationReason::RegistrationChanged => v.rewrap(env),
+        _ => v.rotate(env),
+    })?;
+    Ok(())
 }
 
 /// 06 section 3.4.7: seals this device's inner box of the current generation to `requester` if

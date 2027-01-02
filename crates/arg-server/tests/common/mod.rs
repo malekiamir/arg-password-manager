@@ -704,6 +704,48 @@ impl Account {
         .unwrap()
     }
 
+    /// The genesis of a vault, with boxes that nobody can open.
+    pub fn vault_genesis(
+        &mut self,
+        vault: Id,
+        owner_kind: OwnerKind,
+        owner_id: Id,
+    ) -> SignedStatement {
+        let owner_wrap = KeyWrapBody {
+            context: WrapContext {
+                wrap_kind: WrapKind::VaultKeyUnderAk,
+                wrapped: KeyRef::VaultKey(VaultKeyRef {
+                    vault_id: vault,
+                    version: one(),
+                }),
+                wrapping: KeyRef::AccountKey(AccountKeyRef {
+                    user_id: self.user,
+                    generation: one(),
+                }),
+            },
+            r#box: WrapBox::Aead(aead(48)),
+        };
+        let payload = VaultPayload::Genesis {
+            owner: VaultOwner {
+                owner_kind,
+                owner_id,
+            },
+            vk_commit: Hash(arg_crypto::random::array().unwrap()),
+            owner_wrap: Some(owner_wrap),
+            root_grant_id: None,
+            metadata: aead(512 + 16),
+        };
+        let chain = ChainLink {
+            log_kind: LogKind::VaultLog,
+            log_id: vault,
+            seq: 0,
+            prev: Hash::ZERO,
+        };
+        let observed = vec![self.device_list_head.clone()];
+        let ty = StatementType::VaultWrite;
+        self.statement(ty, Some(chain), observed, payload.to_bytes())
+    }
+
     /// An item write extending the vault head, with its blob. `bucket` is the padded record size.
     pub fn item_write(&mut self, bucket: usize) -> (Vec<u8>, Vec<u8>) {
         let blob: ItemBox = aead(bucket + 16);
@@ -875,40 +917,7 @@ pub fn signup_statements(user: Id, device: Device) -> (Account, Vec<Vec<u8>>) {
         }
         .to_bytes(),
     );
-    let vault_genesis = acct.statement(
-        StatementType::VaultWrite,
-        Some(ChainLink {
-            log_kind: LogKind::VaultLog,
-            log_id: vault,
-            seq: 0,
-            prev: Hash::ZERO,
-        }),
-        vec![acct.device_list_head.clone()],
-        VaultPayload::Genesis {
-            owner: VaultOwner {
-                owner_kind: OwnerKind::Personal,
-                owner_id: user,
-            },
-            vk_commit: Hash(arg_crypto::random::array().unwrap()),
-            owner_wrap: Some(KeyWrapBody {
-                context: WrapContext {
-                    wrap_kind: WrapKind::VaultKeyUnderAk,
-                    wrapped: KeyRef::VaultKey(VaultKeyRef {
-                        vault_id: vault,
-                        version: one(),
-                    }),
-                    wrapping: KeyRef::AccountKey(AccountKeyRef {
-                        user_id: user,
-                        generation: one(),
-                    }),
-                },
-                r#box: WrapBox::Aead(aead(48)),
-            }),
-            root_grant_id: None,
-            metadata: aead(512 + 16),
-        }
-        .to_bytes(),
-    );
+    let vault_genesis = acct.vault_genesis(vault, OwnerKind::Personal, user);
     acct.vault_head = (0, vault_genesis.tbs.statement_hash());
     (
         acct,

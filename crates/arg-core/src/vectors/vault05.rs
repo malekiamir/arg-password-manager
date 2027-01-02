@@ -1139,7 +1139,7 @@ fn build_log() -> Log {
     // 0: genesis, as sign-up writes it.
     let (wrap, d1) = scripted(&[&det("owner-wrap-1-1", 24)], || k1.owner_wrap(&a));
     let (meta, d2) = scripted(&[&det("metadata-nonce", 24)], || {
-        crate::signup::seal_metadata(&k1, &owner)
+        crate::vault::first_metadata(&k1, &owner, crate::signup::FIRST_VAULT)
     });
     let mut draws = d1;
     draws.extend(d2);

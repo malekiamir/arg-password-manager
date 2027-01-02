@@ -36,7 +36,7 @@ use arg_proto::transport::{
     RecoveryCommitted, RecoveryOpenSubmit, RecoveryRequests, RecoverySessionInfo, RequestNonce,
     StepUp,
 };
-use arg_proto::types::{Bytes, Hash, Id, PublicKey, Set, Signature, Text};
+use arg_proto::types::{Bytes, Hash, Id, List, PublicKey, Set, Signature, Text};
 
 use crate::generation::{next_record, verify_new};
 use crate::keys::{
@@ -269,8 +269,8 @@ impl Saved {
     }
 
     /// Step 7's end and step 8: the account is recovered, and N its only device, with a `full`
-    /// session. N keeps its profile, unlocks, adopts the personal vault (05 section 3.16, case
-    /// 4), fences it and rotates its key.
+    /// session. N keeps its profile, unlocks, adopts the personal vaults (05 section 3.16, case
+    /// 4), fences them and rotates their keys.
     #[allow(
         clippy::too_many_arguments,
         reason = "the commit's results and the device's own state"
@@ -296,16 +296,18 @@ impl Saved {
             enc_ref: self.enc_ref.clone(),
             enc_pk: self.enc_pk,
             anchor: self.anchor,
-            personal_vault: *info.vaults.first().ok_or(Error::NotFound)?,
-            // Set when the vault is adopted, below.
-            vault_pin: None,
+            first_vault: *info.vaults.first().ok_or(Error::NotFound)?,
+            // Set when the vaults are adopted, below.
+            vaults: List::default(),
         };
         profile.save(dir)?;
         discard(dir, None);
         let entries = devlist::fetch(&mut session, api, &self.user)?;
         let device = self.device(platform);
-        let u = crate::unlock::finish(api, dir, profile, device, session, kek, &entries, true)?;
-        let mut u = u.enter(api, dir)?;
+        let mut u = crate::unlock::finish(api, dir, profile, device, session, kek, &entries, true)?;
+        u.listed = info.vaults.into_vec();
+        let mut u = u.enter(api)?;
+        // The account is this device's. What is wrong with one vault does not change that.
         u.catch_up(api)?;
         Ok(u)
     }

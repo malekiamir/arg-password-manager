@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 
 use arg_crypto::{Secret, reg};
 use arg_proto::codec::{Decode, Encode};
+use arg_proto::registry::LogKind;
 use arg_proto::types::{AeadBox, Id};
 use arg_proto::vault::{CacheKeyFile, CacheKeyFormat, CacheKeyRef};
 use rusqlite::{Connection, OptionalExtension, params};
@@ -37,13 +38,14 @@ pub(crate) mod table {
     pub const LOG: u16 = 0x0003;
     /// The own-signature record: `counter` → `StatementHash` of what this device signed.
     pub const OWN_SIGNATURE: u16 = 0x0004;
-    /// Item blobs by `CiphertextHash` (05 section 3.13: blobs within retention).
+    /// Item blobs (05 section 3.13: blobs within retention): `vault_id || CiphertextHash`.
     pub const BLOB: u16 = 0x0005;
-    /// Queued writes (05 section 3.8) by a rising `u64`.
+    /// Queued writes (05 section 3.8): `vault_id ||` a rising `u64`.
     pub const QUEUE: u16 = 0x0006;
     /// Held logs (03 section 3.4): `log_kind || log_id` → the position and two times.
     pub const HELD: u16 = 0x0007;
-    /// Conflict marks the user dismissed (05 section 3.7): item id → the version marked.
+    /// Conflict marks the user dismissed (05 section 3.7): `vault_id || item_id` → the version
+    /// marked.
     pub const SEEN_CONFLICT: u16 = 0x0008;
     /// Connected browsers (08 section 2.8): pairing id → its record (`browsers`).
     pub const PAIRING: u16 = 0x0009;
@@ -53,6 +55,9 @@ pub(crate) mod table {
     pub const FILLS: u16 = 0x000B;
     /// What the own device list names by hash (`chain`): generation → `AccountKeyWraps`.
     pub const ACCOUNT_KEY_WRAPS: u16 = 0x000C;
+    /// The vaults whose logs a rebuilt cache has not fetched to their ends yet: vault id → empty.
+    /// This device's own entries in them are not in its own-signature record (05 section 3.13).
+    pub const UNFETCHED: u16 = 0x000D;
 }
 
 /// A row to write: table, key, plaintext value (sealed by [`Cache::put_all`]).
@@ -63,6 +68,9 @@ pub(crate) type Opened = (Vec<u8>, Zeroizing<Vec<u8>>);
 
 /// `META` key of the next signer counter (00 section 7.5).
 pub(crate) const META_NEXT_COUNTER: &[u8] = b"next-counter";
+/// `META` key that says that the rows of vaults carry their vault in the key. Caches from before
+/// M4 held one vault and lack it ([`Cache::name_vault`]).
+const META_BY_VAULT: &[u8] = b"by-vault";
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS records (
     tbl INTEGER NOT NULL,
@@ -312,10 +320,16 @@ impl Cache {
 
     /// Every row of a table, in key order.
     pub fn scan(&self, tbl: u16) -> Result<Vec<Opened>, Error> {
-        let mut stmt = self
-            .conn
-            .prepare("SELECT k, v FROM records WHERE tbl = ?1 ORDER BY k")?;
-        let rows = stmt.query_map(params![tbl], |r| {
+        self.scan_from(tbl, &[])
+    }
+
+    /// The rows of a table whose keys begin with `prefix`, in key order.
+    pub fn scan_from(&self, tbl: u16, prefix: &[u8]) -> Result<Vec<Opened>, Error> {
+        let mut stmt = self.conn.prepare(
+            "SELECT k, v FROM records WHERE tbl = ?1 AND k >= ?2 AND (?3 IS NULL OR k < ?3)
+             ORDER BY k",
+        )?;
+        let rows = stmt.query_map(params![tbl, prefix, end_of(prefix)], |r| {
             Ok((r.get::<_, Vec<u8>>(0)?, r.get::<_, Vec<u8>>(1)?))
         })?;
         let mut out = Vec::new();
@@ -327,13 +341,65 @@ impl Cache {
         Ok(out)
     }
 
+    /// Takes over a cache from before M4, which held the rows of one vault, `vault`, without
+    /// its id in their keys.
+    pub fn name_vault(&mut self, vault: &Id) -> Result<(), Error> {
+        if self.get(table::META, META_BY_VAULT)?.is_some() {
+            return Ok(());
+        }
+        let mut rows: Vec<Row<Zeroizing<Vec<u8>>>> = Vec::new();
+        let mut old = Vec::new();
+        for tbl in [table::BLOB, table::QUEUE, table::SEEN_CONFLICT] {
+            for (k, v) in self.scan(tbl)? {
+                rows.push((tbl, of_vault(vault, &k), v));
+                old.push((tbl, k));
+            }
+        }
+        rows.push((table::META, META_BY_VAULT.to_vec(), Vec::new().into()));
+        self.replace(&old, &rows)
+    }
+
+    /// Deletes everything about a vault: its log, its content, its queue and what was noted
+    /// about it. The own-signature record stays.
+    pub fn forget_vault(&mut self, vault: &Id) -> Result<(), Error> {
+        let log = log_prefix(LogKind::VaultLog.code(), vault);
+        let mut gone = vec![
+            (table::HELD, log.clone()),
+            (table::UNFETCHED, vault.as_bytes().to_vec()),
+        ];
+        for (k, hash) in self.scan_from(table::LOG, &log)? {
+            gone.push((table::LOG, k));
+            gone.push((table::STATEMENT, hash.to_vec()));
+        }
+        for tbl in [table::BLOB, table::QUEUE, table::SEEN_CONFLICT] {
+            let rows = self.scan_from(tbl, vault.as_bytes())?;
+            gone.extend(rows.into_iter().map(|(k, _)| (tbl, k)));
+        }
+        self.replace::<Vec<u8>>(&gone, &[])
+    }
+
     /// Writes rows in one transaction (00 section 7.4, step 11: one atomic commit).
     pub fn put_all<V: AsRef<[u8]>>(&mut self, rows: &[Row<V>]) -> Result<(), Error> {
+        self.replace(&[], rows)
+    }
+
+    /// Deletes rows, by table and key, and writes others in one transaction.
+    fn replace<V: AsRef<[u8]>>(
+        &mut self,
+        gone: &[(u16, Vec<u8>)],
+        rows: &[Row<V>],
+    ) -> Result<(), Error> {
         let sealed = rows
             .iter()
             .map(|(t, k, v)| Ok((*t, k.clone(), self.seal(*t, k, v.as_ref())?)))
             .collect::<Result<Vec<Row>, Error>>()?;
         let tx = self.conn.transaction()?;
+        for (t, k) in gone {
+            tx.execute(
+                "DELETE FROM records WHERE tbl = ?1 AND k = ?2",
+                params![t, k],
+            )?;
+        }
         for (t, k, v) in sealed {
             tx.execute(
                 "INSERT OR REPLACE INTO records (tbl, k, v) VALUES (?1, ?2, ?3)",
@@ -346,15 +412,8 @@ impl Cache {
 
     /// Deletes rows of `tbl` in one transaction.
     pub fn delete_all(&mut self, tbl: u16, keys: &[Vec<u8>]) -> Result<(), Error> {
-        let tx = self.conn.transaction()?;
-        for k in keys {
-            tx.execute(
-                "DELETE FROM records WHERE tbl = ?1 AND k = ?2",
-                params![tbl, k],
-            )?;
-        }
-        tx.commit()?;
-        Ok(())
+        let gone: Vec<_> = keys.iter().map(|k| (tbl, k.clone())).collect();
+        self.replace::<Vec<u8>>(&gone, &[])
     }
 
     /// The next signer counter, if one was stored.
@@ -432,10 +491,141 @@ pub(crate) fn open_key_file(
     )
 }
 
+/// What the keys of a log's rows begin with.
+pub(crate) fn log_prefix(kind: u16, log_id: &Id) -> Vec<u8> {
+    [&kind.to_be_bytes()[..], log_id.as_bytes()].concat()
+}
+
 /// Key of a [`table::LOG`] row.
 pub(crate) fn log_key(kind: u16, log_id: &Id, seq: u64) -> Vec<u8> {
-    let mut k = kind.to_be_bytes().to_vec();
-    k.extend_from_slice(log_id.as_bytes());
+    let mut k = log_prefix(kind, log_id);
     k.extend_from_slice(&seq.to_be_bytes());
     k
+}
+
+/// Key of a row of [`table::BLOB`], [`table::QUEUE`] or [`table::SEEN_CONFLICT`].
+pub(crate) fn of_vault(vault: &Id, key: &[u8]) -> Vec<u8> {
+    [vault.as_bytes(), key].concat()
+}
+
+/// The first key after all that begin with `prefix`, if there is one.
+fn end_of(prefix: &[u8]) -> Option<Vec<u8>> {
+    let last = prefix.iter().rposition(|b| *b != 0xff)?;
+    let mut end = prefix[..=last].to_vec();
+    end[last] += 1;
+    Some(end)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn id(n: u8) -> Id {
+        Id::new([n; 16]).unwrap()
+    }
+
+    fn keys(c: &Cache, tbl: u16) -> Vec<Vec<u8>> {
+        c.scan(tbl).unwrap().into_iter().map(|(k, _)| k).collect()
+    }
+
+    struct Dir(PathBuf);
+
+    impl Dir {
+        fn new() -> Self {
+            let dir = std::env::temp_dir().join(format!("arg-cache-{}", Id::random().unwrap()));
+            std::fs::create_dir_all(&dir).unwrap();
+            Self(dir)
+        }
+    }
+
+    impl Drop for Dir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    /// The end of a range is right for every prefix, also one of bytes that cannot rise.
+    #[test]
+    fn a_prefix_finds_its_rows_and_no_others() {
+        let dir = Dir::new();
+        let mut c = Cache::for_tests(&dir.0);
+        let all: [&[u8]; 6] = [
+            &[1],
+            &[1, 0xff],
+            &[1, 0xff, 0],
+            &[1, 0xff, 0xff, 7],
+            &[2],
+            &[0xff, 0xff, 1],
+        ];
+        let rows: Vec<Row> = all.iter().map(|k| (1, k.to_vec(), vec![9])).collect();
+        c.put_all(&rows).unwrap();
+        c.put_all(&[(2, vec![1, 0xff, 3], vec![9])]).unwrap();
+        for prefix in [&[][..], &[1], &[1, 0xff], &[1, 0xff, 0xff], &[0xff], &[3]] {
+            let found: Vec<_> = c.scan_from(1, prefix).unwrap();
+            let found: Vec<_> = found.into_iter().map(|(k, _)| k).collect();
+            let want: Vec<_> = all.iter().filter(|k| k.starts_with(prefix)).collect();
+            assert_eq!(found.iter().collect::<Vec<_>>(), want, "{prefix:?}");
+        }
+    }
+
+    /// A cache from before M4 held one vault. Its rows get that vault's id, once.
+    #[test]
+    fn an_earlier_cache_gets_its_vault_named() {
+        let dir = Dir::new();
+        let mut c = Cache::for_tests(&dir.0);
+        let tables = [table::BLOB, table::QUEUE, table::SEEN_CONFLICT];
+        for t in tables {
+            c.put_all(&[(t, vec![t as u8; 8], vec![t as u8])]).unwrap();
+        }
+        c.name_vault(&id(3)).unwrap();
+        let named = |t: u16| of_vault(&id(3), &[t as u8; 8]);
+        for t in tables {
+            assert_eq!(keys(&c, t), [named(t)]);
+            assert_eq!(c.get(t, &named(t)).unwrap().unwrap()[..], [t as u8]);
+        }
+        c.name_vault(&id(4)).unwrap();
+        assert_eq!(keys(&c, table::QUEUE), [named(table::QUEUE)]);
+    }
+
+    /// Everything about one vault goes, and nothing about another or about the device list.
+    #[test]
+    fn a_vault_is_forgotten_alone() {
+        let dir = Dir::new();
+        let mut c = Cache::for_tests(&dir.0);
+        let fill = |c: &mut Cache, kind: LogKind, log: u8| {
+            let hash = vec![log ^ kind.code() as u8; 32];
+            c.put_all(&[
+                (table::LOG, log_key(kind.code(), &id(log), 0), hash.clone()),
+                (table::STATEMENT, hash, vec![1]),
+                (table::HELD, log_prefix(kind.code(), &id(log)), vec![1]),
+            ])
+            .unwrap();
+        };
+        for v in [3, 4] {
+            fill(&mut c, LogKind::VaultLog, v);
+            for t in [table::BLOB, table::QUEUE, table::SEEN_CONFLICT] {
+                c.put_all(&[(t, of_vault(&id(v), &[7]), vec![1])]).unwrap();
+            }
+            c.put_all(&[(table::UNFETCHED, id(v).as_bytes().to_vec(), vec![])])
+                .unwrap();
+        }
+        fill(&mut c, LogKind::DeviceList, 3);
+        c.put_all(&[(table::OWN_SIGNATURE, vec![0; 8], vec![1])])
+            .unwrap();
+        let count = |c: &Cache| {
+            let n: i64 = c
+                .conn
+                .query_row("SELECT count(*) FROM records", [], |r| r.get(0))
+                .unwrap();
+            n
+        };
+        assert_eq!(count(&c), 2 * 7 + 3 + 1);
+        c.forget_vault(&id(3)).unwrap();
+        assert_eq!(count(&c), 7 + 3 + 1);
+        for t in [table::BLOB, table::QUEUE, table::SEEN_CONFLICT] {
+            assert_eq!(keys(&c, t), [of_vault(&id(4), &[7])]);
+        }
+        assert_eq!(keys(&c, table::UNFETCHED), [id(4).as_bytes().to_vec()]);
+        assert_eq!(keys(&c, table::LOG).len(), 2);
+    }
 }

@@ -49,6 +49,9 @@ const MESSAGES: Record<string, string> = {
     'Another change came first: an item change waiting for your decision, or a key change made on another device. Resolve the item, or lock and unlock Arg, then try again.',
   Locked: 'Arg is locked.',
   NotPermitted: 'This item is shared with you for filling in only. Arg does not show, copy or change it.',
+  VaultClosed: 'Arg could not open this vault. Your other vaults are not affected.',
+  VaultUnconfirmed:
+    'A device that is no longer in your account created this vault. Confirm that the vault is yours before you use it.',
   NotRecovered: 'The recovery did not go through. Enter your Recovery Kit again to continue it.',
   BreachCheckUnavailable: 'The breach check could not be reached.',
   ImportFormat: 'The file is not in the chosen format, or it is too large.',

@@ -1,6 +1,7 @@
-//! The personal vault (05): item encryption (2.3 to 2.6), replaying the vault log (3.4, in
+//! One personal vault (05): item encryption (2.3 to 2.6), replaying the vault log (3.4, in
 //! `arg_proto::vaultlog`), reading items (3.3), pull (3.5), push with compare-and-swap (3.6),
-//! rebase (3.7), the offline queue (3.8) and history (3.9).
+//! rebase (3.7), the offline queue (3.8) and history (3.9). Which vaults the user has, and which
+//! of them may be written to and filled from, is in [`crate::vaults`].
 //!
 //! Every write takes a fresh item key (3.2, step 3, "when the device chooses one"), so a queued
 //! or rebased write never depends on which serial was current when it was made.
@@ -22,12 +23,12 @@ use arg_proto::keys::{KeyRef, VaultKeyRef, WrapBox, WrapContext, WrapKind};
 use arg_proto::logs::DeviceList;
 use arg_proto::registry::{LogKind, SUITE_S1, StatementType};
 use arg_proto::transport::{ErrorCode, VaultAppend, VaultLog};
-use arg_proto::types::{AeadBox, Bytes, Hash, Id, List, Set};
+use arg_proto::types::{AeadBox, Bytes, Hash, Id, List, Set, Text};
 use arg_proto::vault::{
     ITEM_BUCKETS, ItemAeadContext, ItemBox, ItemKeyCommitInput, ItemKeyIntro, ItemKeyRef,
-    ItemRecordV1, ItemVersion, METADATA_BUCKETS, MetadataBox, NoticeReason, VaultEntryType,
-    VaultKeyCommitInput, VaultMetadataContext, VaultMetadataV1, VaultOwner, VaultPayload, pad,
-    plaintext_schema, unpad,
+    ItemRecordV1, ItemVersion, METADATA_BUCKETS, MetadataBox, NoticeReason, OwnerKind,
+    VaultEntryType, VaultKeyCommitInput, VaultMetadataContext, VaultMetadataV1, VaultOwner,
+    VaultPayload, pad, plaintext_schema, unpad,
 };
 use arg_proto::vaultlog::{Effect, OwnerLog, VaultState};
 use subtle::ConstantTimeEq;
@@ -35,11 +36,11 @@ use zeroize::Zeroizing;
 
 use crate::Error;
 use crate::account;
-use crate::cache::{Cache, Row, log_key, table};
+use crate::cache::{Cache, Row, log_key, log_prefix, of_vault, table};
 use crate::chain::KeyChain;
 use crate::fill::Permission;
 use crate::held::HeldLogs;
-use crate::keys::{AccountKey, Device, ctx_vault_key_under_ak};
+use crate::keys::{AccountKey, Device, VaultKey, ctx_vault_key_under_ak};
 use crate::session::Session;
 use crate::transport::{Api, decode};
 
@@ -283,13 +284,6 @@ pub(crate) fn own_signature_alert(
 }
 
 /// `metadata_box` (2.6).
-#[cfg_attr(
-    not(any(test, feature = "vectors")),
-    allow(
-        dead_code,
-        reason = "rotation and rename come with M2; the vectors use it"
-    )
-)]
 pub(crate) fn seal_metadata(
     vk: &Secret<32>,
     ctx: &VaultMetadataContext,
@@ -297,6 +291,25 @@ pub(crate) fn seal_metadata(
 ) -> Result<MetadataBox, Error> {
     let padded = Zeroizing::new(pad(&meta.to_bytes(), &METADATA_BUCKETS)?);
     seal(reg::AEAD_VAULT_METADATA, vk, &ctx.to_bytes(), &padded)
+}
+
+/// The metadata box of a new personal vault: version 1 under `VK_1`.
+pub(crate) fn first_metadata(
+    vk: &VaultKey,
+    owner: &VaultOwner,
+    name: &str,
+) -> Result<MetadataBox, Error> {
+    let meta = VaultMetadataV1 {
+        name: Text::new(name.into())?,
+        description: Text::default(),
+    };
+    let ctx = VaultMetadataContext {
+        owner: owner.clone(),
+        vault_id: vk.reference.vault_id,
+        metadata_version: 1,
+        vk_version: vk.reference.version.get(),
+    };
+    seal_metadata(&vk.key, &ctx, &meta)
 }
 
 /// Opens a `metadata_box` (2.6, with the reader's checks of 2.3).
@@ -444,8 +457,9 @@ pub(crate) struct Env<'a> {
     /// How the last answers left the logs (03 section 3.4).
     pub held: &'a mut HeldLogs,
     pub user: Id,
-    /// The cache was rebuilt at this unlock (3.13, "Opening", step 2).
-    pub rebuilt: bool,
+    /// The vaults whose logs a rebuilt cache has not fetched to their ends yet (3.13, "Opening",
+    /// step 2).
+    pub unfetched: &'a mut BTreeSet<Id>,
 }
 
 impl Env<'_> {
@@ -469,6 +483,9 @@ pub enum SyncState {
 /// decrypted record.
 pub(crate) struct Vault {
     pub state: VaultState,
+    /// Whether it is certainly the user's own (3.16). Otherwise it is shown, but neither filled
+    /// from nor written to. [`crate::Unlocked::review`] keeps it.
+    pub confirmed: bool,
     /// Opened `VK` versions.
     vks: BTreeMap<u32, Secret<32>>,
     /// The newest content of each item, queued writes included: its encoded `ItemRecordV1`,
@@ -498,10 +515,6 @@ pub(crate) fn queued_anyway(e: Error) -> Result<(), Error> {
     }
 }
 
-fn queue_key(k: u64) -> Vec<u8> {
-    k.to_be_bytes().to_vec()
-}
-
 fn checked_of(bytes: &[u8]) -> Result<Checked, Error> {
     let statement = SignedStatement::from_bytes(bytes)?;
     Ok(Checked {
@@ -518,17 +531,36 @@ impl Vault {
         self.vks.iter().map(|(v, k)| (*v, k.expose()))
     }
 
-    /// Opens the personal vault at unlock: replays the cached log, pulls, opens the keys and
-    /// decrypts every item's newest content, then pushes any queued writes.
-    pub fn open(env: &mut Env<'_>, vault_id: Id) -> Result<Self, Error> {
+    fn id(&self) -> &Id {
+        &self.state.vault_id
+    }
+
+    /// The vault with nothing of it opened yet.
+    fn bare(state: VaultState) -> Self {
+        Self {
+            state,
+            confirmed: false,
+            vks: BTreeMap::new(),
+            plain: BTreeMap::new(),
+            stale: BTreeSet::new(),
+            queue: BTreeMap::new(),
+            seen_conflicts: BTreeMap::new(),
+            fill_only: BTreeSet::new(),
+            clone_alert: false,
+            sync: SyncState::Synced,
+        }
+    }
+
+    /// Opens a vault from the cache: replays its log, opens the keys and decrypts every item's
+    /// newest content. If the cache does not know the vault and `ask` is set, the genesis comes
+    /// from the server; otherwise that is `Unreachable`. Unconfirmed until the caller has looked
+    /// at how this device came by it.
+    pub fn load(env: &mut Env<'_>, vault_id: Id, ask: bool) -> Result<Self, Error> {
         let owner_log = env.list;
         // The cached log, verified when it was stored.
         let mut state: Option<VaultState> = None;
-        let prefix = log_key(LogKind::VaultLog.code(), &vault_id, 0);
-        for (k, h) in env.cache.scan(table::LOG)? {
-            if k.len() != prefix.len() || k[..18] != prefix[..18] {
-                continue;
-            }
+        let log = log_prefix(LogKind::VaultLog.code(), &vault_id);
+        for (_, h) in env.cache.scan_from(table::LOG, &log)? {
             let s = env.cache.get(table::STATEMENT, &h)?.ok_or(Error::Storage)?;
             let c = checked_of(&s)?;
             match &mut state {
@@ -539,31 +571,26 @@ impl Vault {
             }
             env.state.accept(&c);
         }
-        let mut queue = BTreeMap::new();
-        for (k, v) in env.cache.scan(table::QUEUE)? {
-            let key = u64::from_be_bytes(k[..].try_into().map_err(|_| Error::Storage)?);
-            queue.insert(key, QueuedOp::from_bytes(&v).map_err(|_| Error::Storage)?);
-        }
         let mut v = match state {
-            Some(state) => Self {
-                state,
-                vks: BTreeMap::new(),
-                plain: BTreeMap::new(),
-                stale: BTreeSet::new(),
-                queue,
-                seen_conflicts: BTreeMap::new(),
-                fill_only: BTreeSet::new(),
-                clone_alert: false,
-                sync: SyncState::Synced,
-            },
-            None => {
-                let mut v = Self::fetch_genesis(env, vault_id)?;
-                v.queue = queue;
-                v
-            }
+            Some(state) => Self::bare(state),
+            None if ask => Self::fetch_genesis(env, vault_id)?,
+            None => return Err(Error::Unreachable),
         };
-        for (k, n) in env.cache.scan(table::SEEN_CONFLICT)? {
-            let id = <[u8; 16]>::try_from(&k[..]).map_err(|_| Error::Storage)?;
+        // The keys of these rows begin with the vault.
+        let own = |k: &[u8]| k.get(16..).map(<[u8]>::to_vec).ok_or(Error::Storage);
+        for (k, op) in env.cache.scan_from(table::QUEUE, vault_id.as_bytes())? {
+            let key = <[u8; 8]>::try_from(own(&k)?).map_err(|_| Error::Storage)?;
+            let op = QueuedOp::from_bytes(&op).map_err(|_| Error::Storage)?;
+            v.queue.insert(u64::from_be_bytes(key), op);
+        }
+        if !v.queue.is_empty() {
+            v.sync = SyncState::Pending;
+        }
+        let seen = env
+            .cache
+            .scan_from(table::SEEN_CONFLICT, vault_id.as_bytes())?;
+        for (k, n) in seen {
+            let id = <[u8; 16]>::try_from(own(&k)?).map_err(|_| Error::Storage)?;
             let version = <[u8; 8]>::try_from(&n[..]).map_err(|_| Error::Storage)?;
             v.seen_conflicts.insert(
                 Id::new(id).map_err(|_| Error::Storage)?,
@@ -572,30 +599,21 @@ impl Vault {
         }
         v.open_keys(env.ak, &env.list.generations, env.chain)?;
         v.rebuild_plain(env)?;
-        // After a local or quick unlock there is no session: the cached log is all there is,
-        // and the queue waits for an online unlock (02 section 3.9, step 8).
-        if env.session.is_offline() {
-            if !v.queue.is_empty() {
-                v.sync = SyncState::Pending;
-            }
-            if !v.is_complete() {
-                v.note(env, Err(proto(arg_proto::Error::BlobMissing)))?;
-            }
-            return Ok(v);
-        }
-        match v.pull(env) {
-            // Queued writes that cannot be pushed now do not keep the vault closed.
-            Ok(()) => v.push(env).or_else(queued_anyway)?,
-            // Held, not invalid (03 section 3.4): the vault opens at its last accepted entry. Nor
-            // does it stay closed for a queued write that needs content the server left out.
-            Err(Error::Protocol(arg_proto::Error::Pending | arg_proto::Error::BlobMissing)) => {}
-            Err(e) => return Err(e),
-        }
         Ok(v)
     }
 
-    /// The genesis from the server, for a cache built afresh. Whether the log is this device's
-    /// vault is decided once it is pulled (3.16; [`crate::Unlocked::enter`]).
+    /// The cached log is all there is for now, and the queue waits: after a local or quick
+    /// unlock, which has no session (02 section 3.9, step 8), or when the server gives no answer.
+    pub fn stay(&self, env: &mut Env<'_>) -> Result<(), Error> {
+        if self.is_complete() {
+            Ok(())
+        } else {
+            self.note(env, Err(proto(arg_proto::Error::BlobMissing)))
+        }
+    }
+
+    /// The genesis from the server, for a vault that the cache does not hold. Whether the log is
+    /// this device's vault is decided once it is pulled (3.16; [`crate::vaults`]).
     fn fetch_genesis(env: &mut Env<'_>, vault_id: Id) -> Result<Self, Error> {
         let log: VaultLog = decode(&env.session.call(
             env.api,
@@ -614,17 +632,65 @@ impl Vault {
         }
         let copied = account::store(env.cache, &env.device.sig_hash(), &[&c])?;
         env.state.accept(&c);
-        Ok(Self {
-            state,
-            vks: BTreeMap::new(),
-            plain: BTreeMap::new(),
-            stale: BTreeSet::new(),
-            queue: BTreeMap::new(),
-            seen_conflicts: BTreeMap::new(),
-            fill_only: BTreeSet::new(),
-            clone_alert: copied && !env.rebuilt,
-            sync: SyncState::Synced,
-        })
+        let mut v = Self::bare(state);
+        v.clone_alert = copied && !env.unfetched.contains(&vault_id);
+        Ok(v)
+    }
+
+    /// Creates a personal vault of the user's (3.1) under the current generation, and returns it
+    /// once the server has it.
+    pub fn create(env: &mut Env<'_>, name: &str) -> Result<Self, Error> {
+        let vault_id = crate::rng::id()?;
+        let vk = VaultKey::generate(vault_id)?;
+        let owner = VaultOwner {
+            owner_kind: OwnerKind::Personal,
+            owner_id: env.user,
+        };
+        let payload = VaultPayload::Genesis {
+            vk_commit: vk.commit(),
+            owner_wrap: Some(vk.owner_wrap(env.ak)?),
+            root_grant_id: None,
+            metadata: first_metadata(&vk, &owner, name)?,
+            owner,
+        };
+        let s = account::sign(
+            env.cache,
+            env.device,
+            &env.user,
+            StatementType::VaultWrite,
+            Some(ChainLink {
+                log_kind: LogKind::VaultLog,
+                log_id: vault_id,
+                seq: 0,
+                prev: Hash::ZERO,
+            }),
+            vec![env.list_head()?],
+            payload.to_bytes(),
+        )?;
+        let bytes = s.to_bytes();
+        let c = Self::verify_entry(env.state, vault_id, &bytes)?;
+        let mut v = Self::bare(VaultState::genesis(&c, env.list)?);
+        v.open_keys(env.ak, &env.list.generations, env.chain)?;
+        let path = format!("/v1/vaults/{vault_id}/log");
+        let body = VaultAppend {
+            entries: List::new(vec![Bytes::new(bytes.clone())?])?,
+            blobs: List::default(),
+        };
+        let sent = env.session.call(env.api, "POST", &path, body.to_bytes());
+        if let Err(e) = sent {
+            // The answer may have been lost on its way: then the vault is there.
+            let log = match e {
+                Error::Unreachable => env.session.call(env.api, "GET", &path, Vec::new()),
+                _ => return Err(e),
+            };
+            let log: VaultLog = log.and_then(|b| decode(&b)).map_err(|_| e)?;
+            if log.entries.first().is_none_or(|first| first[..] != bytes) {
+                return Err(e);
+            }
+        }
+        account::store(env.cache, &env.device.sig_hash(), &[&c])?;
+        env.state.accept(&c);
+        Ok(v)
     }
 
     fn verify_entry(state: &MemoryState, vault_id: Id, bytes: &[u8]) -> Result<Checked, Error> {
@@ -693,9 +759,13 @@ impl Vault {
 
     /// The vault's name (2.6).
     pub fn name(&self) -> Result<String, Error> {
+        Ok(self.metadata()?.name.as_str().to_string())
+    }
+
+    fn metadata(&self) -> Result<VaultMetadataV1, Error> {
         let s = &self.state;
         let (b, vkv) = &s.metadata;
-        let m = open_metadata(
+        open_metadata(
             self.vk(*vkv)?,
             &VaultMetadataContext {
                 owner: s.owner.clone(),
@@ -704,8 +774,7 @@ impl Vault {
                 vk_version: *vkv,
             },
             b,
-        )?;
-        Ok(m.name.as_str().to_string())
+        )
     }
 
     /// The item key of `serial` (3.3, steps 2 and 3).
@@ -742,7 +811,8 @@ impl Vault {
         let it = self.state.items.get(&item_id).ok_or(Error::NotFound)?;
         let v = it.version(version).ok_or(Error::NotFound)?;
         let current = it.newest_content().item_version == version;
-        let blob = cache.get(table::BLOB, &v.blob_hash.0)?.ok_or(if current {
+        let blob = cache.get(table::BLOB, &self.row(&v.blob_hash.0))?;
+        let blob = blob.ok_or(if current {
             proto(arg_proto::Error::BlobMissing)
         } else {
             proto(arg_proto::Error::HistoryPurged)
@@ -752,6 +822,20 @@ impl Vault {
         let ik = self.item_key(item_id, v.ik_serial)?;
         let vkv = it.serial(v.ik_serial).ok_or(Error::Internal)?.vk_version;
         open_item(&ik, &self.aead_ctx(item_id, version, v.ik_serial, vkv), &b)
+    }
+
+    /// The key of one of this vault's rows.
+    fn row(&self, key: &[u8]) -> Vec<u8> {
+        of_vault(self.id(), key)
+    }
+
+    fn queue_row(&self, key: u64, op: &QueuedOp) -> Row {
+        (table::QUEUE, self.row(&key.to_be_bytes()), op.to_bytes())
+    }
+
+    /// Whether the cache holds the content of an item's version.
+    pub fn has_blob(&self, cache: &Cache, blob_hash: &Hash) -> Result<bool, Error> {
+        Ok(cache.get(table::BLOB, &self.row(&blob_hash.0))?.is_some())
     }
 
     /// Decrypts the newest content of every item, then lays queued writes over it.
@@ -1000,6 +1084,17 @@ impl Vault {
         })
     }
 
+    /// 3.16: this device writes nothing to an unconfirmed vault.
+    pub fn writable(&self) -> Result<(), Error> {
+        if !self.confirmed {
+            Err(Error::VaultUnconfirmed)
+        } else if self.state.needs_rotation {
+            Err(proto(arg_proto::Error::RotationPending))
+        } else {
+            Ok(())
+        }
+    }
+
     /// Queues a write (3.2) and tries to push it. `record` is the encoded `ItemRecordV1`.
     /// `base_version` is the version the user edited, 0 for a new item.
     pub fn write(
@@ -1027,9 +1122,7 @@ impl Vault {
         record: Option<&[u8]>,
         also: Option<Row>,
     ) -> Result<u64, Error> {
-        if self.state.needs_rotation {
-            return Err(proto(arg_proto::Error::RotationPending));
-        }
+        self.writable()?;
         if self.is_held(&item_id) {
             return Err(Error::Conflict);
         }
@@ -1059,6 +1152,24 @@ impl Vault {
         Ok(version)
     }
 
+    /// Takes a new item back that the server has not confirmed. Returns whether it has: then the
+    /// item stays.
+    pub fn is_committed_or_withdraw(
+        &mut self,
+        env: &mut Env<'_>,
+        item_id: Id,
+    ) -> Result<bool, Error> {
+        if self.state.items.contains_key(&item_id) {
+            return Ok(true);
+        }
+        let queued = self.queue.iter().filter(|(_, o)| o.item_id == item_id);
+        let keys: Vec<u64> = queued.map(|(k, _)| *k).collect();
+        self.dequeue(env.cache, &keys)?;
+        self.plain.remove(&item_id);
+        self.publish(env);
+        Ok(false)
+    }
+
     /// Syncs after a write was queued. The write is safe in the queue, so neither a server that
     /// gives no answer nor one whose data fails a check makes the write fail: the status shows
     /// what is wrong ([`HeldLogs::problem`]).
@@ -1072,16 +1183,14 @@ impl Vault {
         env: &mut Env<'_>,
         records: &[Zeroizing<Vec<u8>>],
     ) -> Result<usize, Error> {
-        if self.state.needs_rotation {
-            return Err(proto(arg_proto::Error::RotationPending));
-        }
+        self.writable()?;
         let first = self.queue.keys().next_back().map_or(1, |k| k + 1);
         let mut rows = Vec::with_capacity(records.len());
         let mut ops = Vec::with_capacity(records.len());
         for (key, r) in (first..).zip(records) {
             let id = crate::rng::id()?;
             let op = self.build_content(VaultEntryType::CreateItem, id, 1, 0, 1, r)?;
-            rows.push((table::QUEUE, queue_key(key), op.to_bytes()));
+            rows.push(self.queue_row(key, &op));
             ops.push((key, op, r.clone()));
         }
         env.cache.put_all(&rows)?;
@@ -1097,7 +1206,7 @@ impl Vault {
 
     fn enqueue(&mut self, cache: &mut Cache, op: QueuedOp, also: Option<Row>) -> Result<(), Error> {
         let key = self.queue.keys().next_back().map_or(1, |k| k + 1);
-        let mut rows = vec![(table::QUEUE, queue_key(key), op.to_bytes())];
+        let mut rows = vec![self.queue_row(key, &op)];
         rows.extend(also);
         cache.put_all(&rows)?;
         self.queue.insert(key, op);
@@ -1153,6 +1262,11 @@ impl Vault {
                 Vec::new(),
             )?)?;
             if log.entries.is_empty() {
+                if env.unfetched.contains(&vault_id) {
+                    let row = vault_id.as_bytes().to_vec();
+                    env.cache.delete_all(table::UNFETCHED, &[row])?;
+                    env.unfetched.remove(&vault_id);
+                }
                 return Ok(());
             }
             let mut blobs: BTreeMap<[u8; 32], Vec<u8>> = BTreeMap::new();
@@ -1187,13 +1301,14 @@ impl Vault {
                         if boxed.ciphertext.len() != v.blob_size as usize {
                             return Err(proto(arg_proto::Error::HashMismatch));
                         }
-                        rows.push((table::BLOB, v.blob_hash.0.to_vec(), b.clone()));
+                        rows.push((table::BLOB, self.row(&v.blob_hash.0), b.clone()));
                     }
                     changed = Some(*item_id);
                 }
                 // 3.13: a statement under this device's key that this copy did not sign.
                 let t = &c.statement.tbs;
-                if !env.rebuilt && account::made_by_a_copy(env.cache, &own, &c)? {
+                let known = !env.unfetched.contains(&vault_id);
+                if known && account::made_by_a_copy(env.cache, &own, &c)? {
                     self.clone_alert = true;
                 }
                 rows.push((
@@ -1231,7 +1346,7 @@ impl Vault {
             let mut entries: BTreeSet<[u8; 32]> = BTreeSet::new();
             for it in self.stale.iter().map(|id| &self.state.items[id]) {
                 let v = it.newest_content();
-                if it.live && env.cache.get(table::BLOB, &v.blob_hash.0)?.is_none() {
+                if it.live && !self.has_blob(env.cache, &v.blob_hash)? {
                     missing.insert(v.blob_hash.0, v.blob_size);
                     entries.insert(v.entry_hash.0);
                 }
@@ -1256,7 +1371,7 @@ impl Vault {
                 let boxed = ItemBox::from_bytes(b)?;
                 let hash = boxed.ciphertext_hash().0;
                 if missing.get(&hash) == Some(&(boxed.ciphertext.len() as u32)) {
-                    rows.push((table::BLOB, hash.to_vec(), b.to_vec()));
+                    rows.push((table::BLOB, self.row(&hash), b.to_vec()));
                 }
             }
             if rows.is_empty() {
@@ -1291,7 +1406,7 @@ impl Vault {
         let mut gone = Vec::new();
         for it in self.state.items.values() {
             let n = it.versions.len().saturating_sub(HISTORY_KEEP);
-            gone.extend(it.versions[..n].iter().map(|v| v.blob_hash.0.to_vec()));
+            gone.extend(it.versions[..n].iter().map(|v| self.row(&v.blob_hash.0)));
         }
         if !gone.is_empty() {
             cache.delete_all(table::BLOB, &gone)?;
@@ -1304,7 +1419,7 @@ impl Vault {
         if keys.is_empty() {
             return Ok(());
         }
-        let rows: Vec<_> = keys.iter().map(|k| queue_key(*k)).collect();
+        let rows: Vec<_> = keys.iter().map(|k| self.row(&k.to_be_bytes())).collect();
         cache.delete_all(table::QUEUE, &rows)?;
         for k in keys {
             self.queue.remove(k);
@@ -1418,7 +1533,7 @@ impl Vault {
         if !changed.is_empty() {
             let rows: Vec<_> = changed
                 .iter()
-                .map(|(k, op)| (table::QUEUE, queue_key(*k), op.to_bytes()))
+                .map(|(k, op)| self.queue_row(*k, op))
                 .collect();
             env.cache.put_all(&rows)?;
             let items: BTreeSet<Id> = changed.iter().map(|(_, op)| op.item_id).collect();
@@ -1481,6 +1596,10 @@ impl Vault {
 
     fn push_queue(&mut self, env: &mut Env<'_>) -> Result<(), Error> {
         for _ in 0..PUSH_ATTEMPTS {
+            // What was queued before the vault's creator was removed waits for the user.
+            if !self.confirmed && !self.queue.is_empty() {
+                break;
+            }
             let ready: Vec<(u64, QueuedOp)> = self
                 .queue
                 .iter()
@@ -1557,7 +1676,8 @@ impl Vault {
                             c.statement_hash.0.to_vec(),
                         ));
                         if let Some(b) = &op.blob {
-                            rows.push((table::BLOB, b.ciphertext_hash().0.to_vec(), b.to_bytes()));
+                            let key = self.row(&b.ciphertext_hash().0);
+                            rows.push((table::BLOB, key, b.to_bytes()));
                         }
                     }
                     env.cache.put_all(&rows)?;
@@ -1651,13 +1771,52 @@ impl Vault {
         Ok(())
     }
 
+    /// The user takes an unconfirmed vault for their own (3.16): a fence notice by this device,
+    /// which confirms it for every device, and what that leaves to do.
+    pub fn confirm(&mut self, env: &mut Env<'_>) -> Result<(), Error> {
+        self.confirmed = true;
+        let fenced = self.fence(env);
+        if fenced.is_err() {
+            self.confirmed = false;
+            self.publish(env);
+            return fenced;
+        }
+        self.catch_up(env)?;
+        self.push(env).or_else(queued_anyway)
+    }
+
+    /// `rename_vault` (2.6, 2.7): the same description under another name.
+    pub fn rename(&mut self, env: &mut Env<'_>, name: &str) -> Result<(), Error> {
+        self.writable()?;
+        self.append_one(env, |v, _| {
+            v.writable()?;
+            let mut meta = v.metadata()?;
+            if meta.name.as_str() == name {
+                return Ok(None);
+            }
+            meta.name = Text::new(name.into())?;
+            let s = &v.state;
+            let ctx = VaultMetadataContext {
+                owner: s.owner.clone(),
+                vault_id: s.vault_id,
+                metadata_version: s.metadata_version + 1,
+                vk_version: s.vk_version,
+            };
+            Ok(Some(VaultPayload::RenameVault {
+                metadata_version: ctx.metadata_version,
+                metadata: seal_metadata(v.vk(s.vk_version)?, &ctx, &meta)?,
+            }))
+        })
+    }
+
     /// Finishes what an operation that stopped halfway left in this log: the fence and the
     /// rotation after an exposure in the owner's list (3.11, item 1; 3.15, items 1 and 2), or
     /// the re-wrap after a new generation (3.11, item 2). Until then no verifier accepts a
     /// content write. An exposure that no generation covers comes first and needs the password
     /// (3.10, step 2; `revoke::cover`).
     pub fn catch_up(&mut self, env: &mut Env<'_>) -> Result<(), Error> {
-        if env.session.is_offline()
+        if !self.confirmed
+            || env.session.is_offline()
             || env.ak.generation != env.list.current().generation
             || !env.list.uncovered().is_empty()
         {
@@ -1682,6 +1841,9 @@ impl Vault {
         env: &mut Env<'_>,
         mut make: impl FnMut(&Self, &Env<'_>) -> Result<Option<VaultPayload>, Error>,
     ) -> Result<(), Error> {
+        if !self.confirmed {
+            return Err(Error::VaultUnconfirmed);
+        }
         for _ in 0..PUSH_ATTEMPTS {
             match self.pull(env) {
                 // A fence needs no key, so a vault key this unlock cannot open does not stop it.
@@ -1758,11 +1920,14 @@ impl Vault {
             let version = self.conflict_mark(&item_id).ok_or(Error::NotFound)?;
             env.cache.put_all(&[(
                 table::SEEN_CONFLICT,
-                item_id.as_bytes().to_vec(),
+                self.row(item_id.as_bytes()),
                 version.to_be_bytes().to_vec(),
             )])?;
             self.seen_conflicts.insert(item_id, version);
             return Ok(());
+        }
+        if keep {
+            self.writable()?;
         }
         let keys: Vec<u64> = held.iter().map(|(k, _)| *k).collect();
         self.dequeue(env.cache, &keys)?;

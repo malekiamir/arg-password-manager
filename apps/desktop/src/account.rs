@@ -650,6 +650,8 @@ pub struct ExportDto {
     pub items: usize,
     /// Left out: shared with the user as fill-only (05 section 3.17, rule 2).
     pub fill_only: usize,
+    /// Vaults left out: closed or unconfirmed.
+    pub vaults_left_out: usize,
 }
 
 /// `export(password)` (05 section 3.17; DESIGN section 4.8): the user picks the file in the
@@ -691,6 +693,7 @@ pub async fn export(
             Ok(Some(ExportDto {
                 items: s.items,
                 fill_only: s.fill_only,
+                vaults_left_out: s.vaults_left_out,
             }))
         })
         .await

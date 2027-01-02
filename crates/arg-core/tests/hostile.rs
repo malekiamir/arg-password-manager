@@ -1245,7 +1245,8 @@ fn a_vault_forged_by_a_removed_device_is_refused() {
     // A profile from before it kept the pin (format 1) takes the pin from the cache.
     let profile = h.dir.join("a").join("profile.arg");
     let pinned = std::fs::read(&profile).unwrap();
-    let mut old = pinned[..pinned.len() - 59].to_vec();
+    // Format 3 ends with the list of pins: its length, and here one head without a mark.
+    let mut old = pinned[..pinned.len() - (4 + 58 + 1)].to_vec();
     old[..2].copy_from_slice(&[0, 1]);
     let reopen = |a: arg_core::Core, unpinned: bool| {
         drop(a);

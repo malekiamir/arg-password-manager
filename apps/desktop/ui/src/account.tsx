@@ -202,12 +202,20 @@ function Export({ onClose }: { onClose: () => void }) {
     setBusy(true);
     setError(null);
     try {
-      const r = await call<{ items: number; fill_only: number } | null>('export', { password });
+      const r = await call<{
+        items: number;
+        fill_only: number;
+        vaults_left_out: number;
+      } | null>('export', { password });
       const count = (n: number) => `${n} item${n === 1 ? '' : 's'}`;
       const left = r?.fill_only
         ? ` ${count(r.fill_only)} shared with you for filling in only ${r.fill_only === 1 ? 'is' : 'are'} not in the file.`
         : '';
-      setResult(r ? `Exported ${count(r.items)}.${left}` : 'Cancelled.');
+      const n = r?.vaults_left_out ?? 0;
+      const vaults = n
+        ? ` ${n === 1 ? 'One of your vaults is' : `${n} of your vaults are`} not in the file, because Arg could not open or confirm ${n === 1 ? 'it' : 'them'}.`
+        : '';
+      setResult(r ? `Exported ${count(r.items)}.${left}${vaults}` : 'Cancelled.');
     } catch (e) {
       setError(describe(e));
     } finally {

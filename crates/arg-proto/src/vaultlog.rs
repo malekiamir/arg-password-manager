@@ -210,6 +210,9 @@ pub struct VaultState {
     pub named: BTreeMap<(LogKind, Id), u64>,
     /// The device that signed the genesis. Not part of the state digest.
     pub creator: Id,
+    /// The `seq` of the head of the owner's list that the genesis names, and when it was signed
+    /// ([`VaultState::order`]). Not part of the state digest.
+    pub made: (u64, u64),
     /// The greatest `seq` of the owner's list that each device's later entries named (3.16,
     /// case 3). Not part of the state digest.
     pub vouched: BTreeMap<Id, u64>,
@@ -351,8 +354,15 @@ impl VaultState {
             items: BTreeMap::new(),
             named,
             creator: t.signer_device_id,
+            made: (head_seq, t.created_at),
             vouched: BTreeMap::new(),
         })
+    }
+
+    /// The user's confirmed vault with the lowest of these is their first vault (05 section
+    /// 3.16), on every device.
+    pub fn order(&self) -> (u64, u64, Id) {
+        (self.made.0, self.made.1, self.vault_id)
     }
 
     /// Whether this vault belongs to the user of `list`, this device's verified copy of the

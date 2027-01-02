@@ -3,8 +3,8 @@
 //!
 //! R, in one operation: a fresh password (step 0); `remove_device` for T and, for "lost" and
 //! "compromised", for the active devices T introduced (I(T), 01 section 3.5, rule 5); a fence
-//! notice to the personal vault (step 1, item 3); then the re-registration with generation
-//! `n+1`, reason `device_removed`, and the personal vault key rotated (steps 2 and 3). If the
+//! notice to each personal vault (step 1, item 3); then the re-registration with generation
+//! `n+1`, reason `device_removed`, and the vault keys rotated (steps 2 and 3). If the
 //! active Recovery Kit was introduced by T or by a device in I(T), the generation would not
 //! cover the removal, so it waits for the kit's replacement (`KitReplacementRequired`) while
 //! the removal and the fence stand. A device that finds a removal uncovered at its next
@@ -97,6 +97,9 @@ pub struct RemovalPreview {
     /// The active Recovery Kit was set up by it or by a device in I(T). For "lost" and
     /// "compromised" the account key then cannot change until the kit is replaced.
     pub kit_introduced: bool,
+    /// For this device itself: the names of the vaults that it made and that no other device is
+    /// known to have. They are lost with it unless another device syncs first (05 section 3.16).
+    pub only_here: Vec<String>,
 }
 
 /// What a removal did.
@@ -104,12 +107,12 @@ pub struct RemovalPreview {
 pub struct RemovalOutcome {
     /// The devices removed, as hex.
     pub removed: Vec<String>,
-    /// Generation `n+1` and the personal vault key rotation are committed.
+    /// Generation `n+1` and the rotation of the vault keys are committed.
     pub rotated: bool,
     /// The generation waits for the kit's replacement (01 section 3.5, rule 5).
     pub kit_replacement_required: bool,
-    /// For "lost" and "compromised": the items the removed devices could decrypt, as hex ids
-    /// (06 section 3.5, step 5). Change those passwords.
+    /// For "lost" and "compromised": the items the removed devices could decrypt, as commands
+    /// take them (06 section 3.5, step 5). Change those passwords.
     pub exposed: Vec<String>,
 }
 
@@ -137,13 +140,27 @@ pub(crate) fn stored_entry(u: &Unlocked, seq: u64) -> Option<SignedStatement> {
     SignedStatement::from_bytes(&bytes).ok()
 }
 
-fn is_names(record: &[u8]) -> bool {
-    vault::decode_record(record).is_ok_and(|r| names::is_names(&r))
+/// The names that the user gave their devices. They count only in the first vault (05 section
+/// 3.16).
+pub(crate) fn device_names(u: &Unlocked) -> BTreeMap<Id, String> {
+    let first = u.vaults.get(&u.first_vault()).ok();
+    first
+        .filter(|v| v.confirmed)
+        .map(names::all)
+        .unwrap_or_default()
 }
 
-/// The names that the user gave their devices.
-pub(crate) fn device_names(u: &Unlocked) -> BTreeMap<Id, String> {
-    u.vault.as_ref().map(names::all).unwrap_or_default()
+/// The live items that a device of the user's could read, as commands take them.
+fn readable(u: &Unlocked) -> Vec<String> {
+    let first = u.first_vault();
+    let mut all = Vec::new();
+    for (id, v) in u.vaults.confirmed() {
+        // No password is among the names of the devices.
+        let is_names = |r: &[u8]| vault::decode_record(r).is_ok_and(|r| names::is_names(&r));
+        let items = v.shown().filter(|(_, r)| *id != first || !is_names(r));
+        all.extend(items.map(|(item, _)| u.item_name(id, item)));
+    }
+    all
 }
 
 fn info(u: &Unlocked, d: &DeviceState, names: &BTreeMap<Id, String>) -> DeviceInfo {
@@ -205,6 +222,11 @@ pub(crate) fn preview(
             .map(|d| info(u, d, &names))
             .collect(),
         kit_introduced,
+        only_here: if *target == u.profile.device_id {
+            u.only_here()
+        } else {
+            Vec::new()
+        },
     })
 }
 
@@ -267,7 +289,7 @@ pub(crate) fn append_removal(
             Ok(_) => {
                 let mut state = u.state.clone();
                 state.accept(&c);
-                devlist::commit(u, list, state, &[c])?;
+                devlist::commit(api, u, list, state, &[c])?;
                 return Ok(true);
             }
             Err(Error::Server(ErrorCode::Conflict)) => devlist::advance(api, u)?,
@@ -294,10 +316,10 @@ fn fence_and_rotate(
     (full, input): (Session, Zeroizing<Vec<u8>>),
     new_pw: Option<&str>,
 ) -> Result<bool, Error> {
-    let fenced = u
-        .parts(api)
-        .and_then(|(mut env, vault)| vault.fence(&mut env));
-    if let Err(e) = fenced {
+    // What is wrong with one vault does not keep the new generation back. It gets its fence when
+    // it is in order again ([`vault::Vault::catch_up`]).
+    let vaults = u.own_vaults();
+    if let Err(e) = u.each(api, &vaults, |env, v| v.fence(env)) {
         full.end(api);
         return Err(e);
     }
@@ -355,6 +377,11 @@ pub(crate) fn remove(
         fresh.0.end(api);
         return Err(e);
     }
+    if *target != me {
+        // A vault that the device made and nobody adopted before its removal is lost (05 section
+        // 3.16). The removal does not wait for a server that keeps the list of vaults back.
+        let _ = u.find_vaults(api);
+    }
     let exposing = matches!(
         reason,
         RemoveDeviceReason::Lost | RemoveDeviceReason::Compromised
@@ -364,16 +391,7 @@ pub(crate) fn remove(
         targets.extend(introduced(&u.list, target, &me));
     }
     // Step 5's list, from what the devices could read before their removal.
-    let exposed = match (&u.vault, exposing) {
-        (Some(v), true) => v
-            .ids()
-            .filter(|id| v.is_live(id))
-            // No password is in it.
-            .filter(|id| !v.content(id).is_some_and(|r| is_names(r)))
-            .map(|id| id.to_string())
-            .collect(),
-        _ => Vec::new(),
-    };
+    let exposed = if exposing { readable(u) } else { Vec::new() };
     // Step 1, item 1.
     let mut removed = Vec::new();
     for t in &targets {
@@ -446,7 +464,7 @@ pub(crate) fn refresh(api: &Api<'_>, u: &mut Unlocked) -> Result<Option<Removal>
         // Removed before the replayed head: not possible for an unlocked device.
         return removal.map(Some).ok_or(Error::Internal);
     }
-    devlist::commit_newer(u, newer)?;
+    devlist::commit_newer(api, u, newer)?;
     Ok(None)
 }
 

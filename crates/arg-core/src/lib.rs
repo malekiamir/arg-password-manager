@@ -53,6 +53,11 @@ mod totp;
 mod transport;
 mod unlock;
 mod vault;
+mod vaults;
+
+// The unit tests of `vaults` use the harness of the integration tests.
+#[cfg(test)]
+extern crate self as arg_core;
 #[cfg(any(test, feature = "vectors"))]
 pub mod vectors;
 
@@ -95,21 +100,20 @@ pub mod fuzzing {
     pub use crate::address::fuzz as address;
 }
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
 use arg_platform::Platform;
 use arg_proto::Decode;
-use arg_proto::envelope::{MemoryState, check_pinned_head};
+use arg_proto::envelope::MemoryState;
 use arg_proto::extension::Answer;
 use arg_proto::logs::DeviceList;
-use arg_proto::registry::{KeyStorage, LogKind};
+use arg_proto::registry::KeyStorage;
 use arg_proto::transport::{ErrorCode, PushKind, PushMessage, SignupCodeRequest};
 use arg_proto::types::{Id, Text};
-use arg_proto::vault::{ItemRecordV1, VaultEntryType};
-use arg_proto::vaultlog::{Adoption, VaultSource};
+use arg_proto::vault::{ItemOrigin, ItemRecordV1, VaultEntryType};
 use zeroize::Zeroizing;
 
 pub use arg_proto::redacted_debug;
@@ -134,6 +138,7 @@ pub use recover::{RecoverProgress, RecoverState, RecoveryRequestInfo};
 pub use revoke::{DeviceInfo, Removal, RemovalOutcome, RemovalPreview, RemoveReason};
 pub use transport::{Request, Response, Transport};
 pub use vault::SyncState;
+pub use vaults::{VaultAccess, VaultInfo};
 
 use arg_secmem::stack as memory;
 
@@ -148,6 +153,7 @@ use crate::session::Session;
 use crate::signup::Draft;
 use crate::transport::Api;
 use crate::vault::{Env, Vault};
+use crate::vaults::{Failed, Vaults};
 
 /// What the core is built with.
 #[derive(Clone, Debug)]
@@ -286,133 +292,20 @@ pub(crate) struct Unlocked {
     pub chain: chain::KeyChain,
     /// How the server's last answers left the logs (03 section 3.4).
     pub held: HeldLogs,
-    /// The cache was rebuilt at this unlock.
-    pub rebuilt: bool,
+    /// The vaults whose logs a rebuilt cache has not fetched to their ends yet (05 section 3.13,
+    /// "Opening", step 2).
+    pub unfetched: BTreeSet<Id>,
     /// A copy of this device signed an entry of the device list, a wrap or a handover (05
-    /// section 3.13). The vault keeps its own flag for its log.
+    /// section 3.13). Each open vault keeps its own flag for its log.
     pub clone_alert: bool,
-    /// The personal vault, opened after the account.
-    pub vault: Option<Vault>,
+    /// The user's vaults, opened after the account ([`vaults`]).
+    pub vaults: Vaults,
+    /// The vaults that the server listed in its answer to a recovery, until they are adopted.
+    pub listed: Vec<Id>,
+    /// The data directory, for the profile.
+    pub dir: PathBuf,
     /// Enrollment requests this device is approving (06 section 3.4).
     pub approvals: Vec<enroll::Approval>,
-}
-
-impl Unlocked {
-    fn parts<'a>(&'a mut self, api: &'a Api<'a>) -> Result<(Env<'a>, &'a mut Vault), Error> {
-        let vault = self.vault.as_mut().ok_or(Error::Internal)?;
-        Ok((
-            Env {
-                api,
-                session: &mut self.session,
-                cache: &mut self.cache,
-                device: &self.device,
-                ak: &self.ak,
-                state: &mut self.state,
-                list: &self.list,
-                chain: &self.chain,
-                held: &mut self.held,
-                user: self.profile.user_id,
-                rebuilt: self.rebuilt,
-            },
-            vault,
-        ))
-    }
-
-    /// Opens the personal vault for an unlock that just gave the account key, and holds it to
-    /// 05 section 3.16. A log that is not the vault this device adopted is refused and not kept:
-    /// a cache that holds one was never in use, so it has no queued write to lose.
-    fn enter(mut self, api: &Api<'_>, dir: &std::path::Path) -> Result<Self, Error> {
-        let opened = self.open_vault(api).and_then(|()| {
-            let _ = self.resume_vault(api);
-            self.adopt_vault(dir)
-        });
-        let Err(e) = opened else {
-            return Ok(self);
-        };
-        let keep = self.session.is_offline()
-            || self.profile.vault_pin.as_ref().is_some_and(|h| {
-                check_pinned_head(h, &self.state).is_ok()
-                    || matches!(e, Error::Unreachable | Error::Server(_))
-            });
-        let Self { session, cache, .. } = self;
-        session.end(api);
-        drop(cache);
-        if !keep {
-            cache::delete(dir);
-        }
-        Err(e)
-    }
-
-    /// 05 section 3.16 for the log as pulled. The first adoption pins its head.
-    fn adopt_vault(&mut self, dir: &std::path::Path) -> Result<(), Error> {
-        let state = &self.vault.as_ref().ok_or(Error::Internal)?.state;
-        let source = match &self.profile.vault_pin {
-            Some(h) => VaultSource::Pinned(h.clone()),
-            None if self.list.added_by_reset(&self.device.device_id) => VaultSource::Reset,
-            None => VaultSource::Server { adopted: false },
-        };
-        let adopted = state
-            .adoption(&source, &self.list, &self.state)
-            .map_err(Error::Protocol)?;
-        if adopted != Adoption::Adopted {
-            return Err(Error::Protocol(arg_proto::Error::Unauthorized));
-        }
-        if self.profile.vault_pin.is_none() {
-            self.profile.vault_pin = Some(state.head.clone());
-            self.profile.save(dir)?;
-        }
-        Ok(())
-    }
-
-    /// At an unlock: [`Vault::catch_up`], then the queued writes that waited for it.
-    fn catch_up(&mut self, api: &Api<'_>) -> Result<(), Error> {
-        let (mut env, vault) = self.parts(api)?;
-        vault.catch_up(&mut env)?;
-        vault.push(&mut env)
-    }
-
-    fn open_vault(&mut self, api: &Api<'_>) -> Result<(), Error> {
-        let id = self.profile.personal_vault;
-        let mut env = Env {
-            api,
-            session: &mut self.session,
-            cache: &mut self.cache,
-            device: &self.device,
-            ak: &self.ak,
-            state: &mut self.state,
-            list: &self.list,
-            chain: &self.chain,
-            held: &mut self.held,
-            user: self.profile.user_id,
-            rebuilt: self.rebuilt,
-        };
-        self.vault = Some(Vault::open(&mut env, id)?);
-        Ok(())
-    }
-
-    /// Whether the vault's log waits for data the server has not shown.
-    fn vault_is_held(&self) -> bool {
-        let id = &self.profile.personal_vault;
-        self.held.is_held(LogKind::VaultLog, id)
-    }
-
-    /// Whether the server still owes the vault something: the log is held, or content is missing.
-    fn vault_waits(&self) -> bool {
-        self.vault_is_held() || self.vault.as_ref().is_some_and(|v| !v.is_complete())
-    }
-
-    /// At an unlock whose vault log is held: the entry may name a list head that is newer than
-    /// this unlock's own fetch. Refreshes the list and resumes the pull (05 section 3.5, step
-    /// 4). If the log stays held, or this device was removed meanwhile, the unlock stands and
-    /// the next sync decides.
-    fn resume_vault(&mut self, api: &Api<'_>) -> Result<(), Error> {
-        if !self.vault_is_held() || self.session.is_offline() {
-            return Ok(());
-        }
-        devlist::advance(api, self)?;
-        let (mut env, vault) = self.parts(api)?;
-        vault.sync_now(&mut env)
-    }
 }
 
 enum State {
@@ -527,9 +420,10 @@ impl Core {
     }
 
     fn view(&self, u: &Unlocked) -> Result<View, Error> {
-        let vault = u.vault.as_ref().ok_or(Error::Internal)?;
         let cache = u.cache.again(&self.config.data_dir)?;
-        Ok(View::new(vault, Browsers::load(cache, session::now_ms())?))
+        let browsers = Browsers::load(cache, session::now_ms())?;
+        let vaults = u.vaults.open().map(|(_, v)| v);
+        Ok(View::new(vaults, u.new_logins(), browsers))
     }
 
     fn platform_for(&self, storage: Option<KeyStorage>) -> Result<Arc<Platform>, Error> {
@@ -564,8 +458,8 @@ impl Core {
                 Some(u.profile.key_storage),
             ),
         };
-        let vault = match &self.state {
-            State::Unlocked(u) => u.vault.as_ref(),
+        let unlocked = match &self.state {
+            State::Unlocked(u) => Some(u),
             _ => None,
         };
         // Taken once: a second lock within the expression below would wait for the first.
@@ -577,12 +471,9 @@ impl Core {
             phase,
             email,
             key_storage,
-            sync: vault.map(|v| v.sync),
-            sync_problem: match &self.state {
-                State::Unlocked(u) => u.held.problem(),
-                _ => None,
-            },
-            queued: vault.map_or(0, Vault::queued),
+            sync: unlocked.map(|u| u.vaults.sync()),
+            sync_problem: unlocked.and_then(|u| u.problem()),
+            queued: unlocked.map_or(0, |u| u.vaults.queued()),
             clone_alert: self.clone_alert(),
             lock_events,
             sees_input,
@@ -607,9 +498,7 @@ impl Core {
     /// earlier one of this run.
     fn clone_alert(&self) -> bool {
         match &self.state {
-            State::Unlocked(u) => {
-                self.clone_alert || u.clone_alert || u.vault.as_ref().is_some_and(|v| v.clone_alert)
-            }
+            State::Unlocked(u) => self.clone_alert || u.clone_alert || u.vaults.clone_alert(),
             State::Locked(_) => self.clone_alert,
             _ => false,
         }
@@ -703,7 +592,7 @@ impl Core {
                 code,
                 pw,
             );
-            let result = result.and_then(|u| u.enter(&Api(&self.line), &self.config.data_dir));
+            let result = result.and_then(|u| u.enter(&Api(&self.line)));
             match result {
                 Ok(u) => {
                     done_even_if_locked(self.opened(turn, u))?;
@@ -755,19 +644,22 @@ impl Core {
                         Err(le) => return Err(le),
                     };
                     let u = unlock::offline(dir, profile, platform, g, key)?;
-                    let u = u.enter(&api, dir)?;
+                    let u = u.enter(&api)?;
                     self.discard_quick();
                     self.last_password_unlock = Some(now);
                     return self.opened(attempt.turn, u);
                 }
                 Err(e) => return Err(e),
             };
-            let entered = u.enter(&api, dir);
+            let entered = u.enter(&api);
             let mut u = entered.map_err(|e| if attempt.stopped() { Error::Locked } else { e })?;
             // 06 section 3.5: a removal left uncovered is covered at the next password entry.
             // The unlock stands either way; `rotation_pending` shows what remains.
             let _ = revoke::cover(&self.config, &api, dir, &mut u, pw);
-            let _ = u.catch_up(&api);
+            // The next sync looks for new vaults too, so one that this unlock misses comes then.
+            if u.catch_up(&api).is_ok() {
+                let _ = u.find_vaults(&api);
+            }
             // 02 section 3.8: a new record at every online unlock. Failing to make one leaves
             // the device without offline unlock, not locked.
             let _ = local::create(dir, &u.device.platform, &u.profile, &u.ak, pw, now);
@@ -876,7 +768,7 @@ impl Core {
             let profile = v.profile.clone();
             let dir = &self.config.data_dir;
             profile.save(dir)?;
-            match p.finish(&api, dir, v).and_then(|u| u.enter(&api, dir)) {
+            match p.finish(&api, dir, v).and_then(|u| u.enter(&api)) {
                 Ok(u) => {
                     done_even_if_locked(self.opened(turn, u))?;
                     Ok(EnrollProgress::Done)
@@ -1139,7 +1031,7 @@ impl Core {
             let api = Api(&self.line);
             let u = unlock::offline(&self.config.data_dir, profile, platform, g, key)
                 .map_err(|_| unavailable)?
-                .enter(&api, &self.config.data_dir)?;
+                .enter(&api)?;
             self.opened(turn, u)
         })
     }
@@ -1249,8 +1141,8 @@ impl Core {
     }
 
     /// `replace_kit_confirm(groups, pw)`: the three groups typed from the new kit; when they
-    /// match, the password (fresh, 06 section 3.7) commits the replacement and the personal
-    /// vault key rotates. Returns whether the groups matched.
+    /// match, the password (fresh, 06 section 3.7) commits the replacement and the vault keys
+    /// rotate. Returns whether the groups matched.
     pub fn replace_kit_confirm(&mut self, groups: &[&str], pw: &str) -> Result<bool, Error> {
         memory::scrubbed(|| {
             let api = Api(&self.line);
@@ -1484,7 +1376,8 @@ impl Core {
             if devices.get(&device) != Some(&true) {
                 return Err(Error::NotFound);
             }
-            self.write_vault(|env, v| names::give(env, v, device, name, &devices))
+            let first = u.first_vault();
+            self.write_vault(&first, |env, v| names::give(env, v, device, name, &devices))
         })
     }
 
@@ -1502,8 +1395,8 @@ impl Core {
     }
 
     /// `remove_device(id, reason, used_unlocked, password, new_password)` (06 section 3.5):
-    /// the removal, a fence notice to the personal vault, then generation `n+1` with a
-    /// re-registration (a password change with `new_password`) and the vault key rotated.
+    /// the removal, a fence notice to each vault, then generation `n+1` with a re-registration
+    /// (a password change with `new_password`) and the vault keys rotated.
     /// Removing this device itself wipes it.
     pub fn remove_device(
         &mut self,
@@ -1560,9 +1453,15 @@ impl Core {
                 self.verify_removal().map_err(|e| self.on_refusal(e))?;
                 // The app calls this every minute: a held log, or content the server left out,
                 // is asked for again, so that the user learns of data withheld for a day even if
-                // nothing else syncs.
-                if matches!(&self.state, State::Unlocked(u) if u.vault_waits()) {
-                    let _ = self.sync_vault();
+                // nothing else syncs. So is a vault that the connection closed.
+                if let State::Unlocked(u) = &self.state {
+                    let (waiting, closed) = (u.waiting_vaults(), u.vaults.may_return());
+                    if !waiting.is_empty() {
+                        let _ = self.sync_vaults(&waiting);
+                    }
+                    if closed {
+                        let _ = self.find_vaults();
+                    }
                 }
             }
             let api = Api(&self.line);
@@ -1572,9 +1471,11 @@ impl Core {
             notices::list(&api, u).map_err(|e| self.on_refusal(e))
         })
     }
-    /// `export(pw, path)` (05 section 3.17; DESIGN section 4.8): after a fresh password, the
-    /// personal vault's live items at their current versions, written to `path`, which the user
-    /// chose in the system dialog. Arg does not protect the file; the app says so.
+
+    /// `export(pw, path)` (05 section 3.17; DESIGN section 4.8): after a fresh password, the live
+    /// items of the user's open vaults at their current versions, written to `path`, which the
+    /// user chose in the system dialog. Arg does not protect the file; the app says so, and how
+    /// much is not in it ([`ExportSummary`]).
     pub fn export(&mut self, pw: &str, path: &Path) -> Result<ExportSummary, Error> {
         memory::scrubbed(|| {
             let api = Api(&self.line);
@@ -1589,11 +1490,14 @@ impl Core {
                 drop(input);
                 full.end(&api);
                 // Rule 2: the current versions.
-                let (mut env, vault) = u.parts(&api)?;
-                vault.pull(&mut env)?;
-                // A backup without the hidden items would look whole.
-                if !vault.is_complete() {
-                    return Err(Error::Protocol(arg_proto::Error::BlobMissing));
+                for id in u.own_vaults() {
+                    u.with(&api, &id, |env, v| {
+                        v.pull(env)?;
+                        // A backup without the hidden items would look whole.
+                        let whole = v.is_complete();
+                        let missing = Error::Protocol(arg_proto::Error::BlobMissing);
+                        whole.then_some(()).ok_or(missing)
+                    })?;
                 }
                 // Nothing is written once a lock was asked for.
                 if !self.gate.is_open() {
@@ -1601,15 +1505,18 @@ impl Core {
                 }
                 let mut items = Vec::new();
                 let mut fill_only = 0;
-                for id in vault.ids().filter(|id| vault.is_live(id)) {
-                    // Rule 2: what the user may only fill stays here.
-                    if vault.require(id, Permission::View).is_err() {
-                        fill_only += 1;
-                        continue;
-                    }
-                    let r = Self::record(vault, id)?;
-                    if !names::is_names(&r) {
-                        items.push((*id, r));
+                let first = u.first_vault();
+                for (vault_id, vault) in u.vaults.confirmed() {
+                    for (id, r) in vault.shown() {
+                        // Rule 2: what the user may only fill stays here.
+                        if vault.require(id, Permission::View).is_err() {
+                            fill_only += 1;
+                            continue;
+                        }
+                        let r = ItemRecordV1::from_bytes(r)?;
+                        if *vault_id != first || !names::is_names(&r) {
+                            items.push((*id, r));
+                        }
                     }
                 }
                 let text = export::render(&mut items, session::now_ms());
@@ -1617,6 +1524,7 @@ impl Core {
                 Ok(ExportSummary {
                     items: items.len(),
                     fill_only,
+                    vaults_left_out: u.vaults.shut(),
                 })
             })();
             r.map_err(|e| self.on_refusal(e))
@@ -1672,10 +1580,23 @@ impl Core {
     /// `DeviceRemoved`.
     pub fn on_push(&mut self, data: Option<&str>) -> Result<(), Error> {
         memory::scrubbed(|| {
-            if !matches!(self.state, State::Unlocked(_)) {
+            let State::Unlocked(u) = &self.state else {
                 return Ok(());
-            }
-            let synced = self.sync_vault().map_err(|e| self.on_refusal(e));
+            };
+            let msg = data
+                .and_then(transport::unhex)
+                .and_then(|b| PushMessage::from_bytes(&b).ok());
+            // A push about one vault prompts a sync of that one. If this device does not know it,
+            // or missed pushes, it looks for new ones too.
+            let vault = match &msg {
+                Some(m) if m.kind == PushKind::Vault => m.subject,
+                _ => None,
+            };
+            let synced = match vault {
+                Some(id) if u.vaults.get(&id).is_ok() => self.sync_vaults(&[id]),
+                _ => self.sync_all(vault.is_some() || data.is_none()),
+            };
+            let synced = synced.map_err(|e| self.on_refusal(e));
             if let Err(e @ (Error::Unreachable | Error::DeviceRemoved)) = synced {
                 return Err(e);
             }
@@ -1683,9 +1604,6 @@ impl Core {
             // vault's log stopped.
             self.verify_removal()?;
             self.follow_generation();
-            let msg = data
-                .and_then(transport::unhex)
-                .and_then(|b| PushMessage::from_bytes(&b).ok());
             if let Some(PushMessage {
                 kind: PushKind::Wraps,
                 subject: Some(device),
@@ -1707,27 +1625,46 @@ impl Core {
 /// The vault, item, generator, policy, import, clipboard and auto-lock commands (DESIGN
 /// section 5).
 impl Core {
+    /// The unlocked account, to read from. `Locked` also after [`Gate::lock`]: this core's own
+    /// lock is then only a matter of time.
+    fn account(&self) -> Result<&Unlocked, Error> {
+        match &self.state {
+            State::Unlocked(u) if self.gate.is_open() => Ok(u),
+            _ => Err(Error::Locked),
+        }
+    }
+
     fn with_vault<T>(
         &mut self,
+        id: &Id,
         f: impl FnOnce(&mut Env<'_>, &mut Vault) -> Result<T, Error>,
     ) -> Result<T, Error> {
+        self.account()?;
         let api = Api(&self.line);
         let State::Unlocked(u) = &mut self.state else {
             return Err(Error::Locked);
         };
-        // After [`Gate::lock`], this core's own lock is only a matter of time.
-        if !self.gate.is_open() {
-            return Err(Error::Locked);
-        }
-        let (mut env, vault) = u.parts(&api)?;
-        let done = f(&mut env, vault);
+        let done = u.with(&api, id, f);
         // An import can queue thousands of writes, for which the comparison is slow.
         #[cfg(debug_assertions)]
-        assert!(
-            vault.queued() > 100 || self.gate.is_in_step(vault),
-            "the fill channel sees another vault"
-        );
+        if let Ok(vault) = u.vaults.get(id) {
+            assert!(
+                vault.queued() > 100 || self.gate.is_in_step(vault),
+                "the fill channel sees another vault"
+            );
+        }
         done
+    }
+
+    /// [`Core::with_vault`] for a command about the item that the user's window calls `name`
+    /// ([`Unlocked::item_name`]).
+    fn with_item<T>(
+        &mut self,
+        name: &str,
+        f: impl FnOnce(&mut Env<'_>, &mut Vault, Id) -> Result<T, Error>,
+    ) -> Result<T, Error> {
+        let (vault, item) = self.account()?.item_named(name)?;
+        self.with_vault(&vault, |env, v| f(env, v, item))
     }
 
     /// A change that a connected browser asked for ([`Reply::Change`]; 08 section 3.7, step 7).
@@ -1736,7 +1673,8 @@ impl Core {
     pub fn change(&mut self, change: Change) -> Result<Answer, Error> {
         memory::scrubbed(|| {
             let (gate, ticket) = (self.gate.clone(), change.ticket);
-            self.with_vault(|env, v| {
+            let vault = change.vault();
+            self.with_vault(&vault, |env, v| {
                 let (line, settles) = (change.line(), change.settles);
                 let answer = gate.change(&ticket, line, settles, |view, row| {
                     change.store(view, v, env, row)
@@ -1752,46 +1690,94 @@ impl Core {
     #[cfg(debug_assertions)]
     #[doc(hidden)]
     pub fn mark_fill_only(&mut self, id: &str) -> Result<(), Error> {
-        let id = items::parse_id(id)?;
-        self.with_vault(|env, v| {
+        self.with_item(id, |env, v, id| {
             v.mark_fill_only(id);
             v.publish(env);
             Ok(())
         })
     }
 
-    /// Pull, rebase and push. An entry that names data this device has not verified holds the
-    /// log: this account's device list is refreshed, and the pull resumes (05 section 3.5, step
-    /// 4). `Pending` if the log is still held.
-    fn sync_vault(&mut self) -> Result<SyncState, Error> {
-        let sync = |c: &mut Self| {
-            c.with_vault(|env, v| {
-                v.sync_now(env)?;
-                Ok(v.sync)
-            })
+    /// Pull, rebase and push in some vaults. An entry that names data this device has not
+    /// verified holds the log: this account's device list is refreshed, and the pull resumes (05
+    /// section 3.5, step 4). `Pending` if the log is still held. What is wrong with one vault
+    /// does not keep the others back, and is returned at the end.
+    fn sync_vaults(&mut self, vaults: &[Id]) -> Result<SyncState, Error> {
+        let sync = |c: &mut Self, vaults: &[Id]| -> Result<Failed, Error> {
+            c.account()?;
+            let api = Api(&c.line);
+            let State::Unlocked(u) = &mut c.state else {
+                return Err(Error::Locked);
+            };
+            u.each(&api, vaults, |env, v| v.sync_now(env))
         };
-        match sync(self) {
-            Err(Error::Protocol(arg_proto::Error::Pending)) => {
-                self.verify_removal()?;
-                sync(self)
-            }
-            r => r,
+        let mut failed = sync(self, vaults)?;
+        let held = failed.held();
+        if !held.is_empty() {
+            self.verify_removal()?;
+            failed = failed.without(&held).and(sync(self, &held)?);
         }
+        failed.result()?;
+        Ok(self.account()?.vaults.sync())
+    }
+
+    /// [`Core::sync_vaults`] for all open ones. `find`: looks for new ones too.
+    fn sync_all(&mut self, find: bool) -> Result<SyncState, Error> {
+        let open = self.account()?.open_vaults();
+        let synced = self.sync_vaults(&open);
+        if let Err(e) = &synced
+            && !vaults::of_one_vault(e)
+        {
+            return synced;
+        }
+        if find {
+            let found = self.find_vaults();
+            synced?;
+            found?;
+            return Ok(self.account()?.vaults.sync());
+        }
+        synced
+    }
+
+    /// Looks for vaults that another device of the user's created, and for those that the
+    /// connection closed.
+    fn find_vaults(&mut self) -> Result<(), Error> {
+        self.account()?;
+        let api = Api(&self.line);
+        let State::Unlocked(u) = &mut self.state else {
+            return Err(Error::Locked);
+        };
+        let found = u.find_vaults(&api);
+        if matches!(found, Err(Error::Protocol(_))) {
+            // The device list did not verify, above all because this device is not in it.
+            self.verify_removal()?;
+        }
+        found
     }
 
     /// [`Core::with_vault`] for a write, which `f` queues. If the vault's log is held, tries to
     /// resume it; the write waits either way.
     fn write_vault<T>(
         &mut self,
+        id: &Id,
         f: impl FnOnce(&mut Env<'_>, &mut Vault) -> Result<T, Error>,
     ) -> Result<T, Error> {
-        let done = self.with_vault(f)?;
-        if matches!(&self.state, State::Unlocked(u) if u.vault_is_held())
-            && self.sync_vault() == Err(Error::DeviceRemoved)
+        let done = self.with_vault(id, f)?;
+        if matches!(&self.state, State::Unlocked(u) if u.is_held(id))
+            && self.sync_vaults(&[*id]) == Err(Error::DeviceRemoved)
         {
             return Err(Error::DeviceRemoved);
         }
         Ok(done)
+    }
+
+    /// [`Core::write_vault`] for an item ([`Core::with_item`]).
+    fn write_item<T>(
+        &mut self,
+        name: &str,
+        f: impl FnOnce(&mut Env<'_>, &mut Vault, Id) -> Result<T, Error>,
+    ) -> Result<T, Error> {
+        let (vault, item) = self.account()?.item_named(name)?;
+        self.write_vault(&vault, |env, v| f(env, v, item))
     }
 
     fn record(vault: &Vault, id: &Id) -> Result<ItemRecordV1, Error> {
@@ -1800,49 +1786,77 @@ impl Core {
     }
 
     /// `list_items(query)`: live items whose title, user name, URL or tag contains `query`
-    /// (case-insensitive), or the trash with `deleted`. Sorted by title.
+    /// (case-insensitive), or the trash with `deleted`. Sorted by title. Of all vaults that are
+    /// open and confirmed.
     pub fn list_items(&mut self, query: &str, deleted: bool) -> Result<Vec<ItemSummary>, Error> {
         memory::scrubbed(|| {
-            self.with_vault(|_, v| {
-                let mut out = Vec::new();
-                for id in v.ids() {
-                    if v.is_live(id) == deleted {
-                        continue;
-                    }
-                    let r = Self::record(v, id)?;
-                    if items::matches(&r, query) && !names::is_names(&r) {
-                        out.push(items::summary(id, &r, deleted, v.is_conflicted(id)));
-                    }
-                }
-                out.sort_by_key(|s| s.title.to_lowercase());
-                Ok(out)
-            })
+            let u = self.account()?;
+            Self::list(u, u.vaults.confirmed(), query, deleted)
         })
+    }
+
+    /// [`Core::list_items`] of one vault, which may be unconfirmed: the user looks at it before
+    /// they confirm it.
+    pub fn list_vault(
+        &mut self,
+        vault: &str,
+        query: &str,
+        deleted: bool,
+    ) -> Result<Vec<ItemSummary>, Error> {
+        memory::scrubbed(|| {
+            let id = items::parse_id(vault)?;
+            let u = self.account()?;
+            Self::list(u, [(&id, u.vaults.get(&id)?)].into_iter(), query, deleted)
+        })
+    }
+
+    fn list<'a>(
+        u: &Unlocked,
+        vaults: impl Iterator<Item = (&'a Id, &'a Vault)>,
+        query: &str,
+        deleted: bool,
+    ) -> Result<Vec<ItemSummary>, Error> {
+        let first = u.first_vault();
+        let mut out = Vec::new();
+        for (vault, v) in vaults {
+            for id in v.ids() {
+                if v.is_live(id) == deleted {
+                    continue;
+                }
+                let r = Self::record(v, id)?;
+                let names = *vault == first && names::is_names(&r);
+                if items::matches(&r, query) && !names {
+                    let name = u.item_name(vault, id);
+                    let conflicted = v.is_conflicted(id);
+                    out.push(items::summary(name, vault, &r, deleted, conflicted));
+                }
+            }
+        }
+        out.sort_by_key(|s| s.title.to_lowercase());
+        Ok(out)
     }
 
     /// `get_item(id)`: the item, with every secret field replaced by a "present" flag.
     pub fn get_item(&mut self, id: &str) -> Result<ItemView, Error> {
         memory::scrubbed(|| {
-            let id = items::parse_id(id)?;
-            self.with_vault(|_, v| {
-                let r = Self::record(v, &id)?;
-                Ok(items::view(
-                    &id,
-                    v.view_version(&id),
-                    &r,
-                    !v.is_live(&id),
-                    v.is_conflicted(&id),
-                    v.is_held(&id),
-                ))
-            })
+            let u = self.account()?;
+            let (vault, id) = u.item_named(id)?;
+            let v = u.vaults.get(&vault)?;
+            Ok(items::view(
+                u.item_name(&vault, &id),
+                v.view_version(&id),
+                &Self::record(v, &id)?,
+                !v.is_live(&id),
+                v.is_conflicted(&id),
+                v.is_held(&id),
+            ))
         })
     }
 
     /// `reveal_field(id, field)`: one value, after an explicit user action.
     pub fn reveal_field(&mut self, id: &str, field: Field) -> Result<Zeroizing<String>, Error> {
         memory::scrubbed(|| {
-            let id = items::parse_id(id)?;
-            self.with_vault(|_, v| {
+            self.with_item(id, |_, v, id| {
                 v.require(&id, Permission::View)?;
                 items::field(&Self::record(v, &id)?, field, unix_secs())
             })
@@ -1861,8 +1875,7 @@ impl Core {
     /// `totp_code(id)`: the code and the seconds it stays valid.
     pub fn totp_code(&mut self, id: &str) -> Result<(Zeroizing<String>, u32), Error> {
         memory::scrubbed(|| {
-            let id = items::parse_id(id)?;
-            self.with_vault(|_, v| {
+            self.with_item(id, |_, v, id| {
                 v.require(&id, Permission::View)?;
                 let r = Self::record(v, &id)?;
                 totp::code(items::totp_params(&r).ok_or(Error::NotFound)?, unix_secs())
@@ -1874,11 +1887,16 @@ impl Core {
     /// server cannot take now stays queued (05 section 3.8) and still returns.
     pub fn save_item(&mut self, draft: &ItemDraft) -> Result<(String, u64), Error> {
         memory::scrubbed(|| {
-            self.write_vault(|env, v| {
-                let (id, old, kind, base) = match &draft.id {
+            let u = self.account()?;
+            let (vault, item) = match (&draft.id, &draft.vault) {
+                (Some(name), _) => u.item_named(name).map(|(v, i)| (v, Some(i)))?,
+                (None, Some(vault)) => (items::parse_id(vault)?, None),
+                (None, None) => (u.first_vault(), None),
+            };
+            let (id, version) = self.write_vault(&vault, |env, v| {
+                let (id, old, kind, base) = match item {
                     None => (crate::rng::id()?, None, VaultEntryType::CreateItem, 0),
-                    Some(s) => {
-                        let id = items::parse_id(s)?;
+                    Some(id) => {
                         v.require(&id, Permission::Edit)?;
                         if !v.is_live(&id) {
                             return Err(Error::Protocol(arg_proto::Error::ItemStateInvalid));
@@ -1897,16 +1915,65 @@ impl Core {
                 };
                 let r = items::build(draft, old.as_ref())?;
                 let version = v.write(env, id, kind, base, Some(&items::encode(&r)))?;
-                Ok((items::id_hex(&id), version))
-            })
+                Ok((id, version))
+            })?;
+            Ok((self.account()?.item_name(&vault, &id), version))
+        })
+    }
+
+    /// `move_item(id, vault)` (05 section 3.12): creates the item in another vault, and when the
+    /// server has it there, deletes it in this one. Returns its new id. Its history stays behind,
+    /// in the trash. If the connection fails in between, a copy may remain, and nothing is lost.
+    pub fn move_item(&mut self, id: &str, vault: &str) -> Result<String, Error> {
+        memory::scrubbed(|| {
+            let target = items::parse_id(vault)?;
+            let u = self.account()?;
+            let (source, item) = u.item_named(id)?;
+            if source == target {
+                return Err(Error::InvalidInput);
+            }
+            let is_first = source == u.first_vault();
+            // The newest content moves.
+            let synced = self.sync_vaults(&[source, target]);
+            synced.map_err(|e| self.on_refusal(e))?;
+            let mut record = self.with_vault(&source, |_, v| {
+                v.writable()?;
+                v.require(&item, Permission::Edit)?;
+                if !v.is_live(&item) {
+                    return Err(Error::Protocol(arg_proto::Error::ItemStateInvalid));
+                }
+                if v.is_held(&item) {
+                    return Err(Error::Conflict);
+                }
+                let r = Self::record(v, &item)?;
+                let names = is_first && names::is_names(&r);
+                (!names).then_some(r).ok_or(Error::NotFound)
+            })?;
+            record.moved_from = Some(ItemOrigin {
+                vault_id: source,
+                item_id: item,
+            });
+            let new = crate::rng::id()?;
+            let record = items::encode(&record);
+            let there = self.write_vault(&target, |env, v| {
+                v.write(env, new, VaultEntryType::CreateItem, 0, Some(&record))?;
+                v.is_committed_or_withdraw(env, new)
+            })?;
+            if !there {
+                return Err(Error::Unreachable);
+            }
+            self.write_vault(&source, |env, v| {
+                let base = v.view_version(&item);
+                v.write(env, item, VaultEntryType::DeleteItem, base, None)
+            })?;
+            Ok(self.account()?.item_name(&target, &new))
         })
     }
 
     /// `delete_item(id)`: moves the item to the trash (a tombstone; history stays).
     pub fn delete_item(&mut self, id: &str) -> Result<u64, Error> {
         memory::scrubbed(|| {
-            let id = items::parse_id(id)?;
-            self.write_vault(|env, v| {
+            self.write_item(id, |env, v, id| {
                 v.require(&id, Permission::Edit)?;
                 if !v.is_live(&id) {
                     return Err(Error::Protocol(arg_proto::Error::ItemStateInvalid));
@@ -1921,8 +1988,7 @@ impl Core {
     /// item whose edit waits because it was deleted elsewhere, this keeps the edit.
     pub fn restore_item(&mut self, id: &str) -> Result<u64, Error> {
         memory::scrubbed(|| {
-            let id = items::parse_id(id)?;
-            self.write_vault(|env, v| {
+            self.write_item(id, |env, v, id| {
                 v.require(&id, Permission::Edit)?;
                 if v.is_held(&id) {
                     v.resolve(env, id, true)?;
@@ -1942,8 +2008,7 @@ impl Core {
     /// it is dropped. If none waits, dismisses the item's conflict mark.
     pub fn resolve_conflict(&mut self, id: &str, keep: bool) -> Result<(), Error> {
         memory::scrubbed(|| {
-            let id = items::parse_id(id)?;
-            self.write_vault(|env, v| {
+            self.write_item(id, |env, v, id| {
                 v.require(&id, Permission::Edit)?;
                 v.resolve(env, id, keep)
             })
@@ -1953,8 +2018,7 @@ impl Core {
     /// `item_history(id)`: the 32 newest content versions, newest first (05 section 3.9).
     pub fn item_history(&mut self, id: &str) -> Result<Vec<HistoryEntry>, Error> {
         memory::scrubbed(|| {
-            let id = items::parse_id(id)?;
-            self.with_vault(|env, v| {
+            self.with_item(id, |env, v, id| {
                 v.require(&id, Permission::View)?;
                 let it = v.state.items.get(&id).ok_or(Error::NotFound)?;
                 let newest = it.newest_content().item_version;
@@ -1964,7 +2028,7 @@ impl Core {
                         version: x.item_version,
                         created_at: x.created_at,
                         current: x.item_version == newest && it.live,
-                        available: env.cache.get(cache::table::BLOB, &x.blob_hash.0)?.is_some(),
+                        available: v.has_blob(env.cache, &x.blob_hash)?,
                     });
                 }
                 Ok(out)
@@ -1975,8 +2039,7 @@ impl Core {
     /// `restore_version(id, version)`: writes an older version's content as the newest.
     pub fn restore_version(&mut self, id: &str, version: u64) -> Result<u64, Error> {
         memory::scrubbed(|| {
-            let id = items::parse_id(id)?;
-            self.write_vault(|env, v| {
+            self.write_item(id, |env, v, id| {
                 v.require(&id, Permission::Edit)?;
                 let r = v.read_version(env.cache, id, version)?;
                 let base = v.view_version(&id);
@@ -1990,15 +2053,66 @@ impl Core {
         })
     }
 
-    /// The personal vault's name (05 section 2.6).
+    /// The first vault's name (05 section 2.6).
     pub fn vault_name(&mut self) -> Result<String, Error> {
-        memory::scrubbed(|| self.with_vault(|_, v| v.name()))
+        memory::scrubbed(|| {
+            let u = self.account()?;
+            u.vaults.get(&u.first_vault())?.name()
+        })
     }
 
-    /// Pulls and pushes now (05 sections 3.5 and 3.6).
+    /// `vaults()`: the user's vaults, the first one first, with what is wrong with any of them.
+    pub fn vaults(&mut self) -> Result<Vec<VaultInfo>, Error> {
+        memory::scrubbed(|| Ok(self.account()?.vault_infos()))
+    }
+
+    /// `create_vault(name)` (05 section 3.1): a further personal vault, with a name of 1 to 64
+    /// characters. Returns its id. Needs the server.
+    pub fn create_vault(&mut self, name: &str) -> Result<String, Error> {
+        memory::scrubbed(|| {
+            let name = vaults::check_name(name)?;
+            self.verify_removal().map_err(|e| self.on_refusal(e))?;
+            let api = Api(&self.line);
+            let State::Unlocked(u) = &mut self.state else {
+                return Err(Error::Locked);
+            };
+            let made = u.create_vault(&api, name);
+            made.map(|id| id.to_string())
+                .map_err(|e| self.on_refusal(e))
+        })
+    }
+
+    /// `rename_vault(id, name)`. Needs the server.
+    pub fn rename_vault(&mut self, id: &str, name: &str) -> Result<(), Error> {
+        memory::scrubbed(|| {
+            let id = items::parse_id(id)?;
+            let name = vaults::check_name(name)?;
+            let renamed = self.with_vault(&id, |env, v| v.rename(env, name));
+            renamed.map_err(|e| self.on_refusal(e))
+        })
+    }
+
+    /// `confirm_vault(id)` (05 section 3.16): the user has seen that a removed device created the
+    /// vault, and keeps it. Needs the server. Nothing happens if the vault is confirmed.
+    pub fn confirm_vault(&mut self, id: &str) -> Result<(), Error> {
+        memory::scrubbed(|| {
+            let id = items::parse_id(id)?;
+            self.verify_removal().map_err(|e| self.on_refusal(e))?;
+            let confirmed = self.with_vault(&id, |env, v| match v.confirmed {
+                true => Ok(()),
+                false => v.confirm(env),
+            });
+            confirmed.map_err(|e| self.on_refusal(e))?;
+            let stands = self.account()?.vaults.get(&id)?.confirmed;
+            stands.then_some(()).ok_or(Error::Internal)
+        })
+    }
+
+    /// Pulls and pushes now (05 sections 3.5 and 3.6) in every vault, and looks for new ones
+    /// (3.16). An error of one vault is returned when the others are done.
     pub fn sync(&mut self) -> Result<SyncState, Error> {
         memory::scrubbed(|| {
-            let r = self.sync_vault().map_err(|e| self.on_refusal(e));
+            let r = self.sync_all(true).map_err(|e| self.on_refusal(e));
             self.follow_generation();
             r
         })
@@ -2039,7 +2153,8 @@ impl Core {
     pub fn import(&mut self, format: ImportFormat, path: &Path) -> Result<ImportSummary, Error> {
         memory::scrubbed(|| {
             let (records, mut summary) = import::read(path, format)?;
-            self.write_vault(|env, v| {
+            let first = self.account()?.first_vault();
+            self.write_vault(&first, |env, v| {
                 let encoded: Vec<_> = records.iter().map(items::encode).collect();
                 summary.imported = v.create_many(env, &encoded)?;
                 Ok(summary)
@@ -2128,9 +2243,16 @@ impl Core {
             add("cache key".into(), u.cache.scan_key());
             self.gate
                 .scan_keys(|k| add("a browser's channel key".into(), k));
-            if let Some(v) = &u.vault {
+            let first = u.first_vault();
+            for (id, v) in u.vaults.open() {
                 for (n, k) in v.scan_keys() {
-                    add(format!("vault key {n}"), k);
+                    add(
+                        match *id == first {
+                            true => format!("vault key {n}"),
+                            false => format!("vault key {n} of {id}"),
+                        },
+                        k,
+                    );
                 }
             }
             out

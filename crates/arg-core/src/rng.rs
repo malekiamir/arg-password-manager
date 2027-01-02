@@ -48,6 +48,8 @@ pub(crate) mod script {
     struct Script {
         bytes: Vec<u8>,
         draws: Vec<Vec<u8>>,
+        /// The OS generator serves what comes after the script.
+        ends: bool,
     }
 
     thread_local! {
@@ -60,13 +62,24 @@ pub(crate) mod script {
             *s.borrow_mut() = Some(Script {
                 bytes,
                 draws: Vec::new(),
+                ends: false,
             })
         });
+    }
+
+    /// Serves `bytes` as the next draws on this thread, and then real random values again.
+    #[cfg(test)]
+    pub(crate) fn next(bytes: Vec<u8>) {
+        install(bytes);
+        SCRIPT.with(|s| s.borrow_mut().as_mut().expect("a script").ends = true);
     }
 
     pub(super) fn take(out: &mut [u8]) -> bool {
         SCRIPT.with(|s| {
             let mut s = s.borrow_mut();
+            if s.as_ref().is_some_and(|sc| sc.ends && sc.bytes.is_empty()) {
+                *s = None;
+            }
             let Some(sc) = s.as_mut() else {
                 return false;
             };

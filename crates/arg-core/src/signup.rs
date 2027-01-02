@@ -18,11 +18,8 @@ use arg_proto::logs::{
 };
 use arg_proto::registry::{KeyStorage, KeyUsage, LogKind, SUITE_S1, StatementType};
 use arg_proto::transport::SignupCommit;
-use arg_proto::types::{AeadBox, Bytes, Hash, Id, List, PublicKey, Signature, Text};
-use arg_proto::vault::{
-    METADATA_BUCKETS, OwnerKind, VaultMetadataContext, VaultMetadataV1, VaultOwner, VaultPayload,
-    pad,
-};
+use arg_proto::types::{Bytes, Hash, Id, List, PublicKey, Signature, Text};
+use arg_proto::vault::{OwnerKind, VaultOwner, VaultPayload};
 use arg_proto::{Encode, envelope::SignedStatement};
 use zeroize::Zeroizing;
 
@@ -33,9 +30,10 @@ use crate::keys::{
     open_recovery_wrap, same_account_key, seal_device_wrap, seal_recovery_wrap,
 };
 use crate::kit::NewKit;
-use crate::profile::Profile;
+use crate::profile::{Profile, VaultPin};
 use crate::session::{self, Session, same_export_key};
 use crate::transport::Api;
+use crate::vault::first_metadata;
 use crate::{Config, Error, Unlocked, password};
 
 /// A sign-up in progress: the identifiers of step 3 and the kit of step 4. Dropping it
@@ -179,9 +177,11 @@ pub(crate) fn finish(
         list,
         chain: Default::default(),
         held: Default::default(),
-        rebuilt: false,
+        unfetched: Default::default(),
         clone_alert,
-        vault: None,
+        vaults: Default::default(),
+        listed: Vec::new(),
+        dir: dir.to_path_buf(),
         approvals: Vec::new(),
     })
 }
@@ -297,8 +297,8 @@ fn prepare(
         enc_ref: Bytes::new(device.enc.reference().to_vec())?,
         enc_pk: *device.enc.public_key(),
         anchor,
-        personal_vault: vault_id,
-        vault_pin: Some(vault_pin),
+        first_vault: vault_id,
+        vaults: List::new(vec![VaultPin::confirmed(vault_pin)])?,
     };
     profile.save(dir)?;
     Ok(Built {
@@ -388,7 +388,7 @@ pub(crate) fn assemble(
         owner_kind: OwnerKind::Personal,
         owner_id: user,
     };
-    let metadata = seal_metadata(&vk, &owner)?;
+    let metadata = first_metadata(&vk, &owner, FIRST_VAULT)?;
 
     // Step 8: possession signatures.
     let device_hash = i.sig_pk.key_hash(KeyUsage::DeviceSigning);
@@ -490,27 +490,8 @@ pub(crate) fn assemble(
     })
 }
 
-/// The metadata box of a new personal vault (05 section 2.6), version 1 under `VK_1`.
-pub(crate) fn seal_metadata(vk: &VaultKey, owner: &VaultOwner) -> Result<AeadBox<4112>, Error> {
-    let meta = VaultMetadataV1 {
-        name: Text::new("Personal".into())?,
-        description: Text::new(String::new())?,
-    };
-    let padded = Zeroizing::new(pad(&meta.to_bytes(), &METADATA_BUCKETS)?);
-    let ctx = VaultMetadataContext {
-        owner: owner.clone(),
-        vault_id: vk.reference.vault_id,
-        metadata_version: 1,
-        vk_version: vk.reference.version.get(),
-    };
-    Ok(AeadBox::from_crypto(arg_crypto::aead::seal_with_nonce(
-        reg::AEAD_VAULT_METADATA,
-        &vk.key,
-        &ctx.to_bytes(),
-        &padded,
-        crate::rng::array()?,
-    )?)?)
-}
+/// The name of the vault that an account begins with. The user can change it.
+pub(crate) const FIRST_VAULT: &str = "Personal";
 
 pub(crate) type Verified = (
     Vec<(Vec<u8>, arg_proto::envelope::Checked)>,

@@ -33,7 +33,7 @@ use crate::account;
 use crate::devlist;
 use crate::generation::{own_inner_box, verify_new};
 use crate::keys::{Device, kek_mp, seal_to_device};
-use crate::profile::Profile;
+use crate::profile::{Profile, VaultPin};
 use crate::session::{self, Session};
 use crate::transport::{Api, Request, decode};
 use crate::{Config, Error, Unlocked};
@@ -404,12 +404,10 @@ impl Pending {
         if h.ak_wrap_deferred {
             return Err(Error::Unsupported);
         }
-        let vault_head = h
-            .vault_heads
-            .iter()
-            .find(|v| v.log_kind == LogKind::VaultLog)
-            .cloned()
-            .ok_or(proto(arg_proto::Error::Malformed))?;
+        // Step 4, and 05 section 3.16, case 1. Which of them is the first vault shows when they
+        // are open.
+        let vaults = VaultPin::handed_over(&h.vault_heads)?;
+        let first_vault = *vaults[0].vault_id();
         let profile = Profile {
             deployment_id: Text::new(cfg.deployment_id.clone())?,
             email: self.email.clone(),
@@ -421,9 +419,8 @@ impl Pending {
             enc_ref: Bytes::new(self.device.enc.reference().to_vec())?,
             enc_pk: *self.device.enc.public_key(),
             anchor: offer.subject_anchor,
-            personal_vault: vault_head.log_id,
-            // Step 4, and 05 section 3.16, case 1.
-            vault_pin: Some(vault_head),
+            first_vault,
+            vaults: List::new(vaults)?,
         };
         Ok(Verified {
             profile,
@@ -545,9 +542,6 @@ pub(crate) fn begin_approval(
         return Err(Error::Unsupported);
     }
     let commit = v.commit.ok_or(proto(arg_proto::Error::Malformed))?;
-    if u.vault.is_none() {
-        u.open_vault(api)?;
-    }
     // Step 7.
     let offer = ApprovalOffer {
         purpose: EnrollmentPurpose::Enrollment,
@@ -755,11 +749,7 @@ fn append(
     st.accept(&wc);
 
     // Step 4.
-    let vault_heads = u
-        .vault
-        .as_ref()
-        .map(|v| vec![v.state.head.clone()])
-        .unwrap_or_default();
+    let vault_heads = u.heads();
     let handover = account::sign(
         &mut u.cache,
         &u.device,

@@ -237,10 +237,17 @@ impl Gate {
 
     // The view.
 
-    /// The vault changed: the view follows, if there is one.
+    /// A vault changed: the view follows, if there is one.
     pub(crate) fn follow(&self, vault: &Vault) {
         if let Some(v) = &mut self.door().view {
             v.follow(vault);
+        }
+    }
+
+    /// Where new logins go from now on, if anywhere.
+    pub(crate) fn save_to(&self, vault: Option<Id>) {
+        if let Some(v) = &mut self.door().view {
+            v.save_to(vault);
         }
     }
 

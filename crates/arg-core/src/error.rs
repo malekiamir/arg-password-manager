@@ -58,6 +58,12 @@ pub enum Error {
     BreachCheckUnavailable,
     /// An import file is not in the chosen format, or exceeds its limits.
     ImportFormat,
+    /// The vault is closed: its data failed a check, or the server did not hand it out
+    /// ([`crate::Core::vaults`] says why).
+    VaultClosed,
+    /// A removed device created the vault, and no device that knew it before vouches for it (05
+    /// section 3.16): nothing is written to it or filled from it until the user confirms it.
+    VaultUnconfirmed,
     /// A removal is recorded, but a new account-key generation cannot cover it until the
     /// Recovery Kit is replaced (01 section 3.5, rule 5): the kit was introduced by the removed
     /// device or by a device it added. Kit replacement comes in a later version.

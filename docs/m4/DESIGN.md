@@ -2,7 +2,7 @@
 
 **Approved on 2027-01-01** with the recommended answer to every decision in section 13 (`docs/DECISIONS.md`, M4-01 to M4-15). Section 11 says what is built.
 
-It applies `docs/PLAN.md` ("Hard limits", sections 3.4 to 3.6, 6, 9 and 10), `docs/DECISIONS.md`, `docs/THREAT_MODEL.md` section 5.8 and the specification (v0.12 when this was written; v0.13 since WP1). Where it disagrees with them, they win. Spec references read "04 §3.7" for section 3.7 of `docs/spec/04-sharing.md`.
+It applies `docs/PLAN.md` ("Hard limits", sections 3.4 to 3.6, 6, 9 and 10), `docs/DECISIONS.md`, `docs/THREAT_MODEL.md` section 5.8 and the specification (v0.12 when this was written; v0.13 since WP1, v0.14 since WP2). Where it disagrees with them, they win. Spec references read "04 §3.7" for section 3.7 of `docs/spec/04-sharing.md`.
 
 ## 1. Goal and exit criteria
 
@@ -291,6 +291,16 @@ I stop after each package, as before.
 - **Accounts made before this package no longer open.** There were only test accounts.
 - **Test cases:** one new file, 66 in all, and 22 changed. A second checker, written in Python from the specification and not part of the repository, agrees with the changed ones. Each new rule was undone once, 14 in all, and a test noticed each time.
 - **Text without code yet:** everything else in v0.13. The later packages build it.
+
+**WP2, 2027-01-02.** The core holds several vaults of your own. Shared ones use the same parts from WP5 on. Specification v0.14 has a few sentences more, and DECISIONS M4-22 to M4-26 list my own choices. The app has no window for a second vault yet (WP10), so nothing looks different today.
+
+- **Core:** the new module `vaults.rs` opens each vault, checks how this device came by it, and decides whether it is open, unconfirmed or closed. What is wrong with one vault stays with that vault. Each has its own pin, queue and rows in the cache. Files from before this package are read and converted.
+- **Commands:** list the vaults, create one, rename one, confirm one, list the items of one, move an item. An item of the first vault keeps its plain id; any other one carries its vault's id too, because two vaults can hold the same item id.
+- **Browser:** it gets logins from every confirmed vault, and new logins go to the first one. The limits of M3 count over all vaults together.
+- **Server:** one more case of an existing call, for a vault that is created after the sign-up.
+- **Done when:** a second vault of one's own works in tests, with a fill from both. All tests of M1 to M3 pass, but **one of them is not unchanged**. It cuts a profile down to the form of M2, and had to learn how long the new form is. What it checks is the same.
+- **New tests:** 28, and the memory scan now has a second vault too. They include a removal, a recovery, a broken vault, a server that hides or denies a vault, work without a connection, and a lost cache. Each new rule was undone once, 40 in all, and a test noticed each time.
+- **Left for WP10, the windows:** the list of vaults with their state; the question before an unconfirmed vault is used; the vaults that a recovery took over (05 §3.16, case 4: after showing them); the names of vaults that only this device has, before it removes itself; the choice of a vault when something is saved.
 
 ## 12. What M4 needs from you
 

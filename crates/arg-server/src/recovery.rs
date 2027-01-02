@@ -20,6 +20,7 @@ use arg_proto::transport::{
     StepUp, request_digest,
 };
 use arg_proto::types::{Bytes, Hash, Id, List, PublicKey, Text};
+use arg_proto::vault::VAULTS_MAX;
 use arg_proto::{Decode, Encode};
 use axum::extract::{FromRequest, Request, State};
 use axum::http::{HeaderMap, StatusCode};
@@ -913,13 +914,15 @@ async fn account_info(db: &mut PgConnection, user: &Id) -> Result<AccountInfo, A
         .fetch_one(&mut *db)
         .await?
         .try_get("email")?;
-    let vaults: Vec<Id> = sqlx::query("SELECT vault_id FROM vaults WHERE owner = $1 LIMIT 64")
-        .bind(u)
-        .fetch_all(&mut *db)
-        .await?
-        .into_iter()
-        .map(|r| db::id(r.try_get("vault_id")?))
-        .collect::<Result<_, _>>()?;
+    let vaults: Vec<Id> =
+        sqlx::query("SELECT vault_id FROM vaults WHERE owner = $1 ORDER BY vault_id LIMIT $2")
+            .bind(u)
+            .bind(i64::from(VAULTS_MAX))
+            .fetch_all(&mut *db)
+            .await?
+            .into_iter()
+            .map(|r| db::id(r.try_get("vault_id")?))
+            .collect::<Result<_, _>>()?;
     Ok(AccountInfo {
         email: Text::new(email)?,
         vaults: List::new(vaults)?,

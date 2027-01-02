@@ -190,13 +190,15 @@ fn accept_newer(n: &mut Newer, user: &Id, bytes: &[u8]) -> Result<Checked, arg_p
 
 /// Stores what [`fetch_newer`] accepted and makes it the unlocked state. Returns why the list
 /// stops there, if it does.
-pub(crate) fn commit_newer(u: &mut crate::Unlocked, n: Newer) -> Result<(), Error> {
-    commit(u, n.list, n.state, &n.accepted)?;
+pub(crate) fn commit_newer(api: &Api<'_>, u: &mut crate::Unlocked, n: Newer) -> Result<(), Error> {
+    commit(api, u, n.list, n.state, &n.accepted)?;
     n.end
 }
 
-/// Stores accepted entries and makes the state after them the unlocked one.
+/// Stores accepted entries and makes the state after them the unlocked one. Without the device
+/// that made it, a vault may be unconfirmed from now on ([`crate::Unlocked::review`]).
 pub(crate) fn commit(
+    api: &Api<'_>,
     u: &mut crate::Unlocked,
     list: DeviceList,
     state: MemoryState,
@@ -207,6 +209,7 @@ pub(crate) fn commit(
     u.clone_alert |= crate::account::store(&mut u.cache, &own, &accepted)?;
     u.list = list;
     u.state = state;
+    u.review(api);
     Ok(())
 }
 
@@ -221,7 +224,7 @@ pub(crate) fn advance(api: &Api<'_>, u: &mut crate::Unlocked) -> Result<(), Erro
     if me.record.sig_pk != u.profile.sig_pk {
         return Err(proto(arg_proto::Error::KeyMismatch));
     }
-    commit_newer(u, n)
+    commit_newer(api, u, n)
 }
 
 /// The served list, verified into `served`, holds the head this device pinned, if any (00

@@ -1,5 +1,18 @@
 # Specification changes
 
+## v0.14, 2027-01-02
+
+What building several vaults of one's own showed (M4, work package 2). No format, label or code changed. No reviewer has read any version yet, and every format stays provisional until one has (M-13, M2-08).
+
+| File | Change | Decision or source |
+|---|---|---|
+| 05 | Section 3.16: a vault that the server lists only some time after a recovery is unconfirmed. A removal first looks for vaults that only the removed device had, and a device that removes itself names them. Nothing takes the place of a closed first vault. Section 3.1: no new vault while a removal is not covered, and what a device does when nobody answers. Section 4.2: how the server takes a genesis that does not come with a sign-up | M4-22 to M4-25 |
+| 06 | Section 3.5: the same for the order of a removal, and for self-removal | M4-23 |
+| 00 to 04, 07, 08 | Header only | |
+| `vectors/` | Unchanged | |
+| `docs/THREAT_MODEL.md` | Unchanged | |
+| `OPEN_QUESTIONS.md` | Header only: still 45 open | |
+
 ## v0.13, 2027-01-01
 
 What M4, the family product, needs before its code (work package 1; `docs/m4/DESIGN.md` section 13). Two formats changed, the device list and the device-bound wrap. New are three labels, one statement type, one wrap kind and one error code. No reviewer has read any version yet, and every format stays provisional until one has (M-13, M2-08).

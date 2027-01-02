@@ -362,6 +362,8 @@ impl Decode for ItemRecordV1 {
 
 /// Largest record `r` that [`pad`] accepts: `Pad` encodes it as `bytes<65532>`.
 pub const RECORD_MAX: u32 = 65_532;
+/// Personal vaults of one user (05 section 3.16).
+pub const VAULTS_MAX: u32 = 256;
 /// `ITEM_BUCKETS` (05 section 2.3).
 pub const ITEM_BUCKETS: [usize; 8] = [512, 1024, 2048, 4096, 8192, 16384, 32768, 65536];
 /// `METADATA_BUCKETS` (05 section 2.3).

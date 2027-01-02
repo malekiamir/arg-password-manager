@@ -35,6 +35,9 @@ impl Mailer for MemoryMailer {
 /// Rewrites a response body, by request path.
 pub type Tamper = Box<dyn Fn(&str, &mut Vec<u8>) + Send>;
 
+/// Gives the answer to a request, by its method and path, in the server's place.
+pub type Refuse = Box<dyn Fn(&str, &str) -> Option<Result<Response, Error>> + Send>;
+
 /// The server's in-process transport. `tamper` may rewrite a response body, and
 /// `request_tamper` a request body, by request path (the hostile transport of DESIGN section
 /// 8.2).
@@ -43,6 +46,7 @@ pub struct InProcess {
     app: Router,
     pub tamper: Arc<Mutex<Option<Tamper>>>,
     pub request_tamper: Arc<Mutex<Option<Tamper>>>,
+    pub refuse: Arc<Mutex<Option<Refuse>>>,
     /// The end of a path whose next answer is lost after the server handled the request.
     pub lose: Arc<Mutex<Option<&'static str>>>,
     /// Shared with the harness: while set, every request fails as unreachable.
@@ -53,6 +57,11 @@ impl Transport for InProcess {
     fn send(&self, req: Request) -> Result<Response, Error> {
         if self.offline.load(Ordering::SeqCst) {
             return Err(Error::Unreachable);
+        }
+        if let Some(f) = self.refuse.lock().unwrap().as_ref()
+            && let Some(answer) = f(req.method, &req.path)
+        {
+            return answer;
         }
         let mut b = axum::http::Request::builder()
             .method(req.method)
@@ -96,6 +105,7 @@ impl Transport for InProcess {
 pub struct Hooks {
     pub response: Arc<Mutex<Option<Tamper>>>,
     pub request: Arc<Mutex<Option<Tamper>>>,
+    refuse: Arc<Mutex<Option<Refuse>>>,
     lose: Arc<Mutex<Option<&'static str>>>,
 }
 
@@ -108,6 +118,14 @@ impl Hooks {
         *self.request.lock().unwrap() = Some(Box::new(f));
     }
 
+    /// Requests that `f` answers do not reach the server.
+    pub fn refuse(
+        &self,
+        f: impl Fn(&str, &str) -> Option<Result<Response, Error>> + Send + 'static,
+    ) {
+        *self.refuse.lock().unwrap() = Some(Box::new(f));
+    }
+
     /// The next answer to a path with this end is lost, after the server handled the request.
     pub fn lose_answer(&self, end: &'static str) {
         *self.lose.lock().unwrap() = Some(end);
@@ -116,6 +134,7 @@ impl Hooks {
     pub fn clear(&self) {
         *self.response.lock().unwrap() = None;
         *self.request.lock().unwrap() = None;
+        *self.refuse.lock().unwrap() = None;
     }
 }
 
@@ -232,6 +251,7 @@ impl Harness {
             app: self.app.clone(),
             tamper: Arc::default(),
             request_tamper: Arc::default(),
+            refuse: Arc::default(),
             lose: Arc::default(),
             offline: self.offline.clone(),
         }
@@ -245,6 +265,7 @@ impl Harness {
         let hooks = Hooks {
             response: t.tamper.clone(),
             request: t.request_tamper.clone(),
+            refuse: t.refuse.clone(),
             lose: t.lose.clone(),
         };
         let core = Core::new(

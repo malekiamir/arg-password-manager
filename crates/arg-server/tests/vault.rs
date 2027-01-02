@@ -3,11 +3,14 @@
 
 mod common;
 
-use arg_proto::Decode;
 use arg_proto::auth::{LoginHandle, SessionClass};
 use arg_proto::registry::StatementType;
-use arg_proto::transport::{AccountKeyWrapsList, ErrorCode, LogEntries, VaultAppend, VaultLog};
+use arg_proto::transport::{
+    AccountInfo, AccountKeyWrapsList, ErrorCode, LogEntries, VaultAppend, VaultLog,
+};
 use arg_proto::types::{Bytes, Id, List, Text};
+use arg_proto::vault::OwnerKind;
+use arg_proto::{Decode, Encode};
 use axum::http::{Method, StatusCode};
 use common::*;
 
@@ -18,7 +21,6 @@ fn email() -> String {
 }
 
 fn append_body(entries: Vec<Vec<u8>>, blobs: Vec<Vec<u8>>) -> Vec<u8> {
-    use arg_proto::Encode;
     VaultAppend {
         entries: List::new(
             entries
@@ -125,6 +127,90 @@ async fn signup_commit_then_full_session_reads_and_appends() {
     assert_eq!(h.mail.0.lock().unwrap().len(), mailed);
 }
 
+/// 05 section 4.2, step 3: a further vault comes as its genesis alone, signed by the session's
+/// device for its own user.
+#[tokio::test]
+async fn a_user_creates_further_vaults() {
+    let Some(h) = harness().await else { return };
+    let (mut a, mut sa, _) = signed_up(&h, &email(), PW).await;
+    let (mut b, mut sb, _) = signed_up(&h, &email(), PW).await;
+    let path = |v: &Id| format!("/v1/vaults/{}/log", hex(v.as_bytes()));
+    let personal = OwnerKind::Personal;
+    let (work, other) = (Id::random().unwrap(), Id::random().unwrap());
+
+    // What is refused, each signed anew. Nothing of it stays.
+    let (bad, malformed) = (StatusCode::BAD_REQUEST, ErrorCode::Malformed);
+    let denied = (StatusCode::FORBIDDEN, ErrorCode::Unauthorized);
+    let own = a.vault_genesis(work, personal, a.user).to_bytes();
+    let (next, blob) = a.item_write(512);
+    let for_family = a
+        .vault_genesis(work, OwnerKind::Organization, a.user)
+        .to_bytes();
+    let for_b = a.vault_genesis(work, personal, b.user).to_bytes();
+    let by_b = b.vault_genesis(work, personal, b.user).to_bytes();
+    for (i, (entries, blobs, (status, error))) in [
+        (vec![own.clone(), next], vec![], (bad, malformed)),
+        (vec![own.clone()], vec![blob], (bad, malformed)),
+        (vec![for_family], vec![], denied),
+        (vec![for_b], vec![], (bad, malformed)),
+        (vec![by_b.clone()], vec![], denied),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let body = append_body(entries, blobs);
+        let r = h.send(sa.request(Method::POST, &path(&work), body)).await;
+        assert_eq!((r.status, r.code()), (status, Some(error)), "{i}");
+    }
+    // For another vault than the path names.
+    let body = append_body(vec![own.clone()], vec![]);
+    h.send(sa.request(Method::POST, &path(&other), body.clone()))
+        .await
+        .err(bad, ErrorCode::ChainMismatch);
+    h.send(sa.request(Method::GET, &path(&work), vec![]))
+        .await
+        .err(StatusCode::NOT_FOUND, ErrorCode::NotFound);
+
+    let r = h
+        .send(sa.request(Method::POST, &path(&work), body.clone()))
+        .await;
+    assert_eq!(r.status, StatusCode::NO_CONTENT, "{:?}", r.code());
+    let log: VaultLog = h
+        .send(sa.request(Method::GET, &path(&work), vec![]))
+        .await
+        .ok();
+    assert_eq!((log.entries.len(), log.blobs.len()), (1, 0));
+    assert_eq!(log.entries[0][..], own[..]);
+    let info: AccountInfo = h
+        .send(sa.request(Method::GET, "/v1/account", vec![]))
+        .await
+        .ok();
+    let mut both = [a.vault, work];
+    both.sort();
+    assert_eq!(info.vaults[..], both[..]);
+    let info: AccountInfo = h
+        .send(sb.request(Method::GET, "/v1/account", vec![]))
+        .await
+        .ok();
+    assert_eq!(info.vaults[..], [b.vault]);
+
+    // The same id again: a conflict for its owner, and for another user it is not there.
+    let again = a.vault_genesis(work, personal, a.user).to_bytes();
+    for bytes in [own, again] {
+        let body = append_body(vec![bytes], vec![]);
+        let r = h.send(sa.request(Method::POST, &path(&work), body)).await;
+        assert_eq!(r.status, StatusCode::CONFLICT);
+    }
+    for r in [
+        sb.request(Method::POST, &path(&work), append_body(vec![by_b], vec![])),
+        sb.request(Method::GET, &path(&work), vec![]),
+    ] {
+        h.send(r)
+            .await
+            .err(StatusCode::NOT_FOUND, ErrorCode::NotFound);
+    }
+}
+
 #[tokio::test]
 async fn compare_and_swap_conflict_returns_the_newer_entries() {
     let Some(h) = harness().await else { return };
@@ -172,7 +258,6 @@ async fn append_checks_blobs_signer_and_counters() {
     retry(&mut acct);
     let (w, b) = acct.item_write(512);
     let extra = aead::<{ arg_proto::vault::ITEM_BOX_MAX }>(528);
-    use arg_proto::Encode;
     h.send(s.request(
         Method::POST,
         &path,

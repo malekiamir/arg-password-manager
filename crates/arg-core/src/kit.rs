@@ -257,6 +257,9 @@ pub(crate) fn replace(
     u.chain.store(&mut u.cache)?;
     u.ak = g.ak;
     u.cache.rekey(dir, &u.device, &u.ak)?;
-    let (mut env, vault) = u.parts(api)?;
-    vault.rotate(&mut env)
+    u.review(api);
+    let vaults = u.own_vaults();
+    // As after any new generation (`reregister_with`).
+    u.each(api, &vaults, |env, v| v.rotate(env))?;
+    Ok(())
 }

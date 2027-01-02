@@ -635,8 +635,8 @@ arg_struct! {
     pub struct AccountInfo {
         /// The account's address, for the profile.
         pub email: Text<320>,
-        /// The user's personal vaults (05 section 3.16, case 4).
-        pub vaults: List<Id, 64>,
+        /// The user's personal vaults (05 section 3.16, cases 2 to 4).
+        pub vaults: List<Id, { crate::vault::VAULTS_MAX }>,
     }
 }
 
@@ -646,7 +646,7 @@ arg_struct! {
         /// The account's address, for the profile.
         pub email: Text<320>,
         /// The user's personal vaults (05 section 3.16, case 4).
-        pub vaults: List<Id, 64>,
+        pub vaults: List<Id, { crate::vault::VAULTS_MAX }>,
         /// When the session's epoch ends (server clock, ms).
         pub expires_at: u64,
     }

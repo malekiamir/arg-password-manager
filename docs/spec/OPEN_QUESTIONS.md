@@ -1,6 +1,6 @@
-# Open questions in the v0.13 specification
+# Open questions in the v0.14 specification
 
-Index updated 2027-01-01 for spec v0.13 (v0.12: 2027-01-01; v0.8 to v0.11: 2026-12-28; v0.7: 2026-12-26; v0.5 and v0.6: 2026-12-25; v0.4: 2026-12-24; v0.3: 2026-12-13; v0.2: 2026-12-09; first written for the M0 review, 2026-12-08, after review round 2). It lists every question still open in 00 to 08 and in `docs/THREAT_MODEL.md` section 11. Each question appears once, under the file and section that own it; "Also raised in" names the duplicates. Resolved questions are left out, and their ids are not reused (round 2 answered OQ-60 and OQ-68). The owning section is normative; where this index and it differ, the section wins.
+Index updated 2027-01-02 for spec v0.14 (v0.13 and v0.12: 2027-01-01; v0.8 to v0.11: 2026-12-28; v0.7: 2026-12-26; v0.5 and v0.6: 2026-12-25; v0.4: 2026-12-24; v0.3: 2026-12-13; v0.2: 2026-12-09; first written for the M0 review, 2026-12-08, after review round 2). It lists every question still open in 00 to 08 and in `docs/THREAT_MODEL.md` section 11. Each question appears once, under the file and section that own it; "Also raised in" names the duplicates. Resolved questions are left out, and their ids are not reused (round 2 answered OQ-60 and OQ-68). The owning section is normative; where this index and it differ, the section wins.
 
 Tags:
 - **Decision for the user:** a product or plan choice. Where a plan-change proposal exists, it is named (`docs/m0/plan-change-proposals.md`, P-nn).

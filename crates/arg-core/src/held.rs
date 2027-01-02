@@ -151,6 +151,15 @@ impl HeldLogs {
         Ok(())
     }
 
+    /// Forgets a log. Its row in the cache goes with the log's other rows
+    /// ([`Cache::forget_vault`]).
+    pub fn forget(&mut self, kind: LogKind, id: &Id) {
+        let log = (kind.code(), *id);
+        self.holds.remove(&log);
+        self.stopped.remove(&log);
+        self.incomplete.remove(&log);
+    }
+
     /// Whether the log waits for data the server has not shown.
     pub fn is_held(&self, kind: LogKind, id: &Id) -> bool {
         self.holds.contains_key(&(kind.code(), *id))
@@ -158,17 +167,27 @@ impl HeldLogs {
 
     /// The worst problem of any log.
     pub fn problem(&self) -> Option<SyncProblem> {
-        if !self.stopped.is_empty() {
+        self.worst(|_| true)
+    }
+
+    /// The worst problem of one log.
+    pub fn problem_of(&self, kind: LogKind, id: &Id) -> Option<SyncProblem> {
+        self.worst(|log| *log == (kind.code(), *id))
+    }
+
+    fn worst(&self, of: impl Fn(&LogId) -> bool) -> Option<SyncProblem> {
+        if self.stopped.iter().any(&of) {
             return Some(SyncProblem::Rejected);
         }
         let oldest = |late: bool| {
             self.holds
-                .values()
-                .filter(|h| (h.last - h.since >= WARN_AFTER_MS) == late)
-                .map(|h| h.since)
+                .iter()
+                .filter(|(log, h)| of(log) && (h.last - h.since >= WARN_AFTER_MS) == late)
+                .map(|(_, h)| h.since)
                 .min()
         };
-        let incomplete = (!self.incomplete.is_empty()).then_some(SyncProblem::Incomplete);
+        let incomplete = self.incomplete.iter().any(&of);
+        let incomplete = incomplete.then_some(SyncProblem::Incomplete);
         oldest(true)
             .map(|since| SyncProblem::Withheld { since })
             .or(incomplete)
@@ -259,6 +278,17 @@ mod tests {
         assert!(!logs.is_held(LogKind::VaultLog, &other));
         assert_eq!(note(&mut logs, other, 1, none, t2), incomplete);
         assert_eq!(note(&mut logs, other, 1, Ok(()), t2), None);
+        // Each log has its own problem, and a forgotten one has none.
+        note(&mut logs, other, 1, bad, t2);
+        note(&mut logs, vault, 6, PENDING, t2);
+        let of = |logs: &HeldLogs, id| logs.problem_of(LogKind::VaultLog, id);
+        assert_eq!(of(&logs, &other), Some(SyncProblem::Rejected));
+        let held = Some(SyncProblem::Held { since: t2 });
+        assert_eq!(of(&logs, &vault), held);
+        logs.forget(LogKind::VaultLog, &other);
+        assert_eq!((of(&logs, &other), logs.problem()), (None, held));
+        logs.forget(LogKind::VaultLog, &vault);
+        assert_eq!(logs.problem(), None);
         drop(cache);
         std::fs::remove_dir_all(&dir).unwrap();
     }
